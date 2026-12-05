@@ -3,13 +3,7 @@ const armFunctions = require('../core/menu/atticRadarMenu');
 const fetch_spc_data = require('./fetch_data');
 
 function _hide_layers() {
-    if (map.getLayer('spc_fill')) {
-        // map.setLayoutProperty('spc_fill', 'visibility', 'none');
-        // map.setLayoutProperty('spc_border', 'visibility', 'none');
-        map.removeLayer('spc_fill');
-        map.removeLayer('spc_border');
-        map.removeSource('spc_source');
-    }
+    require('./plot_data').hide_layers();
 }
 
 function _load_spc_toggleswitch(items_list) {
@@ -48,22 +42,15 @@ _load_spc_toggleswitch([
     // ['convective', 'probabalistic', 'day7'],
     // ['convective', 'probabalistic', 'day8'],
 
-    // ['convective', 'significant_probabalistic', 'day3'],
 
     ['convective', 'tornado', 'day1'],
     ['convective', 'tornado', 'day2'],
-    // ['convective', 'significant_tornado', 'day1'],
-    // ['convective', 'significant_tornado', 'day2'],
 
     ['convective', 'wind', 'day1'],
     ['convective', 'wind', 'day2'],
-    // ['convective', 'significant_wind', 'day1'],
-    // ['convective', 'significant_wind', 'day2'],
 
     ['convective', 'hail', 'day1'],
     ['convective', 'hail', 'day2'],
-    // ['convective', 'significant_hail', 'day1'],
-    // ['convective', 'significant_hail', 'day2'],
 
     // ['fire', 'dryt', 'day1'],
     // ['fire', 'dryt', 'day2'],

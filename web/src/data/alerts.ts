@@ -1,0 +1,91 @@
+// Ranking and presentation of NWS alerts: which one leads, what color it is, and
+// the impact tags NWS puts in the CAP parameters.
+import { ALERT_COLORS } from './alertColors';
+import type { Alert } from './nws';
+
+export interface AlertView {
+  alert: Alert;
+  /** event name, upgraded to the emergency / PDS wording when the tags say so */
+  title: string;
+  color: string;
+  /** text color that stays readable on `color` */
+  ink: string;
+  rank: number;
+  tags: string[];
+}
+
+const param = (a: Alert, key: string) => a.parameters[key]?.[0] ?? '';
+
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Black or white, whichever has more contrast on the background. */
+export function inkFor(hex: string) {
+  const l = luminance(hex);
+  return (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? '#000000' : '#FFFFFF';
+}
+
+const SEVERITY_RANK: Record<string, number> = { Extreme: 0, Severe: 1, Moderate: 2, Minor: 3, Unknown: 4 };
+
+export function viewAlert(a: Alert): AlertView {
+  const known = ALERT_COLORS[a.event];
+  const text = `${a.description} ${a.nwsHeadline}`.toUpperCase();
+  let title = a.event;
+  let rank = known ? known.priority : 200 + (SEVERITY_RANK[a.severity] ?? 4);
+  const tags: string[] = [];
+
+  const tornadoThreat = param(a, 'tornadoDamageThreat');
+  const stormThreat = param(a, 'thunderstormDamageThreat');
+  const floodThreat = param(a, 'flashFloodDamageThreat');
+
+  if (a.event === 'Tornado Warning') {
+    if (tornadoThreat === 'CATASTROPHIC' || text.includes('TORNADO EMERGENCY')) {
+      title = 'Tornado Emergency';
+      rank = -2;
+    } else if (tornadoThreat === 'CONSIDERABLE') {
+      title = 'Tornado Warning, particularly dangerous situation';
+      rank = 0.5;
+    }
+  }
+  if (a.event === 'Flash Flood Warning' && (floodThreat === 'CATASTROPHIC' || text.includes('FLASH FLOOD EMERGENCY'))) {
+    title = 'Flash Flood Emergency';
+    rank = -1;
+  }
+  if (a.event === 'Severe Thunderstorm Warning' && stormThreat === 'DESTRUCTIVE') {
+    title = 'Destructive Severe Thunderstorm Warning';
+    rank = 1.5;
+  }
+  if (/PARTICULARLY DANGEROUS SITUATION/.test(text) && a.event.endsWith('Watch')) {
+    title = `${a.event}, particularly dangerous situation`;
+    rank -= 0.5;
+  }
+
+  const detection = param(a, 'tornadoDetection');
+  if (detection) tags.push(detection === 'OBSERVED' ? 'Tornado observed' : `Tornado ${detection.toLowerCase()}`);
+  if (tornadoThreat) tags.push(`Damage threat: ${tornadoThreat.toLowerCase()}`);
+  if (stormThreat) tags.push(`Damage threat: ${stormThreat.toLowerCase()}`);
+  if (floodThreat) tags.push(`Flood threat: ${floodThreat.toLowerCase()}`);
+  const gust = param(a, 'maxWindGust');
+  if (gust) tags.push(`Wind gusts ${gust.replace(/MPH/i, 'mph')}`);
+  const hail = param(a, 'maxHailSize');
+  // NWS writes this as "1.00", "Up to .75" or "<.75"
+  const hailInches = Number(hail.match(/\d*\.?\d+/)?.[0]);
+  if (hailInches > 0) {
+    const size = `${hailInches.toFixed(2)} in`;
+    tags.push(/up to|</i.test(hail) ? `Hail up to ${size}` : `Hail ${size}`);
+  }
+
+  // NWS has no separate color for a tornado emergency; use dark magenta so it can't be
+  // mistaken for an ordinary (red) tornado warning, as most radar apps do
+  const color = title === 'Tornado Emergency' ? '#8B008B' : known?.color ?? '#C0C7CF';
+  return { alert: a, title, color, ink: inkFor(color), rank, tags };
+}
+
+export function rankAlerts(alerts: Alert[]): AlertView[] {
+  return alerts.map(viewAlert).sort((x, y) => x.rank - y.rank || y.alert.sent.getTime() - x.alert.sent.getTime());
+}

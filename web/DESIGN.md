@@ -1,0 +1,41 @@
+# Design notes
+
+The app is read in a hurry, sometimes half-awake at 2 AM with a storm coming. Every screen should answer "is home OK?" before anything else.
+
+## Rules
+
+1. **Hue means hazard.** The interface is gray-blue and white. Every color on screen is a weather convention: SPC risk categories, NWS hazard colors. If something is colorful, the weather made it so. Don't add brand or decorative color.
+2. **State first, numbers second.** The alert status band comes before the temperature. A warning fills the whole band with its NWS color.
+3. **Every reading has an age.** Each section shows when its data was made or checked, turning amber and then red as it gets old (`Freshness`).
+4. **Calm stays calm.** No motion except in response to a tap.
+5. **Use NWS words.** Alert text is shown as issued; the app only highlights it ("What to do" first).
+
+## Tokens (`src/styles/base.css`)
+
+| Name | Hex | Use |
+|---|---|---|
+| Overcast | `#161D25` | page |
+| Shelf cloud | `#212A34` | raised surfaces |
+| Rain shaft | `#34414F` | lines, empty meter steps |
+| Daylight | `#EDF1F4` | text |
+| Mist | `#97A5B3` | secondary text |
+| Stale / stale-bad | `#E8B04A` / `#F2766B` | aging data only |
+
+Weather colors live with their data: SPC categories in `src/data/spc.ts`, NWS hazard colors in `src/data/alertColors.ts`.
+
+## Type
+
+- **Big Shoulders** (variable, optical sizes): big figures and alert headlines. Condensed, modeled on Chicago's civic signage.
+- **Atkinson Hyperlegible Next** (variable): everything else. Designed by the Braille Institute for low vision; holds up under stress.
+- Scale: 14 / 16 / 18 / 21 / 24 / 36 / 48 / 60 / 72 px. Nothing that matters goes below 14.
+- No all-caps labels, no monospace labels, sentence case everywhere.
+
+## Signature element
+
+The SPC risk meter (`RiskLadder`): six steps in SPC's official fills (thunderstorms, then levels 1–5), lit up to home's level, with "Slight risk, level 2 of 5" under it.
+
+## Tried and rejected
+
+- Near-black workstation background with one accent color: too generic.
+- A decorative radar-color stripe: breaks rule 1.
+- Giant temperature as the first thing on screen: the alert state matters more.

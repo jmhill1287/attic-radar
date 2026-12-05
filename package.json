@@ -4,7 +4,7 @@
   "scripts": {
     "build": "browserify -t brfs app/core/entry/entry.js -p [ glslify-require ] -o dist/bundle.js; uglifyjs dist/bundle.js -m -o dist/bundle.js; ./tools/size.sh",
     "serve": "watchify -t brfs app/core/entry/entry.js -p [ glslify-require ] -o dist/bundle.js -v",
-    "start": "npx http-server -c-1 -p 3333"
+    "start": "node server/src/node.js"
   },
   "dependencies": {
     "@turf/turf": "^6.5.0",

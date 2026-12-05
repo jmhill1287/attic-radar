@@ -81,7 +81,7 @@ hr {
     background-color: rgba(58, 172, 88, 0.6);
 }
 
-.mapboxgl-ctrl-top-center {
+.maplibregl-ctrl-top-center {
     position: relative !important;
     left: 0;
     right: 0;
@@ -91,7 +91,7 @@ hr {
     flex-direction: column;
     justify-content: center;
 }
-.mapboxgl-ctrl-bottom-center {
+.maplibregl-ctrl-bottom-center {
     position: absolute !important;
     left: 0;
     right: 0;
@@ -633,7 +633,7 @@ https://tobiasahlin.com/spinkit/
     overflow: scroll;
 }
 
-.alertPopup .mapboxgl-popup-content {
+.alertPopup .maplibregl-popup-content {
     background-color: black;
     /* background-color: rgba(0, 0, 0, .3);
     backdrop-filter: blur(10px);
@@ -644,19 +644,19 @@ https://tobiasahlin.com/spinkit/
 
     /* padding: 10px 10px 5px; */
 }
-.alertPopup .mapboxgl-popup-close-button {
+.alertPopup .maplibregl-popup-close-button {
     display: none;
 }
 /* https://github.com/mapbox/mapbox-gl-js/issues/2848#issuecomment-354447882 */
-.alertPopup.mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip { border-top-color: black; }
-.alertPopup.mapboxgl-popup-anchor-top .mapboxgl-popup-tip { border-bottom-color: black; }
-.alertPopup.mapboxgl-popup-anchor-left .mapboxgl-popup-tip { border-right-color: black; }
-.alertPopup.mapboxgl-popup-anchor-right .mapboxgl-popup-tip { border-left-color: black; }
+.alertPopup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: black; }
+.alertPopup.maplibregl-popup-anchor-top .maplibregl-popup-tip { border-bottom-color: black; }
+.alertPopup.maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: black; }
+.alertPopup.maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: black; }
 
-.alertPopup.mapboxgl-popup-anchor-top-left .mapboxgl-popup-tip { border-bottom-color: black; }
-.alertPopup.mapboxgl-popup-anchor-top-right .mapboxgl-popup-tip { border-bottom-color: black; }
-.alertPopup.mapboxgl-popup-anchor-bottom-left .mapboxgl-popup-tip { border-top-color: black; }
-.alertPopup.mapboxgl-popup-anchor-bottom-right .mapboxgl-popup-tip { border-top-color: black; }
+.alertPopup.maplibregl-popup-anchor-top-left .maplibregl-popup-tip { border-bottom-color: black; }
+.alertPopup.maplibregl-popup-anchor-top-right .maplibregl-popup-tip { border-bottom-color: black; }
+.alertPopup.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip { border-top-color: black; }
+.alertPopup.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { border-top-color: black; }
 
 #atticDialog {
     position: absolute;

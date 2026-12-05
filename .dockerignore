@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+**/node_modules
+dist
+# recorded radar files and screenshots for testing; not loaded by the running app (253 MB)
+data
+Dockerfile
+docker-compose.yml
+.dockerignore
+web/dist

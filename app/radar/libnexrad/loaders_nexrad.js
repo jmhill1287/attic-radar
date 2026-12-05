@@ -50,10 +50,10 @@ function get_latest_level_2_url(station, callback) {
     var day = curTime.getUTCDate();
     if (day.toString().length == 1) day = "0" + day.toString();
     var stationToGet = station.toUpperCase().replace(/ /g, '')
-    var fullURL = "https://noaa-nexrad-level2.s3.amazonaws.com/?list-type=2&delimiter=%2F&prefix=" + year + "%2F" + month + "%2F" + day + "%2F" + stationToGet + "%2F"
+    var fullURL = "https://unidata-nexrad-level2.s3.amazonaws.com/?list-type=2&delimiter=%2F&prefix=" + year + "%2F" + month + "%2F" + day + "%2F" + stationToGet + "%2F"
     //console.log(fullURL)
-    var baseURL = 'https://noaa-nexrad-level2.s3.amazonaws.com';
-    //https://noaa-nexrad-level2.s3.amazonaws.com/2022/08/09/KATX/KATX20220809_004942_V06
+    var baseURL = 'https://unidata-nexrad-level2.s3.amazonaws.com';
+    //https://unidata-nexrad-level2.s3.amazonaws.com/2022/08/09/KATX/KATX20220809_004942_V06
     fullURL = ut.preventFileCaching(fullURL);
     $.get(fullURL, function (data) {
         var dataToWorkWith = JSON.stringify(ut.xmlToJson(data)).replace(/#/g, 'HASH')

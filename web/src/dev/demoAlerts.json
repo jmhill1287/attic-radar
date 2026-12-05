@@ -1,0 +1,166 @@
+{
+ "updated": "2023-01-12T13:04:00-06:00",
+ "features": [
+  {
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.dd72a8239b3ee3f7ddc140d1f38f4eaedd455b1b.001.1",
+    "event": "Tornado Warning",
+    "headline": "Tornado Warning issued January 12 at 1:04PM CST until January 12 at 1:15PM CST by NWS Birmingham AL",
+    "severity": "Extreme",
+    "urgency": "Immediate",
+    "sent": "2023-01-12T13:04:00-06:00",
+    "onset": "2023-01-12T13:04:00-06:00",
+    "expires": "2023-01-12T13:15:00-06:00",
+    "ends": "2023-01-12T13:15:00-06:00",
+    "senderName": "NWS Birmingham AL",
+    "areaDesc": "Autauga, AL",
+    "description": "...A TORNADO WARNING REMAINS IN EFFECT UNTIL 115 PM CST FOR\nNORTHEASTERN AUTAUGA COUNTY...\n\nAt 103 PM CST, a confirmed large and destructive tornado was located\nnear Marbury, or 12 miles north of Millbrook, moving northeast at 55\nmph.\n\nTORNADO EMERGENCY for AUTAUGA COUNTY. This is a PARTICULARLY\nDANGEROUS SITUATION. TAKE COVER NOW!\n\nHAZARD...Deadly tornado.\n\nSOURCE...Radar confirmed tornado.\n\nIMPACT...You are in a life-threatening situation. Flying debris may\nbe deadly to those caught without shelter. Mobile homes\nwill be destroyed. Considerable damage to homes,\nbusinesses, and vehicles is likely and complete destruction\nis possible.\n\nLocations impacted include...\nMarbury.",
+    "instruction": "To repeat, a large, extremely dangerous, and potentially deadly\ntornado is on the ground. To protect your life, TAKE COVER NOW! Move\nto an interior room on the lowest floor of a sturdy building. Avoid\nwindows. If in a mobile home, a vehicle or outdoors, move to the\nclosest substantial shelter and protect yourself from flying debris.",
+    "parameters": {
+     "AWIPSidentifier": [
+      "SVSBMX"
+     ],
+     "WMOidentifier": [
+      "WWUS54 KBMX 121904"
+     ],
+     "NWSheadline": [
+      "TORNADO EMERGENCY FOR AUTAUGA COUNTY"
+     ],
+     "eventMotionDescription": [
+      "2023-01-12T19:03:00-00:00...storm...240DEG...46KT...32.67,-86.42"
+     ],
+     "maxHailSize": [
+      "Up to .75"
+     ],
+     "tornadoDetection": [
+      "OBSERVED"
+     ],
+     "tornadoDamageThreat": [
+      "CATASTROPHIC"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ],
+     "VTEC": [
+      "/O.CON.KBMX.TO.W.0028.000000T0000Z-230112T1915Z/"
+     ],
+     "eventEndingTime": [
+      "2023-01-12T19:15:00+00:00"
+     ],
+     "WEAHandling": [
+      "Imminent Threat"
+     ],
+     "CMAMtext": [
+      "NWS: TORNADO EMERGENCY til 1:15 PM CST. Tornado spotted in this area. Take shelter now!"
+     ],
+     "CMAMlongtext": [
+      "National Weather Service: TORNADO EMERGENCY until 1:15 PM CST. Tornado spotted in this area. This is a life-threatening situation. Take shelter now in a basement or an interior room on the lowest floor of a sturdy building. If you are outdoors, in a mobile home, or in a vehicle move to the closest substantial shelter and protect yourself from flying debris."
+     ]
+    }
+   }
+  },
+  {
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.55ae63692c4514a75106ccf67ecc28950894de4d.002.1",
+    "event": "Tornado Watch",
+    "headline": "Tornado Watch issued January 12 at 12:43PM CST until January 12 at 3:00PM CST by NWS Birmingham AL",
+    "severity": "Extreme",
+    "urgency": "Future",
+    "sent": "2023-01-12T12:43:00-06:00",
+    "onset": "2023-01-12T12:43:00-06:00",
+    "expires": "2023-01-12T15:00:00-06:00",
+    "ends": "2023-01-12T15:00:00-06:00",
+    "senderName": "NWS Birmingham AL",
+    "areaDesc": "Calhoun, AL; Cherokee, AL; Chilton, AL; Coosa, AL; Talladega, AL",
+    "description": "TORNADO WATCH 17, PREVIOUSLY IN EFFECT UNTIL 1 PM CST THIS\nAFTERNOON, IS NOW IN EFFECT UNTIL 3 PM CST THIS AFTERNOON FOR THE\nFOLLOWING AREAS\n\nIN ALABAMA THIS WATCH INCLUDES 5 COUNTIES\n\nIN CENTRAL ALABAMA\n\nCALHOUN               CHEROKEE              CHILTON\nCOOSA                 TALLADEGA\n\nTHIS INCLUDES THE CITIES OF ANNISTON, CENTRE, CLANTON,\nJACKSONVILLE, ROCKFORD, SYLACAUGA, AND TALLADEGA.",
+    "instruction": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "WCNBMX"
+     ],
+     "WMOidentifier": [
+      "WWUS64 KBMX 121843"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ],
+     "VTEC": [
+      "/O.EXT.KBMX.TO.A.0017.000000T0000Z-230112T2100Z/"
+     ],
+     "eventEndingTime": [
+      "2023-01-12T21:00:00+00:00"
+     ]
+    }
+   }
+  },
+  {
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.8c6868e2a6587adde0290b8f26b06f18699a72de.001.1",
+    "event": "Severe Thunderstorm Warning",
+    "headline": "Severe Thunderstorm Warning issued January 12 at 1:00PM CST until January 12 at 1:45PM CST by NWS Birmingham AL",
+    "severity": "Severe",
+    "urgency": "Immediate",
+    "sent": "2023-01-12T13:00:00-06:00",
+    "onset": "2023-01-12T13:00:00-06:00",
+    "expires": "2023-01-12T13:45:00-06:00",
+    "ends": "2023-01-12T13:45:00-06:00",
+    "senderName": "NWS Birmingham AL",
+    "areaDesc": "Clay, AL",
+    "description": "RRA\n\nAt 100 PM CST, severe thunderstorms were located along a line\nextending from near Waldo to 9 miles northeast of Parkdale, moving\neast at 55 mph.\n\nHAZARD...70 mph wind gusts and quarter size hail.\n\nSOURCE...Radar indicated.\n\nIMPACT...Hail damage to vehicles is expected. Expect considerable\ntree damage. Wind damage is also likely to mobile homes,\nroofs, and outbuildings.\n\nLocations impacted include...\nLineville, Ashland, Delta, Barfield, Cragford, Roselle, Lake\nChinnabee, Millerville and Gunthertown.",
+    "instruction": "A Tornado Watch remains in effect until 300 PM CST for east central\nAlabama. A Tornado Watch also remains in effect until 600 PM CST for\neast central Alabama.\n\nFor your protection move to an interior room on the lowest floor of a\nbuilding.",
+    "parameters": {
+     "AWIPSidentifier": [
+      "SVSBMX"
+     ],
+     "WMOidentifier": [
+      "WWUS54 KBMX 121900 RRA"
+     ],
+     "NWSheadline": [
+      "A SEVERE THUNDERSTORM WARNING REMAINS IN EFFECT UNTIL 145 PM CST FOR CLAY COUNTY"
+     ],
+     "eventMotionDescription": [
+      "2023-01-12T19:00:00-00:00...storm...248DEG...47KT...33.35,-85.96 33.21,-86.0"
+     ],
+     "windThreat": [
+      "RADAR INDICATED"
+     ],
+     "maxWindGust": [
+      "70 MPH"
+     ],
+     "hailThreat": [
+      "RADAR INDICATED"
+     ],
+     "maxHailSize": [
+      "1.00"
+     ],
+     "thunderstormDamageThreat": [
+      "CONSIDERABLE"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ],
+     "VTEC": [
+      "/O.CON.KBMX.SV.W.0027.000000T0000Z-230112T1945Z/"
+     ],
+     "eventEndingTime": [
+      "2023-01-12T19:45:00+00:00"
+     ]
+    }
+   }
+  }
+ ]
+}

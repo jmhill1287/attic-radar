@@ -1,0 +1,70 @@
+import type { TempUnit, WindUnit } from './settings';
+
+// ── units ──────────────────────────────────────────────────────────────────
+
+export function cToUnit(c: number, unit: TempUnit) {
+  return unit === 'F' ? (c * 9) / 5 + 32 : c;
+}
+
+export function fToUnit(f: number, unit: TempUnit) {
+  return unit === 'F' ? f : ((f - 32) * 5) / 9;
+}
+
+export function temp(value: number | null | undefined) {
+  return value == null ? '–' : `${Math.round(value)}°`;
+}
+
+const WIND_FROM_KMH: Record<WindUnit, number> = { mph: 0.621371, kmh: 1, kt: 0.539957 };
+const WIND_FROM_MPH: Record<WindUnit, number> = { mph: 1, kmh: 1.609344, kt: 0.868976 };
+export const WIND_LABEL: Record<WindUnit, string> = { mph: 'mph', kmh: 'km/h', kt: 'kt' };
+
+export function kmhToUnit(kmh: number, unit: WindUnit) {
+  return kmh * WIND_FROM_KMH[unit];
+}
+
+/** NWS forecast wind strings are like "5 to 10 mph"; convert the numbers in place. */
+export function convertWindText(text: string, unit: WindUnit) {
+  if (unit === 'mph') return text;
+  return text.replace(/(\d+)/g, (n) => String(Math.round(Number(n) * WIND_FROM_MPH[unit]))).replace('mph', WIND_LABEL[unit]);
+}
+
+const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+export function compass(degrees: number) {
+  return COMPASS[Math.round((((degrees % 360) + 360) % 360) / 22.5) % 16];
+}
+
+// ── time ───────────────────────────────────────────────────────────────────
+
+export function clockTime(date: Date, timeZone?: string) {
+  return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone });
+}
+
+export function hourLabel(date: Date, timeZone?: string) {
+  return date.toLocaleTimeString('en-US', { hour: 'numeric', timeZone }).replace(':00', '').replace(' ', ' ');
+}
+
+export function weekday(date: Date, timeZone?: string) {
+  return date.toLocaleDateString('en-US', { weekday: 'short', timeZone });
+}
+
+function sameLocalDay(a: Date, b: Date, timeZone?: string) {
+  const f = (d: Date) => d.toLocaleDateString('en-US', { timeZone });
+  return f(a) === f(b);
+}
+
+/** "4:45 PM" today, "Sun 4:45 PM" on another day. */
+export function untilTime(date: Date, now: Date, timeZone?: string) {
+  const time = clockTime(date, timeZone);
+  return sameLocalDay(date, now, timeZone) ? time : `${weekday(date, timeZone)} ${time}`;
+}
+
+export function age(from: Date, now: Date) {
+  const seconds = Math.max(0, Math.round((now.getTime() - from.getTime()) / 1000));
+  if (seconds < 45) return 'just now';
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} hr ${minutes % 60 ? `${minutes % 60} min ` : ''}ago`;
+  const days = Math.floor(hours / 24);
+  return `${days} day${days === 1 ? '' : 's'} ago`;
+}

@@ -6,7 +6,9 @@
 // http://server.steepatticstairs.net/AtticServer/proxy/index.php/?
 
 // https://php-cors-proxy.herokuapp.com/?
-const phpProxy = 'https://corsproxy.io/?url='; //https://api.allorigins.win/raw?url=';
+// Our own allowlisted proxy, served by server/ (corsproxy.io started requiring an API key in 2026).
+// Only for feeds without CORS headers; anything that allows CORS should be fetched directly.
+const phpProxy = '/proxy?url=';
 // const phpProxy2 = 'https://attic-server.herokuapp.com/proxy/index.php/?'; // http://127.0.0.1:3333/server/AtticServer/proxy/?
 //const phpProxy  = 'https://salty-citadel-44916.herokuapp.com/';
 //const phpProxy  = 'https://secret-retreat-45871.herokuapp.com/'

@@ -1,0 +1,28 @@
+import { useEffect, useState, useSyncExternalStore } from 'react';
+
+/** Current time, re-rendering every `everyMs` so "3 min ago" stays true. */
+export function useNow(everyMs = 15_000) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), everyMs);
+    return () => clearInterval(id);
+  }, [everyMs]);
+  return now;
+}
+
+export type Route = 'now' | 'radar' | 'settings';
+
+function readRoute(): Route {
+  const path = location.hash.replace(/^#\/?/, '').split('?')[0];
+  return path === 'radar' || path === 'settings' ? path : 'now';
+}
+
+function subscribeHash(listener: () => void) {
+  window.addEventListener('hashchange', listener);
+  return () => window.removeEventListener('hashchange', listener);
+}
+
+/** Hash routing keeps every screen reachable from the cached app shell, even offline. */
+export function useRoute(): Route {
+  return useSyncExternalStore(subscribeHash, readRoute);
+}

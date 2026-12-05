@@ -1,0 +1,275 @@
+# Home Weather App — Build Plan
+
+A personal, mobile-first weather app for home monitoring and severe-weather prep: live radar, forecasts, SPC outlooks and tornado probabilities, NWS alerts, NOAA Weather Radio, and a "severe mode" that takes over when a warning hits home.
+
+Written 2026-12-05. Every data source below was checked live that day.
+
+## Decisions (2026-12-05)
+
+| Topic | Decision |
+|---|---|
+| Hosting | **Docker on a home machine** for now. Cloudflare comes later (Phase 7). The server code is written so it can move there without a rewrite. |
+| Severe alerts to phone | **Home Assistant critical notifications** |
+| Places | **Home only** |
+| Personal weather station | None. Use the nearest NWS observation station. |
+| "Emergency weather stations" | **NOAA Weather Radio streams.** A battery NWR receiver is already at home as the offline backup. |
+
+---
+
+## 1. Where the current app stands
+
+This repo is a fork of [SteepAtticStairs/AtticRadar](https://github.com/SteepAtticStairs/AtticRadar), plus your Dec 5 commits: Mapbox → MapLibre/OpenFreeMap (`patch.js`) and a `Dockerfile`.
+
+### Worth keeping
+- **Radar engine.** Client-side NEXRAD Level 2 and Level 3 parsing (`app/radar/libnexrad/`), velocity dealiasing (WASM), and WebGL rendering onto the map (`app/radar/plot/`). This is the hard part and it is already done.
+- Storm tracks, TVS and mesocyclone plotting (`app/radar/libnexrad_helpers/level3/storm_tracks/`).
+- Alert polygon handling, including zone-based alerts via bundled county/forecast zone shapes (`app/alerts/`).
+- NOAA Weather Radio station list and stream links (`app/radio/data/`).
+- Test fixtures in `data/`: the 2013 Moore tornado (`KTLX20130520_*`), tornado-emergency and PDS alert JSON, and a HIGH-risk outlook. These can drive a replay mode for testing severe mode on a calm day.
+
+### Broken as of 2026-12-05 (all fixed in Phase 0)
+
+| Problem | Effect | Fix |
+|---|---|---|
+| `corsproxy.io` returns **401 "A valid API key is required"** (`app/core/utils.js:9`) | Broke everything routed through `ut.phpProxy`: storm tracks/TVS/MDA and other latest Level 3 from NWS tgftp, radar status messages, METARs, NHC hurricanes, lightning, SPC outlook text | Own allowlisted proxy in `server/` (see §3). The fallback in the comments, allorigins, is also down (522). |
+| SPC now ships **Conditional Intensity Group** areas ("CIG1"…) *inside* the tornado / wind / hail files, with a solid gray fill | The app drew them fully opaque: a gray blob hiding the probability contours under it | Split CIG features out and draw them as hatching (single, cross, dense cross for CIG1–3) with a dashed outline; popup lists both the probability and the CIG |
+| `noaa-nexrad-level2` S3 bucket returns **403 Access Denied** (`app/radar/libnexrad/loaders_nexrad.js:53,55`) | Only the Level 2 auto-update path used it, and the current UI never reaches that path (Level 2 only arrives by file upload, which turns auto-update off). It matters for the new radar in Phase 3. | Changed to `unidata-nexrad-level2` (CORS ok, same key layout). Its newest file runs ~10–12 min behind real time, which is why the chunks feed is the Phase 3 stretch goal. |
+| SPC **"significant" (hatched) layers frozen since 2026-03-03** (`sigtorn`, `sigwind`, `sighail` in `app/spc/urls.js`) | None in practice: they were commented out of the menu | Removed the dead URLs; CIG replaces them |
+| MapLibre renamed CSS classes `mapboxgl-*` → `maplibregl-*` | Alert popup and custom control styles in `index.css` no longer applied | Renamed in `index.css` and `app/core/map/map.js` |
+
+### Housekeeping (all but the last item done in Phase 0)
+- `index.html:821-827` loads the **original author's Google Analytics tag** (`G-DFPY4VLRJR`), so your usage is reported to their account. Remove it.
+- `CNAME` points at `atticradar.steepatticstairs.net`. Remove it.
+- `index.html:979-980` loads `maplibre-gl@4` (floating major). Pin an exact version.
+- `Dockerfile` reruns `patch.js` on source that is already patched. This is harmless but can be removed.
+- **Code reuse:** the upstream README asks people to contact the author before reusing AtticRadar code in their own projects, and the repo has no LICENSE file. For a private personal app this is low stakes. Before publishing a public repo that contains the ported radar engine, message the author (contact details are in the upstream README).
+
+---
+
+## 2. What the app does (screens)
+
+Mobile-first: bottom tab bar on phones, side rail on tablet and desktop, dark theme by default, large touch targets, safe-area insets for notched phones. Installable as a PWA (home-screen icon, full-screen, no browser chrome).
+
+**Now** (home screen)
+- Current conditions from the nearest NWS observation station (`api.weather.gov/stations/{id}/observations/latest`; no proxy needed)
+- Active alerts for home, with the most severe pinned to the top
+- **"Your risk today" card**: SPC Day 1 category, tornado / wind / hail % and CIG level *at your home* (point-in-polygon on the SPC GeoJSON), plus a Day 2–3 strip
+- Next 12 hours (hourly) and 7-day forecast from NWS
+- Hazardous Weather Outlook summary from your NWS office
+- A freshness stamp on every card ("updated 2 min ago"), turning amber or red when stale
+
+**Radar**
+- Single-site NEXRAD at full resolution: reflectivity, velocity, storm-relative velocity, CC, ZDR, and other products (the existing engine)
+- National and regional composite view for zoomed-out looks and fast loops
+- Overlays: warning polygons, watches, MDs, storm tracks, TVS/MDA, lightning, local storm reports, home marker with range rings
+- Loop with scrubber; auto-select the nearest radar to home
+
+**Outlooks**
+- SPC Convective Outlook Day 1–8, with switches for categorical, tornado, wind, hail, CIG, and probabilistic Day 4–8
+- Active watches and Mesoscale Discussions, with full text
+- Today's storm reports (SPC) and local storm reports (IEM)
+- Fire weather outlooks (already wired in the current app)
+
+**Alerts**
+- List and detail of active alerts, plus a "home" filter
+- Visual tiers: Tornado Emergency, PDS, and "considerable/destructive" damage tags get distinct styling
+- Parsed impact tags from the CAP data: hazard, source (radar-indicated vs. observed), max hail and wind, tornado damage threat
+
+**Radio**
+- NOAA Weather Radio transmitters that cover home, with a streaming player where an online stream exists
+- Works in the background on phones, so it can be left playing during an event
+
+**Severe mode** (automatic)
+- Triggers when home is inside a Tornado Warning, a destructive Severe Thunderstorm Warning, or a Flash Flood Emergency polygon
+- Full-screen banner, warning text highlights, time remaining
+- **Storm ETA**: the CAP `eventMotionDescription` gives storm position, direction, and speed. Project it to give "reaches home in ~N min" (clearly labeled as an estimate).
+- Radar locked on home with fastest refresh. The screen stays awake (Wake Lock API).
+- Shelter checklist: shoes, helmet, phone charged, battery radio on
+- A lighter "watch mode" when home is in a watch, or in SPC Enhanced+ / tornado ≥10%: a prep checklist covering device charging, flashlights, radio batteries, and shelter clearance
+- Opening a Home Assistant alert notification lands directly in severe mode
+
+---
+
+## 3. Architecture
+
+```
+ Phone / PC (installed PWA)
+ ┌──────────────────────────────┐
+ │ Vite + React + TypeScript    │
+ │ MapLibre GL + radar engine   │──── direct (CORS ok) ───▶ api.weather.gov, spc.noaa.gov,
+ │ service worker (offline)     │                           NEXRAD S3, IEM, Open-Meteo
+ └──────────────┬───────────────┘
+                │ HTTPS via Tailscale
+                ▼
+ Home machine (Docker Compose)
+ ┌──────────────────────────────┐
+ │ app server (Hono on Node)    │──── allowlisted proxy ──▶ tgftp, aviationweather,
+ │  - serves the built PWA      │     + short cache          NHC, lightning
+ │  - /proxy for no-CORS feeds  │
+ └──────────────────────────────┘
+
+ Home Assistant (already running)
+ ┌──────────────────────────────┐
+ │ NWS alerts for home          │──── critical notification ──▶ HA companion app
+ │ automation by alert severity │     (bypasses Silent / DND)     (tap → app severe mode)
+ └──────────────────────────────┘
+```
+
+**Main rule: the app keeps working if the home server is unreachable.** Most sources allow CORS, so the browser calls them directly. Once the PWA is installed, its service worker caches the app itself. During a home power or internet outage, a phone on cellular can still open the app and load radar (Level 3 and Level 2 straight from S3), alerts, outlooks, and forecasts. Only the proxied extras drop out: METARs, lightning, NHC, and latest-from-tgftp. This is also why Phase 7 (Cloudflare) is worth doing.
+
+**Home server**
+- One Docker Compose service, replacing `http-server` in the current `Dockerfile`.
+- Built on **[Hono](https://hono.dev)**, which runs on both Node and Cloudflare Workers. The proxy and API code written for Docker now can move to a Worker in Phase 7 without a rewrite.
+- `/proxy?url=…` accepts **only** an allowlist of hosts (tgftp.nws.noaa.gov, aviationweather.gov, nhc.noaa.gov, the lightning source). This keeps it from being an open proxy. It caches responses for 15–60 s and sends a proper `User-Agent`.
+
+**HTTPS is required, not optional.** Service workers (offline support and home-screen install), the Wake Lock API, and geolocation only work over HTTPS. A phone opening `http://192.168.x.x:3333` gets none of them. Plan: **Tailscale** (free).
+- `tailscale serve` gives the home server a real certificate at `https://<machine>.<tailnet>.ts.net`.
+- The same address works on home Wi-Fi and on cellular, without opening any ports on your router.
+- `localhost` on the PC counts as secure, so desktop development needs no setup.
+
+**Severe alerts (Home Assistant)**
+- HA does the alerting itself, rather than the app server telling HA. HA is already running, and alerting then still works if the app server is down.
+- Source: the NWS Alerts integration (HACS), or a plain REST sensor on `api.weather.gov/alerts/active?point=<home>`. Pick one after looking at your HA setup.
+- Automation tiers:
+  - **Critical** (sounds in Silent/Focus): Tornado Warning, Tornado Emergency, PDS, destructive Severe Thunderstorm Warning, Flash Flood Emergency
+  - **Normal:** Tornado/Severe Thunderstorm Watch, Severe Thunderstorm Warning, Flash Flood Warning
+  - **Morning summary:** SPC Day 1 at Slight or higher for home
+- Critical notifications on iOS use `push: sound: critical: 1`; Android uses the `alarm_stream` channel. Which one depends on your phone.
+- The notification's tap action opens `https://<app>/severe`.
+
+**Frontend stack**
+- Vite + React + TypeScript
+- MapLibre GL JS, pinned to an exact version
+- TanStack Query for polling, caching, and per-source refresh intervals
+- `vite-plugin-pwa` (Workbox) for install and offline support. The last-known data goes to IndexedDB.
+- Radar engine ported from `app/radar/` into a TypeScript module that decodes in a Web Worker and renders through a MapLibre custom WebGL layer. The parsers are mostly self-contained. The coupling to jQuery and globals (`$('#dataDiv').data(...)`, `window.atticData`) gets replaced with plain function inputs and outputs.
+
+**Repo layout (proposed)**
+```
+attic-radar/
+  (legacy app stays at the root until the new radar reaches parity, then is retired)
+  web/                 new PWA
+    src/features/{now,radar,outlooks,alerts,radio,severe}/
+    src/radar-engine/  ported libnexrad + WebGL layer
+    src/data/          one typed client per source (nws, spc, iem, nexrad, ...)
+  server/              Hono app: static hosting + /proxy (Node now, Workers later)
+  ha/                  Home Assistant automation YAML, kept under version control
+  docker-compose.yml
+  PLAN.md
+```
+
+**Configuration:** the home location lives in a git-ignored `.env` (for the server and HA) and in the app's on-device settings. It never goes in committed files.
+
+---
+
+## 4. Data sources (checked 2026-12-05)
+
+| Feature | Source | Browser-direct? |
+|---|---|---|
+| Alerts (authoritative) | `api.weather.gov/alerts/active?point=lat,lon` | ✅ |
+| Alert polygons incl. zone-based | `realearth.ssec.wisc.edu/api/shapes?products=NWS-Alerts-All` (used by current app) | ✅ |
+| Forecast, hourly, HWO, AFD | `api.weather.gov/points/…` → `gridpoints/…/forecast`, `/products/types/HWO/locations/{WFO}` | ✅ |
+| Current conditions | `api.weather.gov/stations/{id}/observations/latest` (station list from `points/…`) | ✅ |
+| SPC outlooks Day 1–8, tornado %, CIG | `spc.noaa.gov/products/outlook/day*otlk_*.lyr.geojson`, `…/exper/day4-8/day*prob.lyr.geojson` | ✅ |
+| Watches / MDs | `spc.noaa.gov/products/watch/ActiveWW.kmz`, `…/md/ActiveMD.kmz` | ✅ |
+| Today's storm reports | `spc.noaa.gov/climo/reports/today.csv` | ✅ |
+| Local storm reports | `mesonet.agron.iastate.edu/geojson/lsr.geojson?hours=N` | ✅ |
+| NEXRAD Level 2 (full volumes) | `unidata-nexrad-level2.s3.amazonaws.com` | ✅ (the old `noaa-nexrad-level2` bucket returns 403) |
+| NEXRAD Level 2 real-time chunks | `unidata-nexrad-level2-chunks.s3.amazonaws.com` | ✅ |
+| NEXRAD Level 3 (listing + files) | `unidata-nexrad-level3.s3.amazonaws.com` | ✅ |
+| Latest Level 3 straight from NWS | `tgftp.nws.noaa.gov/SL.us008001/DF.of/DC.radar/…/sn.last` | ❌ → proxy |
+| Composite and single-site radar tiles | IEM `cache/tile.py/1.0.0/nexrad-n0q-900913/…`, `…/ridge::{RADAR}-{PROD}-0/…` | ✅ |
+| METARs | `aviationweather.gov/api/data/metar` | ❌ → proxy |
+| Hurricanes | `nhc.noaa.gov/CurrentStorms.json` | ❌ → proxy |
+| Lightning | Blitzortung placefile via saratoga-weather.org (current app) | ❌ → proxy |
+| NOAA Weather Radio audio | wxradio.org / Broadcastify stream URLs | ✅ (`<audio>` needs no CORS) |
+| Model fields (CAPE, shear) — optional | `api.open-meteo.com` | ✅ |
+
+**Suggested refresh rates** (normal → severe mode): alerts 2 min → 30 s · radar 60 s → 15 s (chunks ~5 s) · LSRs 5 min → 2 min · SPC outlooks/watches/MDs 10 min → 2 min · forecast 30 min.
+
+---
+
+## 5. Phases
+
+Each phase ends with something you can use.
+
+### Phase 0: Get the current radar working again (small; do first)
+- [x] Switch the Level 2 bucket to `unidata-nexrad-level2`
+- [x] Draw SPC CIG areas as hatching instead of an opaque gray fill; drop the frozen significant-layer URLs
+- [x] Remove the upstream GA tag and `CNAME`; pin MapLibre to 4.7.1; rename `mapboxgl-*` CSS classes
+- [x] Add `server/` (Hono on Node) with the allowlisted `/proxy` and static hosting. Point `ut.phpProxy` at it. Replace `http-server` in the `Dockerfile` (now Node 24, non-root, health check), and add `docker-compose.yml`.
+- [x] SPC GeoJSON is fetched directly (it allows CORS), not through the proxy
+- **Done when:** `docker compose up` on the PC serves the app, and latest L2, latest L3, METARs, lightning, and NHC all load.
+
+### Phase 1: New app shell and the "Now" screen
+- [x] Scaffold `web/` (Vite 8, React 19, TypeScript, PWA, tab bar on phones / side rail on desktop, dark theme), served by `server/` at `/`; the classic radar moved to `/classic/`
+- [x] Settings: home location (device GPS, town/ZIP search via Open-Meteo, or typed coordinates; stored on device) and units
+- [x] Typed data clients for NWS points, observations, forecast, alerts, and office text
+- [x] "Now" screen: alert status band, current conditions, hourly and 7-day forecast, freshness stamps on every section
+- [x] Pulled forward from Phase 2: the "Your risk today" SPC card (category meter, tornado/wind/hail %, CIG, days 2–3)
+- [x] Dev-only replay of the 2023 Selma tornado emergency (`#/?demo=alerts`) to check the warning state
+- [ ] Tailscale + `tailscale serve` for HTTPS, then install the app on your phone's home screen
+- [ ] Confirm the offline service worker registers in real Chrome / on the phone (the editor's built-in browser blocks service workers, so it couldn't be checked there)
+- **Done when:** you can open it from your home screen, on Wi-Fi or cellular, and see today's weather and alerts for home.
+
+Notes from building it:
+- Only 41 of ~120 NWS offices still publish a Hazardous Weather Outlook through the API. The office-text section uses the HWO when there is one and falls back to the Area Forecast Discussion's key messages.
+- Plain CSS with design tokens instead of Tailwind. The design rules live in `web/DESIGN.md`.
+
+### Phase 2: Outlooks and alerts
+- [ ] SPC client: Day 1–8 layers, CIG, watches/MDs (KMZ → GeoJSON; `app/hurricanes/kmz_to_geojson.js` already does this)
+- [x] "Your risk today" point query and card (done in Phase 1)
+- [ ] Outlooks tab: map plus a day/hazard picker, styled with the official SPC colors and legend text
+- [ ] Alerts tab: list, detail, severity tiers, parsed CAP impact tags
+- [ ] Storm reports and LSR overlays
+- **Done when:** you can answer "what's my tornado risk today and what's active right now" in two taps.
+
+### Phase 3: Radar
+- [ ] Composite radar layer from IEM tiles with a loop (fast and cheap; good for the zoomed-out view)
+- [ ] Port the radar engine into `web/src/radar-engine/` (TypeScript, Web Worker decode, WebGL layer), starting with Level 3 reflectivity and velocity, then Level 2 and dual-pol
+- [ ] Storm tracks, TVS, MDA, warning polygons on top, home marker and range rings
+- [ ] Mobile radar UI: product picker sheet, tilt picker, tap-to-inspect values, loop scrubber
+- [ ] Stretch: real-time Level 2 from the chunks bucket, so the lowest tilt shows within seconds of the radar scanning it
+- **Done when:** the new radar tab does everything you use the old site for, and the legacy app can be retired.
+
+### Phase 4: Home Assistant alerts
+- [ ] Review your HA setup: phone OS, existing `notify.mobile_app_*` service, and whether HACS is installed
+- [ ] NWS alerts source for home (HACS NWS Alerts integration or a REST sensor)
+- [ ] Automations for the critical / normal / morning-summary tiers in §3, with dedupe by alert ID. Updates and cancellations come as follow-ups.
+- [ ] Tap action opens the app in severe mode
+- [ ] Automation YAML committed under `ha/`
+- **Done when:** a test alert sounds on your phone in Silent mode, and tapping it opens the app.
+
+### Phase 5: Severe mode and resilience
+- [ ] Watch mode and severe mode, triggered from the alerts data
+- [ ] Storm ETA from `eventMotionDescription`
+- [ ] Wake Lock and auto-refresh escalation
+- [ ] Offline: app shell cached; last-known alerts, radar frame, and outlook shown with a clear STALE banner
+- [ ] Graceful degradation when the home server is unreachable: hide or flag the proxied layers, keep everything direct
+- [ ] Low-bandwidth mode: text-only alerts and a single radar frame, for when cell networks are overloaded
+- [ ] **Replay mode** using the `data/` fixtures (Moore 2013 radar plus tornado-emergency alerts), to rehearse severe mode on a calm day
+- **Done when:** a replay of Moore 2013 triggers severe mode end to end, and the app still works on cellular with the home server stopped.
+
+### Phase 6: Backlog
+- Mesoanalysis images (SPC meso page: CAPE, shear, STP)
+- Hurricane tracks and cones (port of the existing module)
+- HA extras: flash lights or announce on speakers for a Tornado Warning; a weather card on your HA dashboard
+- Personal weather station, if you get one (the existing code already reads WeatherFlow Tempest)
+- More saved places (work, family)
+- Tides (already in the current app, if relevant)
+
+### Phase 7: Explore Cloudflare
+- [ ] Deploy the same Hono server to a Cloudflare Worker, and the PWA to Cloudflare Pages
+- [ ] Compare with the home setup: works during a home outage, latency, free-tier limits
+- [ ] Decide: move fully, or keep home as primary with Cloudflare as a fallback address
+- Note: HA alerts still depend on home power. WEA and your battery radio cover that gap.
+
+---
+
+## 6. Safety and resilience notes
+
+- This app adds to official warnings; it does not replace them. Keep **Wireless Emergency Alerts** on. Your **battery NOAA Weather Radio** is the backup that works when the power and internet are both out; the app and Home Assistant cannot.
+- While everything is hosted at home, a home power outage takes down HA's critical alerts and the proxy. The installed PWA on cellular still covers radar, alerts, and outlooks (see §3).
+- Every panel shows data age. Stale data that looks current is the main way a personal weather app can mislead you.
+- Put the router, modem, and the home server (and the HA host) on a small UPS. Most home-internet outages during storms are power-related.
+- Use the NWS's own text for warnings. The app only highlights it; it never rewrites it.

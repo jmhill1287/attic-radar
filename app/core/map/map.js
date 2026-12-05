@@ -52,7 +52,7 @@ map.dragRotate.disable();
 map.keyboard.disableRotation();
 // prevent the context menu from opening when right clicking on the map
 $('#map').on('contextmenu', function(e) {
-    if ($(e.target).hasClass('mapboxgl-canvas')) {
+    if ($(e.target).hasClass('maplibregl-canvas')) {
         e.preventDefault();
     }
 })

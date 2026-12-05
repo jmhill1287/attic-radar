@@ -2,6 +2,29 @@
 
 A clean, simple, but powerful weather toolkit for the web browser. Includes NEXRAD parsing and plotting, doppler velocity dealiasing, weather alerts, real time lightning data, METAR station data, and much more.
 
+## Running this fork at home
+This fork is the starting point for a personal home weather app. See [PLAN.md](PLAN.md) for the roadmap.
+
+```
+docker compose up --build -d
+```
+Then open http://localhost:3333:
+
+- `/` is the new app (`web/`): conditions, alerts and severe storm risk for home.
+- `/classic/` is the classic AtticRadar radar.
+- `/proxy` is used by the classic radar for the few weather feeds that don't allow cross-origin requests (NWS radar files, METARs, NHC, lightning). It only fetches from an allowlist of hosts.
+
+Without Docker:
+
+```
+npm ci --omit=dev
+npx browserify -t brfs app/core/entry/entry.js -p [ glslify-require ] -o dist/bundle.js
+cd web && npm ci && npm run build && cd ..
+cd server && npm ci && npm start
+```
+
+To work on the new app with live reload, run the server as above, then `cd web && npm run dev` and open http://localhost:5173. Adding `#/?demo=alerts` to the dev URL replays the alerts from the January 2023 Selma, AL tornado emergency.
+
 ## Approved Source Code Usage
 AtticRadar's source code is published here on GitHub for people to explore and see how everything works under the hood. If you're interested in using some of AtticRadar's code in your project, please reach out to me first. My email is open at `steepatticstairs@gmail.com`, or you can send me a message on Discord at `steepatticstairs` if you'd prefer.
 

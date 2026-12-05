@@ -1,0 +1,107 @@
+import { useState } from 'react';
+import { HomePicker } from '../components/HomePicker';
+import { updateSettings, useSettings, type TempUnit, type WindUnit } from '../lib/settings';
+import './settings.css';
+
+function Choice<T extends string>({
+  legend,
+  value,
+  options,
+  onChange,
+}: {
+  legend: string;
+  value: T;
+  options: [T, string][];
+  onChange: (v: T) => void;
+}) {
+  return (
+    <fieldset className="choice">
+      <legend className="choice__legend">{legend}</legend>
+      <div className="choice__options">
+        {options.map(([v, label]) => (
+          <label key={v} className="choice__option">
+            <input type="radio" name={legend} value={v} checked={value === v} onChange={() => onChange(v)} />
+            <span>{label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export function SettingsScreen() {
+  const settings = useSettings();
+  const [changing, setChanging] = useState(false);
+
+  return (
+    <div className="settings">
+      <h1 className="settings__title">Settings</h1>
+
+      <section className="settings__section" aria-labelledby="home-h">
+        <h2 id="home-h" className="section-title">Home</h2>
+        {settings.home && !changing ? (
+          <div className="settings__home">
+            <p className="settings__home-name">{settings.home.label}</p>
+            <p className="fresh">
+              {settings.home.lat.toFixed(4)}, {settings.home.lon.toFixed(4)}. Saved on this device only.
+            </p>
+            <button className="button" onClick={() => setChanging(true)}>
+              Change home
+            </button>
+          </div>
+        ) : (
+          <>
+            <HomePicker onDone={() => setChanging(false)} />
+            {settings.home && (
+              <button className="text-button" onClick={() => setChanging(false)}>
+                Keep {settings.home.label}
+              </button>
+            )}
+          </>
+        )}
+      </section>
+
+      <section className="settings__section" aria-labelledby="units-h">
+        <h2 id="units-h" className="section-title">Units</h2>
+        <Choice<TempUnit>
+          legend="Temperature"
+          value={settings.temp}
+          options={[
+            ['F', '°F'],
+            ['C', '°C'],
+          ]}
+          onChange={(temp) => updateSettings({ temp })}
+        />
+        <Choice<WindUnit>
+          legend="Wind speed"
+          value={settings.wind}
+          options={[
+            ['mph', 'mph'],
+            ['kmh', 'km/h'],
+            ['kt', 'knots'],
+          ]}
+          onChange={(wind) => updateSettings({ wind })}
+        />
+      </section>
+
+      <section className="settings__section" aria-labelledby="sources-h">
+        <h2 id="sources-h" className="section-title">Where the data comes from</h2>
+        <ul className="settings__sources">
+          <li>
+            Alerts, observations and forecasts: <a href="https://www.weather.gov/documentation/services-web-api">National Weather Service</a>
+          </li>
+          <li>
+            Severe storm risk: <a href="https://www.spc.noaa.gov/products/outlook/">Storm Prediction Center</a> convective outlooks
+          </li>
+          <li>
+            Place search: <a href="https://open-meteo.com/en/docs/geocoding-api">Open-Meteo</a>
+          </li>
+        </ul>
+        <p className="settings__note">
+          This app adds to official warnings; it doesn’t replace them. Keep emergency alerts on and your weather radio
+          nearby.
+        </p>
+      </section>
+    </div>
+  );
+}

@@ -20,6 +20,8 @@ function setLayerOrder() {
     // SPC Outlooks layers
     move_layer_to_top('spc_fill', before_layer);
     move_layer_to_top('spc_border', before_layer);
+    move_layer_to_top('spc_cig_fill', before_layer);
+    move_layer_to_top('spc_cig_border', before_layer);
 
     // the main radar layer
     move_layer_to_top('baseReflectivity', before_layer);

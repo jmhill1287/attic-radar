@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#161D25"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- radar arcs over the roof -->
+    <path d="M 196 214 A 85 85 0 0 1 316 214" stroke="#97A5B3" stroke-width="24"/>
+    <path d="M 152 172 A 147 147 0 0 1 360 172" stroke="#97A5B3" stroke-width="24" opacity="0.6"/>
+    <!-- house -->
+    <path d="M 132 330 L 256 236 L 380 330" stroke="#EDF1F4" stroke-width="32"/>
+    <path d="M 172 312 V 396 H 340 V 312" stroke="#EDF1F4" stroke-width="32"/>
+  </g>
+</svg>

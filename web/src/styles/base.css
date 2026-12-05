@@ -1,0 +1,183 @@
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+@import '@fontsource-variable/big-shoulders/opsz.css';
+
+/*
+  Hue means hazard: the interface itself is gray-blue and white. Every color you see
+  comes from a weather convention (SPC risk categories, NWS hazard colors), so color
+  on screen always carries information.
+*/
+:root {
+  --overcast: #161d25; /* page */
+  --shelf: #212a34; /* raised surfaces */
+  --shaft: #34414f; /* lines, empty meter segments */
+  --daylight: #edf1f4; /* primary text */
+  --mist: #97a5b3; /* secondary text */
+  --stale: #e8b04a; /* data getting old */
+  --stale-bad: #f2766b; /* data too old to trust */
+
+  --font-text: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-figure: 'Big Shoulders Variable', 'Arial Narrow', sans-serif;
+
+  /* classic typographic scale: 14 16 18 21 24 36 48 60 72 */
+  --t-14: 0.875rem;
+  --t-16: 1rem;
+  --t-18: 1.125rem;
+  --t-21: 1.3125rem;
+  --t-24: 1.5rem;
+  --t-36: 2.25rem;
+  --t-48: 3rem;
+  --t-60: 3.75rem;
+  --t-72: 4.5rem;
+
+  --gutter: 16px;
+  --section-gap: 40px;
+  --tabbar-h: 64px;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--overcast);
+  color: var(--daylight);
+  font-family: var(--font-text);
+  font-size: var(--t-16);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ol,
+ul {
+  margin: 0;
+}
+
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--daylight);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── buttons and inputs ─────────────────────────────────────────────── */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1px solid var(--shaft);
+  border-radius: 8px;
+  background: var(--shelf);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover {
+  border-color: var(--mist);
+}
+.button[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+.button--primary {
+  background: var(--daylight);
+  border-color: var(--daylight);
+  color: var(--overcast);
+}
+
+.text-button {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+}
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--shaft);
+  border-radius: 8px;
+  background: var(--overcast);
+  color: var(--daylight);
+  font: inherit;
+}
+.input::placeholder {
+  color: var(--mist);
+}
+
+/* ── freshness stamps ───────────────────────────────────────────────── */
+
+.fresh {
+  color: var(--mist);
+  font-size: var(--t-14);
+}
+.fresh--stale {
+  color: var(--stale);
+}
+.fresh--old {
+  color: var(--stale-bad);
+  font-weight: 600;
+}
+
+.problem {
+  color: var(--stale);
+  font-size: var(--t-14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

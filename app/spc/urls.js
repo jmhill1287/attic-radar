@@ -1,5 +1,8 @@
 // https://www.spc.noaa.gov/gis/
 const urls = {
+    // The old 'significant_*' (hatched) layers were removed: SPC stopped updating them on 2026-03-03.
+    // Their replacement, Conditional Intensity Groups (CIG1-3), ships inside the tornado / wind /
+    // hail / day 3 probabilistic files below; fetch_data.js splits them out and draws them as hatching.
     convective: {
         categorical: {
             'day1': 'https://www.spc.noaa.gov/products/outlook/day1otlk_cat.lyr.geojson',
@@ -15,36 +18,21 @@ const urls = {
             'day7': 'https://www.spc.noaa.gov/products/exper/day4-8/day7prob.lyr.geojson',
             'day8': 'https://www.spc.noaa.gov/products/exper/day4-8/day8prob.lyr.geojson',
         },
-        significant_probabalistic: {
-            'day3': 'https://www.spc.noaa.gov/products/outlook/day3otlk_sigprob.lyr.geojson',
-        },
 
         tornado: {
             'day1': 'https://www.spc.noaa.gov/products/outlook/day1otlk_torn.lyr.geojson',
             'day2': 'https://www.spc.noaa.gov/products/outlook/day2otlk_torn.lyr.geojson',
-        },
-        significant_tornado: {
-            'day1': 'https://www.spc.noaa.gov/products/outlook/day1otlk_sigtorn.lyr.geojson',
-            'day2': 'https://www.spc.noaa.gov/products/outlook/day2otlk_sigtorn.lyr.geojson',
         },
 
         wind: {
             'day1': 'https://www.spc.noaa.gov/products/outlook/day1otlk_wind.lyr.geojson',
             'day2': 'https://www.spc.noaa.gov/products/outlook/day2otlk_wind.lyr.geojson',
         },
-        significant_wind: {
-            'day1': 'https://www.spc.noaa.gov/products/outlook/day1otlk_sigwind.lyr.geojson',
-            'day2': 'https://www.spc.noaa.gov/products/outlook/day2otlk_sigwind.lyr.geojson',
-        },
 
         hail: {
             'day1': 'https://www.spc.noaa.gov/products/outlook/day1otlk_hail.lyr.geojson',
             'day2': 'https://www.spc.noaa.gov/products/outlook/day2otlk_hail.lyr.geojson',
         },
-        significant_hail: {
-            'day1': 'https://www.spc.noaa.gov/products/outlook/day1otlk_sighail.lyr.geojson',
-            'day2': 'https://www.spc.noaa.gov/products/outlook/day2otlk_sighail.lyr.geojson',
-        }
     },
     fire: {
         dryt: {
