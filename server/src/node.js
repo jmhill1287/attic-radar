@@ -5,14 +5,15 @@
 import { fileURLToPath } from 'node:url';
 import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
-import { createApp } from './app.js';
+import { createApp, homeFromEnv } from './app.js';
 
 const PORT = Number(process.env.PORT || 3333);
 const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const CLASSIC_ROOT = process.env.STATIC_ROOT || REPO_ROOT;
 const WEB_ROOT = process.env.WEB_ROOT || fileURLToPath(new URL('../../web/dist/', import.meta.url));
+const HOME = homeFromEnv(process.env);
 
-const app = createApp();
+const app = createApp({ home: HOME });
 
 // Never serve dotfiles (.git, .env, ...), dependencies, or the server and web source trees.
 app.use('*', async (c, next) => {
@@ -43,6 +44,7 @@ const server = serve({ fetch: app.fetch, port: PORT }, (info) => {
     console.log(`Weather app on http://localhost:${info.port}`);
     console.log(`  new app      ${WEB_ROOT}`);
     console.log(`  classic app  ${CLASSIC_ROOT} at /classic/`);
+    console.log(`  home         ${HOME ? HOME.label : 'not set, so each device picks its own'}`);
 });
 
 // Docker sends SIGTERM on stop; exit promptly instead of waiting to be killed.

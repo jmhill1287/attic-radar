@@ -10,7 +10,7 @@ import type { SpcProduct } from '../data/spcActive';
 import { clockTime, untilTime } from '../lib/format';
 import { bounds, type Geometry } from '../lib/geo';
 import { useNow } from '../lib/hooks';
-import { useSettings, type Home } from '../lib/settings';
+import { usePlace, type Home } from '../lib/settings';
 import { DiscussionLayer, OutlookLayers, ReportLayer, WATCH_COLORS, WatchLayer } from '../map/layers';
 import { WxMap } from '../map/WxMap';
 import './outlook.css';
@@ -18,8 +18,8 @@ import './outlook.css';
 const HAZARD_WORD: Record<Hazard, string> = { cat: '', torn: 'a tornado', wind: 'damaging wind', hail: 'large hail', prob: 'severe storms' };
 const HAZARD_SHORT: Record<Hazard, string> = { cat: '', torn: 'tornado', wind: 'wind', hail: 'hail', prob: 'severe' };
 
-/** What the selected outlook means at home: a short headline and one line of detail. */
-function atHome(o: Outlook, home: Home): [string, string] {
+/** What the selected outlook means at a place: a short headline and one line of detail. */
+function atPlace(o: Outlook, home: Home, where: string): [string, string] {
   if (o.hazard === 'cat') {
     const category = categoryAt(o.areas, home.lon, home.lat);
     return [categoryName(category), category ? MEANING[category.code] : 'Outside every thunderstorm area'];
@@ -28,7 +28,7 @@ function atHome(o: Outlook, home: Home): [string, string] {
   const { percent, intensityGroup } = hazardAt(all, home.lon, home.lat);
   const floor = o.day >= 4 ? 15 : o.hazard === 'torn' ? 2 : 5;
   const headline = percent ? `${percent}% ${HAZARD_SHORT[o.hazard]}` : `Under ${floor}% ${HAZARD_SHORT[o.hazard]}`;
-  const detail = `Chance of ${HAZARD_WORD[o.hazard]} within 25 miles of home${
+  const detail = `Chance of ${HAZARD_WORD[o.hazard]} within 25 miles of ${where}${
     intensityGroup ? `. Conditional intensity group ${intensityGroup}` : ''
   }`;
   return [headline, detail];
@@ -115,10 +115,9 @@ function ProductRow({
 }
 
 export default function OutlookScreen() {
-  const settings = useSettings();
-  const { home } = settings;
+  const { home, place, where } = usePlace();
   const now = useNow();
-  const tz = usePoint(home).data?.timeZone;
+  const tz = usePoint(place).data?.timeZone;
 
   const [day, setDay] = useState(1);
   const [chosen, setChosen] = useState<Hazard>('cat');
@@ -126,7 +125,7 @@ export default function OutlookScreen() {
   const hazard = hazards.includes(chosen) ? chosen : hazards[0];
 
   const outlook = useOutlook(day, hazard);
-  const week = useWeek(home);
+  const week = useWeek(place);
   const watches = useWatches();
   const mds = useDiscussions();
   const reports = useReports();
@@ -153,7 +152,7 @@ export default function OutlookScreen() {
     <div className="outlook">
       <header className="outlook__head">
         <h1 className="screen-title">Outlook</h1>
-        <DayStrip week={week.data} selected={day} onSelect={setDay} now={now} timeZone={tz} />
+        <DayStrip week={week.data} selected={day} onSelect={setDay} now={now} timeZone={tz} where={where} />
         {hazards.length > 1 && (
           <Segmented<Hazard>
             legend="Outlook type"
@@ -166,7 +165,7 @@ export default function OutlookScreen() {
         )}
       </header>
 
-      <WxMap className="outlook__map" home={home} homeZoom={4.6} label="Severe weather outlook map" focus={focus}>
+      <WxMap className="outlook__map" home={home} place={place} homeZoom={4.6} label="Severe weather outlook map" focus={focus}>
         <OutlookLayers outlook={o} />
         <ReportLayer reports={reports.data} visible={show.reports} timeZone={tz} />
         <DiscussionLayer products={mds.data} visible={show.mds} now={now} timeZone={tz} />
@@ -176,14 +175,14 @@ export default function OutlookScreen() {
       <div className="outlook__details">
         <section aria-labelledby="ol-home-h">
           <h2 id="ol-home-h" className="sr-only">
-            At home
+            At {where}
           </h2>
           {o ? (
             <>
-              {home && (
+              {place && (
                 <>
-                  <p className="outlook__home">{atHome(o, home)[0]}</p>
-                  <p className="outlook__detail">{atHome(o, home)[1]}</p>
+                  <p className="outlook__home">{atPlace(o, place, where)[0]}</p>
+                  <p className="outlook__detail">{atPlace(o, place, where)[1]}</p>
                 </>
               )}
               <p className="outlook__valid">

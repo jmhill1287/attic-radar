@@ -57,9 +57,11 @@ interface Props {
   error: Error | null;
   now: Date;
   timeZone?: string;
+  /** "home", or the short name of another place being looked at */
+  where: string;
 }
 
-export function RiskLadder({ days, error, now, timeZone }: Props) {
+export function RiskLadder({ days, error, now, timeZone, where }: Props) {
   const today = days?.find((d) => d.day === 1);
   const later = days?.filter((d) => d.day > 1) ?? [];
   const hazards = today ? [today.tornado, today.wind, today.hail] : [];
@@ -78,7 +80,7 @@ export function RiskLadder({ days, error, now, timeZone }: Props) {
           {today.category && <p className="risk__meaning">{MEANING[today.category.code]}</p>}
 
           {anyHazard && (
-            <dl className="hazards" aria-label="Chance within 25 miles of home">
+            <dl className="hazards" aria-label={`Chance within 25 miles of ${where}`}>
               <Hazard label="Tornado" risk={today.tornado} floor={2} />
               <Hazard label="Wind" risk={today.wind} floor={5} />
               <Hazard label="Hail" risk={today.hail} floor={5} />
@@ -86,7 +88,7 @@ export function RiskLadder({ days, error, now, timeZone }: Props) {
           )}
           {anyHazard && (
             <p className="risk__note">
-              Chance within 25 miles of home.
+              Chance within 25 miles of {where}.
               {anyCig && ' CIG is SPC’s conditional intensity group: how intense storms could be where they occur.'}
             </p>
           )}

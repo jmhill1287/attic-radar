@@ -158,7 +158,7 @@ attic-radar/
   PLAN.md
 ```
 
-**Configuration:** the home location lives in a git-ignored `.env` (for the server and HA) and in the app's on-device settings. It never goes in committed files.
+**Configuration:** the home location lives in a git-ignored `.env` (`HOME_LAT`, `HOME_LON`, `HOME_NAME`; see `.env.example`). The server hands it to every device at `/config.json`, and each device remembers it for offline use. Without it, each device picks its own home. It never goes in committed files.
 
 ---
 
@@ -208,6 +208,7 @@ Each phase ends with something you can use.
 - [x] "Now" screen: alert status band, current conditions, hourly and 7-day forecast, freshness stamps on every section
 - [x] Pulled forward from Phase 2: the "Your risk today" SPC card (category meter, tornado/wind/hail %, CIG, days 2–3)
 - [x] Dev-only replay of the 2023 Selma tornado emergency (`#/?demo=alerts`) to check the warning state
+- [x] Home set once on the server (`.env`), so every device opens on it; "Other places" looks at somewhere else (search, device location, recent places) with a "Back to home" bar on every screen that also shows any warning at home. Looking elsewhere is never saved, so the app always reopens on home.
 - [ ] Tailscale + `tailscale serve` for HTTPS, then install the app on your phone's home screen
 - [ ] Confirm the offline service worker registers in real Chrome / on the phone (the editor's built-in browser blocks service workers, so it couldn't be checked there)
 - **Done when:** you can open it from your home screen, on Wi-Fi or cellular, and see today's weather and alerts for home.

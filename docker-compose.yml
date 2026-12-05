@@ -4,4 +4,10 @@ services:
     container_name: home-weather
     ports:
       - "3333:3333"
+    # Home location that every device opens on. Set these in a .env file next to this
+    # one (copy .env.example); without them, each device picks its own home.
+    environment:
+      HOME_LAT: ${HOME_LAT:-}
+      HOME_LON: ${HOME_LON:-}
+      HOME_NAME: ${HOME_NAME:-}
     restart: unless-stopped

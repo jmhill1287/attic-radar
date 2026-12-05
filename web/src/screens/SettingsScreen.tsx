@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { HomePicker } from '../components/HomePicker';
-import { updateSettings, useSettings, type TempUnit, type WindUnit } from '../lib/settings';
+import { updateSettings, usePlace, useSettings, type TempUnit, type WindUnit } from '../lib/settings';
 import './settings.css';
 
 function Choice<T extends string>({
@@ -31,6 +31,7 @@ function Choice<T extends string>({
 
 export function SettingsScreen() {
   const settings = useSettings();
+  const { home, homeFrom } = usePlace();
   const [changing, setChanging] = useState(false);
 
   return (
@@ -39,11 +40,20 @@ export function SettingsScreen() {
 
       <section className="settings__section" aria-labelledby="home-h">
         <h2 id="home-h" className="section-title">Home</h2>
-        {settings.home && !changing ? (
+        {home && homeFrom === 'server' ? (
+          <div className="settings__home">
+            <p className="settings__home-name">{home.label}</p>
+            <p className="fresh">
+              {home.lat.toFixed(4)}, {home.lon.toFixed(4)}. Set on the home server, so every device opens here. To
+              move it, change HOME_LAT and HOME_LON in the server’s .env file and restart the app.
+            </p>
+          </div>
+        ) : settings.home && !changing ? (
           <div className="settings__home">
             <p className="settings__home-name">{settings.home.label}</p>
             <p className="fresh">
-              {settings.home.lat.toFixed(4)}, {settings.home.lon.toFixed(4)}. Saved on this device only.
+              {settings.home.lat.toFixed(4)}, {settings.home.lon.toFixed(4)}. Saved on this device only. To set it for
+              every device, add HOME_LAT and HOME_LON to the home server’s .env file.
             </p>
             <button className="button" onClick={() => setChanging(true)}>
               Change home

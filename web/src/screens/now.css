@@ -21,6 +21,42 @@
   color: var(--mist);
   white-space: nowrap;
 }
+.now__other {
+  padding: 4px 0 0;
+  color: var(--mist);
+}
+
+/* ── other places ────────────────────────────────────────────────────── */
+
+.places {
+  display: grid;
+  gap: 20px;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--shaft);
+  border-radius: 12px;
+  background: var(--shelf);
+}
+.places__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.places__head .section-title {
+  margin: 0;
+}
+.places__home {
+  justify-self: start;
+}
+.places__title {
+  margin-bottom: 2px;
+  color: var(--mist);
+  font-weight: 700;
+}
+.places__note {
+  color: var(--mist);
+  font-size: var(--t-14);
+}
 
 .now__cols,
 .now__col {

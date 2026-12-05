@@ -5,7 +5,7 @@ import { usePoint, useWarnings, useWatches } from '../data/queries';
 import { age, clockTime, kmhToUnit, WIND_LABEL } from '../lib/format';
 import { distanceKm } from '../lib/geo';
 import { useNow } from '../lib/hooks';
-import { useSettings } from '../lib/settings';
+import { usePlace, useSettings } from '../lib/settings';
 import { GeoLayer, type FeatureCollection } from '../map/GeoLayer';
 import { WarningLayer, WatchLayer } from '../map/layers';
 import { WxMap } from '../map/WxMap';
@@ -120,12 +120,12 @@ function tickPosition(p: Palette, value: number) {
 
 export default function RadarScreen() {
   const settings = useSettings();
-  const { home } = settings;
+  const { home, place, where } = usePlace();
   const now = useNow(10_000);
-  const point = usePoint(home);
+  const point = usePoint(place);
   const tz = point.data?.timeZone;
 
-  const [mode, setMode] = useState<Mode>(home ? 'B' : 'mosaic');
+  const [mode, setMode] = useState<Mode>(place ? 'B' : 'mosaic');
   const [tiltFor, setTiltFor] = useState<Partial<Record<ProductLetter, number>>>({});
   const [chosenSite, setChosenSite] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
@@ -133,12 +133,12 @@ export default function RadarScreen() {
   const siteInfo = RADAR_SITES.find((s) => s.id === site);
 
   const nearby = useMemo(() => {
-    const from = home ?? siteInfo ?? { lat: 39, lon: -96 };
+    const from = place ?? siteInfo ?? { lat: 39, lon: -96 };
     return [...RADAR_SITES]
       .map((s) => ({ ...s, km: distanceKm(from.lat, from.lon, s.lat, s.lon) }))
       .sort((a, b) => a.km - b.km)
       .slice(0, 6);
-  }, [home, siteInfo]);
+  }, [place, siteInfo]);
 
   // ── single-site scans
   const siteMode = mode !== 'mosaic';
@@ -271,7 +271,7 @@ export default function RadarScreen() {
 
   return (
     <div className="radar" style={{ '--panel-h': `${panelHeight}px` } as CSSProperties}>
-      <WxMap className="radar__map" home={home} homeZoom={7} label="Radar map">
+      <WxMap className="radar__map" home={home} place={place} homeZoom={7} label="Radar map">
         <MosaicLayer valid={valid.data} frame={current} visible={!siteMode} />
         <RadarLayer scan={scan} loopKeys={scans.map((s) => s.key)} palette={palette} visible={siteMode} describe={describe} />
         <GeoLayer
@@ -282,7 +282,7 @@ export default function RadarScreen() {
         />
         <WatchLayer products={watches.data} visible now={now} timeZone={tz} />
         <WarningLayer alerts={warnings.data?.alerts} now={now} timeZone={tz} />
-        <StormLayer tracks={tracks} tvs={tvs} meso={meso} home={home} wind={settings.wind} timeZone={tz} visible={siteMode} />
+        <StormLayer tracks={tracks} tvs={tvs} meso={meso} place={place} where={where} wind={settings.wind} timeZone={tz} visible={siteMode} />
       </WxMap>
 
       <div className="radar__top">
@@ -302,7 +302,7 @@ export default function RadarScreen() {
 
       {picking && siteMode && (
         <div className="radar__sites" role="dialog" aria-label="Choose a radar">
-          <p className="radar__sites-title">Radars near {home ? 'home' : site}</p>
+          <p className="radar__sites-title">Radars near {place ? where : site}</p>
           <ul>
             {nearby.map((s) => (
               <li key={s.id}>

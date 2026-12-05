@@ -10,6 +10,21 @@
     height: 100dvh;
   }
 }
+/* the bar for another place sits above the map and covers the safe area itself */
+.shell--away .radar {
+  height: calc(100dvh - var(--tabbar-h) - env(safe-area-inset-bottom) - var(--away-h, 0px));
+}
+@media (min-width: 900px) {
+  .shell--away .radar {
+    height: calc(100dvh - var(--away-h, 0px));
+  }
+}
+.shell--away .radar__top {
+  top: 10px;
+}
+.shell--away .radar__sites {
+  top: 70px;
+}
 .radar__map {
   position: absolute;
   inset: 0;

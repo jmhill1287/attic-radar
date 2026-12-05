@@ -11,10 +11,12 @@ interface Props {
   checkedAt: Date | undefined;
   now: Date;
   timeZone?: string;
+  /** "home", or the short name of another place being looked at */
+  where: string;
 }
 
 /** The first thing on screen: is anything in effect for home right now? */
-export function StatusBand({ data, error, checkedAt, now, timeZone }: Props) {
+export function StatusBand({ data, error, checkedAt, now, timeZone, where }: Props) {
   const [open, setOpen] = useState<string | null>(null);
   const views = data ? rankAlerts(data.alerts) : [];
   const lead = views[0];
@@ -34,7 +36,7 @@ export function StatusBand({ data, error, checkedAt, now, timeZone }: Props) {
   if (!lead) {
     return (
       <section className="status" aria-live="polite">
-        <p className="status__title">No alerts for home</p>
+        <p className="status__title">No alerts for {where}</p>
         {stamp}
         {error && <p className="problem">Latest check failed: {error.message}</p>}
       </section>
@@ -65,7 +67,7 @@ export function StatusBand({ data, error, checkedAt, now, timeZone }: Props) {
       </div>
 
       {others.length > 0 && (
-        <ul className="alert-list" aria-label="Other alerts for home">
+        <ul className="alert-list" aria-label={`Other alerts for ${where}`}>
           {others.map((v) => (
             <AlertRow
               key={v.alert.id}

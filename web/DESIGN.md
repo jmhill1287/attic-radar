@@ -9,6 +9,7 @@ The app is read in a hurry, sometimes half-awake at 2 AM with a storm coming. Ev
 3. **Every reading has an age.** Each section shows when its data was made or checked, turning amber and then red as it gets old (`Freshness`).
 4. **Calm stays calm.** No motion except in response to a tap.
 5. **Use NWS words.** Alert text is shown as issued; the app only highlights it ("What to do" first).
+6. **Home is never out of sight.** Looking at another place puts a bar on every screen naming it, with "Back to home"; a warning at home shows in that bar in its NWS color. On maps, the filled dot is always home and a ring marks the other place.
 
 ## Tokens (`src/styles/base.css`)
 

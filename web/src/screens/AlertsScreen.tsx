@@ -5,7 +5,7 @@ import { rankAlerts, type AlertView } from '../data/alerts';
 import { useAlerts, usePoint, useStateAlerts, useWarnings, useWatches } from '../data/queries';
 import { bounds, distanceToKm } from '../lib/geo';
 import { useNow } from '../lib/hooks';
-import { useSettings } from '../lib/settings';
+import { usePlace } from '../lib/settings';
 import { WarningLayer, WatchLayer } from '../map/layers';
 import { WxMap } from '../map/WxMap';
 import './outlook.css';
@@ -30,13 +30,13 @@ function shortArea(areaDesc: string) {
 }
 
 export default function AlertsScreen() {
-  const { home } = useSettings();
+  const { home, place, where } = usePlace();
   const now = useNow();
-  const point = usePoint(home);
+  const point = usePoint(place);
   const tz = point.data?.timeZone;
   const state = point.data?.state;
 
-  const homeAlerts = useAlerts(home);
+  const homeAlerts = useAlerts(place);
   const warnings = useWarnings();
   const stateAlerts = useStateAlerts(state);
   const watches = useWatches();
@@ -48,7 +48,7 @@ export default function AlertsScreen() {
   const homeIds = new Set(forHome.map((v) => v.alert.id));
 
   const milesFromHome = (v: AlertView) =>
-    home && v.alert.geometry ? distanceToKm(v.alert.geometry, home.lon, home.lat) / KM_PER_MILE : Infinity;
+    place && v.alert.geometry ? distanceToKm(v.alert.geometry, place.lon, place.lat) / KM_PER_MILE : Infinity;
   const near = rankAlerts((warnings.data?.alerts ?? []).filter((a) => !homeIds.has(a.id))).filter(
     (v) => milesFromHome(v) <= NEAR_MILES,
   );
@@ -100,7 +100,7 @@ export default function AlertsScreen() {
         {errors.length > 0 && <p className="problem">{errors.map((e) => e.message).join('. ')}. Trying again every minute.</p>}
       </header>
 
-      <WxMap className="alerts__map" home={home} homeZoom={6} label="Map of active warnings and watches" focus={focus}>
+      <WxMap className="alerts__map" home={home} place={place} homeZoom={6} label="Map of active warnings and watches" focus={focus}>
         <WatchLayer products={watches.data} visible now={now} timeZone={tz} />
         <WarningLayer alerts={warnings.data?.alerts} now={now} timeZone={tz} />
       </WxMap>
@@ -108,9 +108,9 @@ export default function AlertsScreen() {
       <div className="alerts__details">
         <section aria-labelledby="al-home-h">
           <h2 id="al-home-h" className="section-title">
-            For home {forHome.length > 0 && <span className="count">{forHome.length}</span>}
+            For {where} {forHome.length > 0 && <span className="count">{forHome.length}</span>}
           </h2>
-          {homeAlerts.data && forHome.length === 0 && <p className="fresh">No alerts for home.</p>}
+          {homeAlerts.data && forHome.length === 0 && <p className="fresh">No alerts for {where}.</p>}
           {forHome.length > 0 && <ul className="alert-list">{forHome.map((v) => row(v))}</ul>}
         </section>
 
@@ -118,10 +118,10 @@ export default function AlertsScreen() {
           <h2 id="al-near-h" className="section-title">
             Warnings within {NEAR_MILES} miles {near.length > 0 && <span className="count">{near.length}</span>}
           </h2>
-          {warnings.data && near.length === 0 && <p className="fresh">No warnings within {NEAR_MILES} miles of home.</p>}
+          {warnings.data && near.length === 0 && <p className="fresh">No warnings within {NEAR_MILES} miles of {where}.</p>}
           {near.length > 0 && (
             <ul className="alert-list">
-              {near.map((v) => row(v, `${Math.max(1, Math.round(milesFromHome(v)))} mi from home. ${shortArea(v.alert.areaDesc)}`))}
+              {near.map((v) => row(v, `${Math.max(1, Math.round(milesFromHome(v)))} mi from ${where}. ${shortArea(v.alert.areaDesc)}`))}
             </ul>
           )}
         </section>

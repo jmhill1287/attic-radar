@@ -17,6 +17,14 @@
   background: var(--daylight);
   box-shadow: 0 0 0 2px var(--daylight);
 }
+/* another place being looked at: a ring, so the filled dot always means home */
+.place-marker {
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--daylight);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--overcast), inset 0 0 0 2px var(--overcast);
+}
 
 /* map chrome in the app's colors */
 .wxmap .maplibregl-ctrl-attrib {

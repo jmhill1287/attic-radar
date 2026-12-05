@@ -2,8 +2,9 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// The home server (server/) serves the built app at "/", the classic radar at "/classic/"
-// and the feed proxy at "/proxy". In dev, Vite forwards the last two to it.
+// The home server (server/) serves the built app at "/", the classic radar at "/classic/",
+// the feed proxy at "/proxy" and the home location at "/config.json". In dev, Vite forwards
+// all but the first to it.
 const HOME_SERVER = process.env.HOME_SERVER ?? 'http://localhost:3333';
 
 export default defineConfig({
@@ -38,6 +39,7 @@ export default defineConfig({
     proxy: {
       '/proxy': HOME_SERVER,
       '/classic': HOME_SERVER,
+      '/config.json': HOME_SERVER,
     },
   },
 });

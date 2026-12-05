@@ -79,8 +79,11 @@ function escapeHtml(s: string) {
 }
 
 interface Props {
+  /** marked with a dot */
   home: Home | null;
-  /** zoom used when centering on home; without home the map shows the lower 48 */
+  /** where the map opens: another place being looked at (marked with a ring), else home */
+  place?: Home | null;
+  /** zoom used when centering on the place; without one the map shows the lower 48 */
   homeZoom?: number;
   className?: string;
   label: string;
@@ -91,7 +94,7 @@ interface Props {
   attribution?: 'bottom-right' | 'top-right';
 }
 
-export function WxMap({ home, homeZoom = 5.2, className, label, children, focus, attribution = 'bottom-right' }: Props) {
+export function WxMap({ home, place = home, homeZoom = 5.2, className, label, children, focus, attribution = 'bottom-right' }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const [ctx, setCtx] = useState<MapContextValue | null>(null);
   const registry = useRef(new Map<string, Registered>());
@@ -100,9 +103,9 @@ export function WxMap({ home, homeZoom = 5.2, className, label, children, focus,
     const map = new MlMap({
       container: container.current!,
       style: STYLE,
-      bounds: home ? undefined : CONUS,
-      center: home ? ([home.lon, home.lat] as LngLatLike) : undefined,
-      zoom: home ? homeZoom : undefined,
+      bounds: place ? undefined : CONUS,
+      center: place ? ([place.lon, place.lat] as LngLatLike) : undefined,
+      zoom: place ? homeZoom : undefined,
       maxPitch: 0,
       dragRotate: false,
       touchPitch: false,
@@ -114,13 +117,15 @@ export function WxMap({ home, homeZoom = 5.2, className, label, children, focus,
     map.touchZoomRotate.disableRotation();
     map.keyboard.disableRotation();
 
-    let marker: Marker | undefined;
-    if (home) {
+    const markers: Marker[] = [];
+    const mark = (at: Home, className: string, name: string) => {
       const el = document.createElement('div');
-      el.className = 'home-marker';
-      el.setAttribute('aria-label', 'Home');
-      marker = new Marker({ element: el }).setLngLat([home.lon, home.lat]).addTo(map);
-    }
+      el.className = className;
+      el.setAttribute('aria-label', name);
+      markers.push(new Marker({ element: el }).setLngLat([at.lon, at.lat]).addTo(map));
+    };
+    if (home) mark(home, 'home-marker', 'Home');
+    if (place && place !== home) mark(place, 'place-marker', place.label);
 
     const popup = new Popup({ closeButton: true, maxWidth: '300px', className: 'wx-popup' });
     map.on('click', (e) => {
@@ -188,10 +193,10 @@ export function WxMap({ home, homeZoom = 5.2, className, label, children, focus,
 
     return () => {
       setCtx(null);
-      marker?.remove();
+      markers.forEach((m) => m.remove());
       map.remove();
     };
-    // the map is created once per screen; home changes remount the screen
+    // the map is created once per screen; place changes remount the screen (App keys it)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

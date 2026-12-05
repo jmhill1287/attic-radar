@@ -6,12 +6,14 @@ A clean, simple, but powerful weather toolkit for the web browser. Includes NEXR
 This fork is the starting point for a personal home weather app. See [PLAN.md](PLAN.md) for the roadmap.
 
 ```
+cp .env.example .env    # then put your home's latitude and longitude in it
 docker compose up --build -d
 ```
-Then open http://localhost:3333:
+Then open http://localhost:3333. With `HOME_LAT` and `HOME_LON` set, every device opens on home; "Other places" on the Now screen looks at somewhere else until you tap "Back to home" or reopen the app. Without them, each device asks for its own home. After editing `.env`, run `docker compose up -d` to apply it.
 
 - `/` is the new app (`web/`): conditions, alerts and severe storm risk for home.
 - `/classic/` is the classic AtticRadar radar.
+- `/config.json` tells the app where home is.
 - `/proxy` is used by the classic radar for the few weather feeds that don't allow cross-origin requests (NWS radar files, METARs, NHC, lightning). It only fetches from an allowlist of hosts.
 
 Without Docker:
@@ -20,7 +22,7 @@ Without Docker:
 npm ci --omit=dev
 npx browserify -t brfs app/core/entry/entry.js -p [ glslify-require ] -o dist/bundle.js
 cd web && npm ci && npm run build && cd ..
-cd server && npm ci && npm start
+cd server && npm ci && HOME_LAT=35.2226 HOME_LON=-97.4395 npm start
 ```
 
 To work on the new app with live reload, run the server as above, then `cd web && npm run dev` and open http://localhost:5173. Adding `#/?demo=alerts` to the dev URL replays the alerts from the January 2023 Selma, AL tornado emergency.

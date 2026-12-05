@@ -15,13 +15,15 @@ interface Props {
   tracks: StormProduct | undefined;
   tvs: StormProduct | undefined;
   meso: StormProduct | undefined;
-  home: { lat: number; lon: number } | null;
+  /** the place on screen (home, or another place being looked at) */
+  place: { lat: number; lon: number } | null;
+  where: string;
   wind: WindUnit;
   timeZone?: string;
   visible: boolean;
 }
 
-export function StormLayer({ tracks, tvs, meso, home, wind, timeZone, visible }: Props) {
+export function StormLayer({ tracks, tvs, meso, place, where, wind, timeZone, visible }: Props) {
   const layers = useMemo(() => stormLayers(tracks, tvs, meso), [tracks, tvs, meso]);
   const fc = (x: unknown) => x as FeatureCollection;
 
@@ -31,12 +33,12 @@ export function StormLayer({ tracks, tvs, meso, home, wind, timeZone, visible }:
     const m = motion(cell);
     const parts: string[] = [];
     if (m) parts.push(`Moving ${m.toward} at ${Math.round(kmhToUnit(m.kmh, wind))} ${WIND_LABEL[wind]}`);
-    if (home) {
-      const near = approach(cell, tracks, home);
+    if (place) {
+      const near = approach(cell, tracks, place);
       if (near && near.km <= NEAR_HOME_KM) {
         const when = new Date(tracks.time.getTime() + near.minutes * 60_000);
         const miles = Math.max(1, Math.round(near.km / 1.609344));
-        parts.push(`Forecast to pass about ${miles} mi from home around ${clockTime(when, timeZone)} (estimate)`);
+        parts.push(`Forecast to pass about ${miles} mi from ${where} around ${clockTime(when, timeZone)} (estimate)`);
       }
     }
     return { title: `Storm ${id}`, detail: parts.join('. ') || 'No forecast track', color: '#edf1f4' };

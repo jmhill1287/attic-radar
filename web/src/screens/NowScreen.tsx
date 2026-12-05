@@ -1,13 +1,15 @@
+import { useState } from 'react';
 import { Conditions } from '../components/Conditions';
 import { DailyList, HourlyStrip } from '../components/Forecasts';
 import { HomePicker } from '../components/HomePicker';
 import { OfficeText } from '../components/OfficeText';
+import { PlacesPanel } from '../components/Places';
 import { RiskLadder } from '../components/RiskLadder';
 import { StatusBand } from '../components/StatusBand';
 import { useAlerts, useForecast, useHourly, useObservation, useOfficeText, usePoint, useRisk } from '../data/queries';
 import { clockTime } from '../lib/format';
 import { useNow } from '../lib/hooks';
-import { useSettings } from '../lib/settings';
+import { usePlace, useSettings } from '../lib/settings';
 import './now.css';
 
 function Welcome() {
@@ -16,7 +18,7 @@ function Welcome() {
       <h1 className="welcome__title">Where’s home?</h1>
       <p className="welcome__lede">
         Everything here is for one place: conditions, alerts, and the severe storm risk at your house. It’s saved on
-        this device only.
+        this device only. To set it for every device, add HOME_LAT and HOME_LON to the home server’s .env file.
       </p>
       <HomePicker />
     </div>
@@ -26,31 +28,39 @@ function Welcome() {
 export function NowScreen() {
   const settings = useSettings();
   const now = useNow();
-  const { home } = settings;
+  const { place, where, ready } = usePlace();
+  const [choosing, setChoosing] = useState(false);
 
-  const point = usePoint(home);
-  const alerts = useAlerts(home);
-  const risk = useRisk(home);
+  const point = usePoint(place);
+  const alerts = useAlerts(place);
+  const risk = useRisk(place);
   const obs = useObservation(point.data);
   const forecast = useForecast(point.data);
   const hourly = useHourly(point.data);
   const office = useOfficeText(point.data);
 
-  if (!home) return <Welcome />;
+  if (!place) return ready ? <Welcome /> : <p className="fresh">Finding home</p>;
 
   const tz = point.data?.timeZone;
-  const place = point.data ? `${point.data.city}, ${point.data.state}` : home.label;
+  const placeName = point.data ? `${point.data.city}, ${point.data.state}` : place.label;
   // points is a one-time lookup; if it fails, everything below it waits on it
   const pointError = point.error as Error | null;
 
   return (
     <div className="now">
       <header className="now__head">
-        <h1 className="now__place">{place}</h1>
+        <div className="now__where">
+          <h1 className="now__place">{placeName}</h1>
+          <button className="text-button now__other" aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>
+            Other places
+          </button>
+        </div>
         <p className="now__clock">
           <time dateTime={now.toISOString()}>{clockTime(now, tz)}</time>
         </p>
       </header>
+
+      {choosing && <PlacesPanel onDone={() => setChoosing(false)} />}
 
       <StatusBand
         data={alerts.data}
@@ -58,11 +68,12 @@ export function NowScreen() {
         checkedAt={alerts.dataUpdatedAt ? new Date(alerts.dataUpdatedAt) : undefined}
         now={now}
         timeZone={tz}
+        where={where}
       />
 
       {pointError && (
         <p className="problem now__point-error">
-          Couldn’t look up the NWS forecast area for home ({pointError.message}). Conditions and forecasts will load
+          Couldn’t look up the NWS forecast area for {where} ({pointError.message}). Conditions and forecasts will load
           once it responds.
         </p>
       )}
@@ -70,7 +81,7 @@ export function NowScreen() {
       <div className="now__cols">
         <div className="now__col">
           <Conditions obs={obs.data} error={obs.error as Error | null} settings={settings} now={now} timeZone={tz} />
-          <RiskLadder days={risk.data} error={risk.error as Error | null} now={now} timeZone={tz} />
+          <RiskLadder days={risk.data} error={risk.error as Error | null} now={now} timeZone={tz} where={where} />
         </div>
         <div className="now__col">
           <HourlyStrip forecast={hourly.data} error={hourly.error as Error | null} settings={settings} now={now} timeZone={tz} />

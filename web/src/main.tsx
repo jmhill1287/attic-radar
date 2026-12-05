@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { registerSW } from 'virtual:pwa-register';
 import { App } from './App';
+import { loadServerHome } from './lib/settings';
 import './styles/base.css';
 import './styles/shell.css';
 
@@ -19,6 +20,7 @@ const queryClient = new QueryClient({
 });
 
 registerSW({ immediate: true });
+void loadServerHome();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
