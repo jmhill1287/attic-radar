@@ -1,18 +1,27 @@
-// NEXRAD Level 3 decoder for the digital radial products (packet 16): super-resolution
-// reflectivity (153) and velocity (154), plus the older digital 94 / 99.
+// NEXRAD Level 3 decoder.
+//   Digital radial products (packet 16): super-resolution reflectivity (153) and
+//   velocity (154), the older digital 94 / 99, and dual-pol differential
+//   reflectivity (159), correlation coefficient (161) and specific differential
+//   phase (163).
+//   Storm products: storm tracks (58), tornado vortex signatures (61) and
+//   mesocyclone detections (141).
 //
 // Layout (NWS ICD 2620001): optional WMO header lines, an 18-byte message header,
 // a 102-byte product description block, then the symbology block, which is
-// bzip2-compressed for these products. Ported in spirit from the classic app's
+// bzip2-compressed for the radial products. Ported in spirit from the classic app's
 // MetPy-derived parser, trimmed to what the radar screen draws.
 //
 // Pure functions only, so the same code runs in the worker and in tests under Node.
 
 export const PRODUCTS = {
-  153: { name: 'Reflectivity', units: 'dBZ', maxRangeKm: 460, velocity: false },
-  154: { name: 'Velocity', units: 'm/s', maxRangeKm: 300, velocity: true },
-  94: { name: 'Reflectivity', units: 'dBZ', maxRangeKm: 460, velocity: false },
-  99: { name: 'Velocity', units: 'm/s', maxRangeKm: 300, velocity: true },
+  153: { name: 'Reflectivity', units: 'dBZ', maxRangeKm: 460, velocity: false, generic: false },
+  154: { name: 'Velocity', units: 'm/s', maxRangeKm: 300, velocity: true, generic: false },
+  94: { name: 'Reflectivity', units: 'dBZ', maxRangeKm: 460, velocity: false, generic: false },
+  99: { name: 'Velocity', units: 'm/s', maxRangeKm: 300, velocity: true, generic: false },
+  // dual-pol: values are (level − offset) / scale, with scale and offset stored as floats
+  159: { name: 'Differential reflectivity', units: 'dB', maxRangeKm: 300, velocity: false, generic: true },
+  161: { name: 'Correlation coefficient', units: '', maxRangeKm: 300, velocity: false, generic: true },
+  163: { name: 'Specific differential phase', units: '°/km', maxRangeKm: 300, velocity: false, generic: true },
 } as const;
 
 export type ProductCode = keyof typeof PRODUCTS;
@@ -109,10 +118,19 @@ export function parseLevel3(input: Uint8Array, decompress: (data: Uint8Array) =>
     p += 6 + n + (n % 2);
   }
 
-  const lut = new Float32Array(256).fill(NaN);
-  for (let i = 0; i < Math.min(numLevels, 254); i++) lut[i + 2] = minValue + i * increment;
-
   const spec = PRODUCTS[product];
+  const lut = new Float32Array(256).fill(NaN);
+  if (spec.generic) {
+    // halfwords 31–38: scale (float), offset (float), spare, max level, leading and trailing flag counts
+    const scale = view.getFloat32((31 - 1) * 2);
+    const offset = view.getFloat32((33 - 1) * 2);
+    const maxLevel = Math.min(255, uhw(36));
+    const leading = hw(37);
+    const trailing = hw(38);
+    for (let i = leading; i <= maxLevel - trailing; i++) lut[i] = (i - offset) / scale;
+  } else {
+    for (let i = 0; i < Math.min(numLevels, 254); i++) lut[i + 2] = minValue + i * increment;
+  }
   return {
     product,
     lat: word(11) / 1000,
@@ -157,4 +175,103 @@ export function valueAt(l3: Level3, lon: number, lat: number): { value: number |
     }
   }
   return null;
+}
+
+// ── storm products: tracks (58), tornado vortex signatures (61), mesocyclones (141) ──
+
+/** Positions are km east (x) and north (y) of the radar. */
+export interface StormFeature {
+  kind: 'cell' | 'tvs' | 'etvs' | 'meso';
+  id: string | null;
+  x: number;
+  y: number;
+  radiusKm: number | null;
+  /** earlier positions, most recent first, about one per volume scan */
+  past: [number, number][];
+  /** forecast positions every 15 minutes */
+  forecast: [number, number][];
+}
+
+export interface StormProduct {
+  product: 58 | 61 | 141;
+  lat: number;
+  lon: number;
+  time: Date;
+  features: StormFeature[];
+}
+
+const QUARTER_KM = 0.25;
+
+export function parseStormProduct(input: Uint8Array): StormProduct {
+  const start = messageStart(input);
+  const view = new DataView(input.buffer, input.byteOffset + start, input.byteLength - start);
+  const hw = (n: number) => view.getInt16((n - 1) * 2);
+  const uhw = (n: number) => view.getUint16((n - 1) * 2);
+  const word = (n: number) => view.getInt32((n - 1) * 2);
+  const product = hw(16);
+  if (product !== 58 && product !== 61 && product !== 141) throw new Error(`Not a storm product: ${product}`);
+  const time = new Date((uhw(21) - 1) * 86_400_000 + view.getUint32((22 - 1) * 2) * 1000);
+  const result: StormProduct = { product, lat: word(11) / 1000, lon: word(13) / 1000, time, features: [] };
+
+  const symOffset = word(55) * 2;
+  // no symbology block means nothing was detected
+  if (!symOffset || symOffset >= view.byteLength) return result;
+  const sym = new DataView(view.buffer, view.byteOffset + symOffset, view.byteLength - symOffset);
+  if (sym.getInt16(0) !== -1 || sym.getInt16(2) !== 1) return result;
+
+  const features = result.features;
+  let current: StormFeature | null = null;
+  const pos = (p: number): [number, number] => [sym.getInt16(p) * QUARTER_KM, sym.getInt16(p + 2) * QUARTER_KM];
+  const add = (f: Omit<StormFeature, 'past' | 'forecast'>) => {
+    const feature: StormFeature = { ...f, past: [], forecast: [] };
+    features.push(feature);
+    current = feature;
+    return feature;
+  };
+
+  const layers = sym.getInt16(8);
+  let p = 10;
+  for (let layer = 0; layer < layers; layer++) {
+    const length = sym.getInt32(p + 2);
+    p += 6;
+    const end = p + length;
+    while (p + 4 <= end) {
+      const code = sym.getUint16(p);
+      const len = sym.getUint16(p + 2);
+      const body = p + 4;
+      if (code === 15) {
+        // storm ID: on its own in storm tracks; labels the preceding point elsewhere
+        for (let r = body; r + 6 <= body + len; r += 6) {
+          const id = String.fromCharCode(sym.getUint8(r + 4), sym.getUint8(r + 5)).trim();
+          const last = features[features.length - 1];
+          if (product === 58) add({ kind: 'cell', id, x: pos(r)[0], y: pos(r)[1], radiusKm: null });
+          else if (last && !last.id) last.id = id;
+        }
+      } else if (code === 12 || code === 26) {
+        for (let r = body; r + 4 <= body + len; r += 4) {
+          add({ kind: code === 12 ? 'tvs' : 'etvs', id: null, x: pos(r)[0], y: pos(r)[1], radiusKm: null });
+        }
+      } else if (code === 20) {
+        for (let r = body; r + 8 <= body + len; r += 8) {
+          const type = sym.getUint16(r + 4);
+          const attr = sym.getUint16(r + 6);
+          const kind = type === 5 || type === 7 ? 'tvs' : type === 6 || type === 8 ? 'etvs' : 'meso';
+          add({ kind, id: null, x: pos(r)[0], y: pos(r)[1], radiusKm: kind === 'meso' ? attr * QUARTER_KM : null });
+        }
+      } else if ((code === 23 || code === 24) && current) {
+        // past (23) or forecast (24) track: positions are the special-symbol sub-packets
+        const target: [number, number][] = code === 23 ? (current as StormFeature).past : (current as StormFeature).forecast;
+        let q = body;
+        while (q + 4 <= body + len) {
+          const subCode = sym.getUint16(q);
+          const subLen = sym.getUint16(q + 2);
+          if (subCode === 2 && subLen >= 4) target.push(pos(q + 4));
+          q += 4 + subLen;
+        }
+      }
+      p = body + len;
+    }
+    p = end;
+  }
+  return result;
 }

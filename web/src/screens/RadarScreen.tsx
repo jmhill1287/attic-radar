@@ -9,19 +9,38 @@ import { useSettings } from '../lib/settings';
 import { GeoLayer, type FeatureCollection } from '../map/GeoLayer';
 import { WarningLayer, WatchLayer } from '../map/layers';
 import { WxMap } from '../map/WxMap';
-import { colorAt, cssGradient, REFLECTIVITY, VELOCITY } from '../radar/colormaps';
+import { colorAt, CORRELATION, cssGradient, DIFFERENTIAL, PHASE, REFLECTIVITY, VELOCITY, type Palette } from '../radar/colormaps';
 import { MosaicLayer } from '../radar/MosaicLayer';
 import { RadarLayer } from '../radar/RadarLayer';
 import { Scrubber } from '../radar/Scrubber';
 import { RADAR_SITES } from '../radar/sites';
-import { listScans, loadScan, MOSAIC_MINUTES, mosaicValid, type Scan, type ScanRef, type SiteProduct } from '../radar/source';
+import {
+  availableTilts,
+  listScans,
+  loadScan,
+  loadStorm,
+  MOSAIC_MINUTES,
+  mosaicValid,
+  productCode,
+  type ProductLetter,
+  type Scan,
+  type ScanRef,
+} from '../radar/source';
+import { StormLayer } from '../radar/StormLayer';
 import './radar.css';
 
-type Mode = 'mosaic' | SiteProduct;
+type Mode = 'mosaic' | ProductLetter;
+
+const PRODUCT_INFO: Record<ProductLetter, { label: string; name: string; palette: Palette }> = {
+  B: { label: 'Reflectivity', name: 'Reflectivity', palette: REFLECTIVITY },
+  G: { label: 'Velocity', name: 'Velocity', palette: VELOCITY },
+  C: { label: 'CC', name: 'Correlation coefficient', palette: CORRELATION },
+  X: { label: 'ZDR', name: 'Differential reflectivity', palette: DIFFERENTIAL },
+  K: { label: 'KDP', name: 'Specific differential phase', palette: PHASE },
+};
 const MODES: [Mode, string][] = [
   ['mosaic', 'Mosaic'],
-  ['N0B', 'Reflectivity'],
-  ['N0G', 'Velocity'],
+  ...(Object.keys(PRODUCT_INFO) as ProductLetter[]).map((l): [Mode, string] => [l, PRODUCT_INFO[l].label]),
 ];
 const LOOP_LENGTH = 8;
 const MIN = 60_000;
@@ -55,6 +74,23 @@ function useScans(refs: ScanRef[] | undefined) {
   return { scans, error };
 }
 
+/** The newest storm product issued no later than the scan being shown. */
+function useStormAt(site: string, code: 'NST' | 'NTV' | 'NMD', at: Date | undefined, enabled: boolean) {
+  const list = useQuery({
+    queryKey: ['storm-list', site, code],
+    queryFn: () => listScans(site, code, 12),
+    enabled,
+    refetchInterval: 2 * MIN,
+  });
+  const ref = at ? [...(list.data ?? [])].reverse().find((r) => r.time.getTime() <= at.getTime() + 2 * MIN) : undefined;
+  return useQuery({
+    queryKey: ['storm', ref?.key],
+    queryFn: () => loadStorm(ref!),
+    enabled: enabled && !!ref,
+    staleTime: Infinity,
+  }).data;
+}
+
 function rings(lat: number, lon: number): FeatureCollection {
   const toRad = Math.PI / 180;
   const features = [50, 100].map((miles) => {
@@ -74,7 +110,7 @@ function rings(lat: number, lon: number): FeatureCollection {
 
 const hex = ([r, g, b]: number[]) => `#${[r, g, b].map((x) => x.toString(16).padStart(2, '0')).join('')}`;
 
-function tickPosition(p: { stops: [number, string, number?][] }, value: number) {
+function tickPosition(p: Palette, value: number) {
   const lo = p.stops[0][0];
   const hi = p.stops[p.stops.length - 1][0];
   return ((value - lo) / (hi - lo)) * 100;
@@ -87,7 +123,8 @@ export default function RadarScreen() {
   const point = usePoint(home);
   const tz = point.data?.timeZone;
 
-  const [mode, setMode] = useState<Mode>(home ? 'N0B' : 'mosaic');
+  const [mode, setMode] = useState<Mode>(home ? 'B' : 'mosaic');
+  const [tiltFor, setTiltFor] = useState<Partial<Record<ProductLetter, number>>>({});
   const [chosenSite, setChosenSite] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const site = chosenSite ?? point.data?.radarStation ?? 'KLZK';
@@ -103,9 +140,18 @@ export default function RadarScreen() {
 
   // ── single-site scans
   const siteMode = mode !== 'mosaic';
+  const letter: ProductLetter = siteMode ? mode : 'B';
+  const tilts = useQuery({
+    queryKey: ['tilts', site, letter],
+    queryFn: () => availableTilts(site, letter),
+    enabled: siteMode,
+    staleTime: 30 * MIN,
+  });
+  const tilt = tilts.data?.includes(tiltFor[letter] ?? 0) ? (tiltFor[letter] ?? 0) : (tilts.data?.[0] ?? 0);
+  const code = productCode(letter, tilt);
   const refs = useQuery({
-    queryKey: ['scans', site, mode],
-    queryFn: () => listScans(site, mode as SiteProduct, LOOP_LENGTH),
+    queryKey: ['scans', site, code],
+    queryFn: () => listScans(site, code, LOOP_LENGTH),
     enabled: siteMode,
     refetchInterval: MIN,
   });
@@ -128,7 +174,7 @@ export default function RadarScreen() {
   // follow the newest scan unless the person has scrubbed back
   useEffect(() => {
     if (!playing) setIndex(-1);
-  }, [site, mode]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [site, code, mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // play the loop, holding on the newest scan for a moment before starting over
   const hold = useRef(0);
@@ -151,31 +197,42 @@ export default function RadarScreen() {
   const minutesOld = latestTime ? (now.getTime() - latestTime.getTime()) / MIN : 0;
   const ageClass = minutesOld >= 20 ? ' radar__age--old' : minutesOld >= 10 ? ' radar__age--stale' : '';
 
-  const palette = mode === 'N0G' ? VELOCITY : REFLECTIVITY;
+  const info = PRODUCT_INFO[letter];
+  const palette = info.palette;
   const windUnit = WIND_LABEL[settings.wind];
   const toUnit = (ms: number) => Math.round(kmhToUnit(ms * 3.6, settings.wind));
 
   const warnings = useWarnings();
   const watches = useWatches();
-  const scan = siteMode ? scans[current] ?? null : null;
+  const scan = siteMode ? (scans[current] ?? null) : null;
   const ringData = useMemo(() => (siteInfo ? rings(siteInfo.lat, siteInfo.lon) : null), [siteInfo]);
 
+  // storm tracks, TVS and mesocyclones matched to the scan on screen
+  const tracks = useStormAt(site, 'NST', shownTime, siteMode);
+  const tvs = useStormAt(site, 'NTV', shownTime, siteMode);
+  const meso = useStormAt(site, 'NMD', shownTime, siteMode);
+
+  const elevation = scan ? `${scan.l3.elevation.toFixed(1)}°` : '';
   const describe = (value: number | null, rangeFolded: boolean) => {
     if (rangeFolded) return { title: 'Range folded', detail: 'The radar can’t measure velocity here', color: '#7b3fbf' };
     if (value == null) return null;
-    if (mode === 'N0G') {
-      const speed = toUnit(Math.abs(value));
-      return {
-        title: speed === 0 ? `0 ${windUnit}` : `${speed} ${windUnit} ${value < 0 ? 'toward' : 'away from'} the radar`,
-        detail: `Velocity at ${scan?.l3.elevation.toFixed(1) ?? '0.5'}°`,
-        color: hex(colorAt(VELOCITY, value)),
-      };
+    const detail = `${info.name} at ${elevation}`;
+    const color = hex(colorAt(palette, value));
+    switch (letter) {
+      case 'G': {
+        const speed = toUnit(Math.abs(value));
+        const title = speed === 0 ? `0 ${windUnit}` : `${speed} ${windUnit} ${value < 0 ? 'toward' : 'away from'} the radar`;
+        return { title, detail, color };
+      }
+      case 'C':
+        return { title: value.toFixed(2), detail: value < 0.8 ? `${detail}. Low values can mean debris or non-weather targets` : detail, color };
+      case 'X':
+        return { title: `${value.toFixed(1)} dB`, detail, color };
+      case 'K':
+        return { title: `${value.toFixed(2)} °/km`, detail, color };
+      default:
+        return { title: `${Math.round(value)} dBZ`, detail, color };
     }
-    return {
-      title: `${Math.round(value)} dBZ`,
-      detail: `Reflectivity at ${scan?.l3.elevation.toFixed(1) ?? '0.5'}°`,
-      color: hex(colorAt(REFLECTIVITY, value)),
-    };
   };
 
   // keep the map's attribution just above the floating panel
@@ -190,19 +247,18 @@ export default function RadarScreen() {
   }, []);
 
   const loading = siteMode ? !scans.length : !valid.data;
-  const problem = siteMode ? (refs.error as Error | null)?.message ?? scanError : (valid.error as Error | null)?.message;
+  const noTilts = siteMode && tilts.data && tilts.data.length === 0;
+  const problem = noTilts
+    ? `${site} isn’t sending ${info.name.toLowerCase()} right now`
+    : siteMode
+      ? ((refs.error as Error | null)?.message ?? scanError)
+      : (valid.error as Error | null)?.message;
 
   return (
     <div className="radar" style={{ '--panel-h': `${panelHeight}px` } as CSSProperties}>
       <WxMap className="radar__map" home={home} homeZoom={7} label="Radar map">
         <MosaicLayer valid={valid.data} frame={current} visible={!siteMode} />
-        <RadarLayer
-          scan={scan}
-          loopKeys={scans.map((s) => s.key)}
-          palette={palette}
-          visible={siteMode}
-          describe={describe}
-        />
+        <RadarLayer scan={scan} loopKeys={scans.map((s) => s.key)} palette={palette} visible={siteMode} describe={describe} />
         <GeoLayer
           id="range-rings"
           data={siteMode ? ringData : null}
@@ -211,6 +267,7 @@ export default function RadarScreen() {
         />
         <WatchLayer products={watches.data} visible now={now} timeZone={tz} />
         <WarningLayer alerts={warnings.data?.alerts} now={now} timeZone={tz} />
+        <StormLayer tracks={tracks} tvs={tvs} meso={meso} home={home} wind={settings.wind} timeZone={tz} visible={siteMode} />
       </WxMap>
 
       <div className="radar__top">
@@ -225,11 +282,7 @@ export default function RadarScreen() {
             <span className="radar__site-name">National mosaic</span>
           </span>
         )}
-        {latestTime && (
-          <span className={`radar__age${ageClass}`}>
-            Latest {age(latestTime, now)}
-          </span>
-        )}
+        {latestTime && <span className={`radar__age${ageClass}`}>Latest {age(latestTime, now)}</span>}
       </div>
 
       {picking && siteMode && (
@@ -258,6 +311,19 @@ export default function RadarScreen() {
 
       <section ref={panelRef} className="radar__panel" aria-label="Radar controls">
         <Segmented<Mode> legend="Radar product" hideLegend name="radar-mode" value={mode} options={MODES} onChange={setMode} />
+
+        {siteMode && tilts.data && tilts.data.length > 1 && (
+          <div className="radar__tilts">
+            <Segmented<string>
+              legend="Elevation"
+              hideLegend
+              name="radar-tilt"
+              value={String(tilt)}
+              options={tilts.data.map((t) => [String(t), t === 0 ? 'Lowest tilt' : `Tilt ${t + 1}`])}
+              onChange={(t) => setTiltFor({ ...tiltFor, [letter]: Number(t) })}
+            />
+          </div>
+        )}
 
         <div className="radar__loop">
           <button
@@ -294,37 +360,33 @@ export default function RadarScreen() {
 
         {siteMode ? (
           <div className="colorbar">
+            <span className="colorbar__title">
+              {info.name}
+              {elevation && ` at ${elevation}`}
+            </span>
             <span className="colorbar__ramp" style={{ background: cssGradient(palette) }} aria-hidden="true" />
             <span className="colorbar__ticks">
               {palette.ticks.map((t) => (
                 <span key={t} style={{ left: `${tickPosition(palette, t)}%` }}>
-                  {mode === 'N0G' ? toUnit(Math.abs(t)) : t}
+                  {letter === 'G' ? toUnit(Math.abs(t)) : t}
                 </span>
               ))}
             </span>
             <span className="colorbar__ends">
-              {mode === 'N0G' ? (
-                <>
-                  <span>Toward the radar</span>
-                  <span>{windUnit}</span>
-                  <span>Away</span>
-                </>
-              ) : (
-                <>
-                  <span>Light</span>
-                  <span>dBZ</span>
-                  <span>Intense</span>
-                </>
-              )}
+              <span>{palette.ends[0]}</span>
+              <span>{letter === 'G' ? windUnit : palette.units}</span>
+              <span>{palette.ends[1]}</span>
             </span>
           </div>
         ) : (
-          <p className="radar__note">Composite of every NWS radar, updated every 5 minutes. Pick Reflectivity or Velocity for full detail from {site}.</p>
+          <p className="radar__note">
+            Composite of every NWS radar, updated every 5 minutes. Pick a product for full detail from {site}.
+          </p>
         )}
 
         {problem && <p className="problem">{problem}. Trying again every minute.</p>}
         <a className="radar__classic" href="/classic/">
-          Classic radar, for Level 2 and dual-pol
+          Classic radar, for Level 2
         </a>
       </section>
     </div>

@@ -14,7 +14,7 @@ import {
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Home } from '../lib/settings';
-import { ensureHatchPatterns } from './patterns';
+import { ensureHatchPatterns, ensureStormIcons } from './patterns';
 import './map.css';
 
 setWorkerUrl(workerUrl);
@@ -110,6 +110,7 @@ export function WxMap({ home, homeZoom = 5.2, className, label, children, focus,
       fadeDuration: 0,
     });
     map.addControl(new AttributionControl({ compact: true }), attribution);
+    if (import.meta.env.DEV) (window as unknown as { __wxmap: MlMap }).__wxmap = map; // for debugging in the console
     map.touchZoomRotate.disableRotation();
     map.keyboard.disableRotation();
 
@@ -170,6 +171,7 @@ export function WxMap({ home, homeZoom = 5.2, className, label, children, focus,
     map.once('style.load', () => {
       tuneBasemap(map);
       ensureHatchPatterns(map);
+      ensureStormIcons(map);
       const layers = map.getStyle().layers;
       const labelLayer = layers.find((l) => l.type === 'symbol')?.id;
       const boundaryLayer = layers.find((l) => l.id.startsWith('boundary'))?.id ?? labelLayer;

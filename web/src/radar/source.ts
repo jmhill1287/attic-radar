@@ -1,13 +1,19 @@
 // Finding and loading radar scans.
 //   Single site: NEXRAD Level 3 files in the public unidata-nexrad-level3 S3 bucket.
 //   Mosaic: Iowa State's national composite tiles (current plus 5-minute history).
-import type { Level3 } from './level3';
+import { parseStormProduct, type Level3, type StormProduct } from './level3';
 import type { Mesh } from './mesh';
 import type { ScanRequest } from './radar.worker';
 
 const S3 = 'https://unidata-nexrad-level3.s3.amazonaws.com';
 
-export type SiteProduct = 'N0B' | 'N0G';
+/** Level 3 product letter: B reflectivity, G velocity, C correlation coefficient, X differential reflectivity, K specific differential phase */
+export type ProductLetter = 'B' | 'G' | 'C' | 'X' | 'K';
+
+/** Archive prefix for a product at a tilt (0 = lowest), e.g. N0B, N1G */
+export function productCode(letter: ProductLetter, tilt: number) {
+  return `N${tilt}${letter}`;
+}
 
 export interface ScanRef {
   key: string;
@@ -19,8 +25,8 @@ function day(d: Date) {
   return `${d.getUTCFullYear()}_${String(d.getUTCMonth() + 1).padStart(2, '0')}_${String(d.getUTCDate()).padStart(2, '0')}`;
 }
 
-/** Most recent scans for a site and product, oldest first. */
-export async function listScans(site: string, product: SiteProduct, count: number): Promise<ScanRef[]> {
+/** Most recent files for a site and product code (N0B, N1G, NST, …), oldest first. */
+export async function listScans(site: string, product: string, count: number): Promise<ScanRef[]> {
   const id = site.length === 4 ? site.slice(1) : site; // the bucket uses 3-letter ids: KLZK → LZK
   const keys: string[] = [];
   const now = new Date();
@@ -41,6 +47,42 @@ export async function listScans(site: string, product: SiteProduct, count: numbe
     const [, , y, mo, dd, h, mi, s] = key.split('_').map(Number);
     return { key, url: `${S3}/${key}`, time: new Date(Date.UTC(y, mo - 1, dd, h, mi, s)) };
   });
+}
+
+/** Which of the four lowest tilts the radar is producing for a product, e.g. [0, 1, 2, 3]. */
+export async function availableTilts(site: string, letter: ProductLetter): Promise<number[]> {
+  const id = site.length === 4 ? site.slice(1) : site;
+  const now = new Date();
+  const hasFiles = async (tilt: number) => {
+    for (const d of [now, new Date(now.getTime() - 86_400_000)]) {
+      const response = await fetch(`${S3}/?prefix=${id}_${productCode(letter, tilt)}_${day(d)}&max-keys=1`, {
+        cache: 'no-store',
+      });
+      if (response.ok && (await response.text()).includes('<Key>')) return true;
+    }
+    return false;
+  };
+  const found = await Promise.all([0, 1, 2, 3].map(hasFiles));
+  return [0, 1, 2, 3].filter((t) => found[t]);
+}
+
+// ── storm products (small, parsed on the main thread) ─────────────────────
+
+const stormCache = new Map<string, Promise<StormProduct>>();
+
+export function loadStorm(ref: ScanRef): Promise<StormProduct> {
+  const hit = stormCache.get(ref.key);
+  if (hit) return hit;
+  const promise = fetch(ref.url)
+    .then((r) => {
+      if (!r.ok) throw new Error(`Storm product returned ${r.status}`);
+      return r.arrayBuffer();
+    })
+    .then((buf) => parseStormProduct(new Uint8Array(buf)));
+  promise.catch(() => stormCache.delete(ref.key));
+  stormCache.set(ref.key, promise);
+  while (stormCache.size > 60) stormCache.delete(stormCache.keys().next().value!);
+  return promise;
 }
 
 // ── decoding in the worker, with a small cache ───────────────────────────

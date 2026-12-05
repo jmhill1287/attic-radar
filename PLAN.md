@@ -242,10 +242,18 @@ Notes from building it:
 - **Done when:** the Radar tab is the one you open day to day. The classic radar stays linked for Level 2 and dual-pol.
 
 ### Phase 3b: Full radar engine
-- [ ] Level 2 from `unidata-nexrad-level2` (port the classic `libnexrad/level2`), all tilts, dual-pol (CC, ZDR, KDP)
-- [ ] Velocity dealiasing (the classic app's WASM module) and storm-relative velocity
-- [ ] Storm tracks, TVS and mesocyclone markers (Level 3 58 / 61 / 141; these need the `/proxy` for NWS tgftp, or the S3 bucket)
+Part 1, from Level 3 (done):
+- [x] Dual-pol: correlation coefficient (161), differential reflectivity (159), specific differential phase (163), with their own color scales; CC calls out low values as possible debris
+- [x] Tilt picker for the four lowest tilts the archive carries (N0–N3). Tilts are labeled by number and the real angle is shown, because it varies by scan pattern (Little Rock's second Level 3 tilt was 1.3°, not 0.9°).
+- [x] Storm tracks (58): each cell's ID, past track and 15-minute forecast points. Tapping a cell gives its motion and, if its forecast track passes within 10 miles of home, roughly when (labeled as an estimate).
+- [x] Tornado vortex signatures (61) as red triangles and mesocyclones (141) as yellow circles, matched to the scan on screen
+- [x] Checked against the Apr 19, 2023 Oklahoma outbreak files: storm E3's track passes 1.5 km from Shawnee 10 minutes after the 8:55 PM scan, matching when the Shawnee tornado hit
+
+Part 2, Level 2 and real time:
+- [ ] Level 2 from `unidata-nexrad-level2` (port the classic `libnexrad/level2`): every tilt, full-resolution dual-pol. Stream the file and stop once the needed tilts are decoded, since full volumes are 10–20 MB.
+- [ ] Velocity dealiasing (the classic app's WASM module) and storm-relative velocity (velocity minus the average storm motion from the storm-track product)
 - [ ] Real-time Level 2 from the chunks bucket, so the lowest tilt shows within seconds of the radar scanning it
+- [ ] Hydrometeor classification (165) with a categorical legend
 - [ ] Memory: shorter loops or 1-dBZ merging for very large scans (a hurricane is ~10 MB per scan)
 - **Done when:** the new radar tab does everything you use the old site for, and the legacy app can be retired.
 

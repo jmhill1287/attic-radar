@@ -129,6 +129,7 @@
   right: 8px;
   bottom: 8px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 12px 14px 12px;
   border: 1px solid var(--shaft);
@@ -150,12 +151,13 @@
   display: flex;
 }
 .radar__panel .choice__option {
-  flex: 1;
+  flex: 1 0 auto;
 }
 .radar__panel .choice__option span {
   min-width: 0;
   min-height: 40px;
-  padding: 0 8px;
+  padding: 0 5px;
+  font-size: var(--t-14);
 }
 
 .radar__loop {
@@ -268,4 +270,12 @@
   color: var(--mist);
   font-size: var(--t-14);
   text-underline-offset: 3px;
+}
+.radar__tilts .choice__option span {
+  min-height: 34px;
+  font-size: var(--t-14);
+}
+.colorbar__title {
+  font-size: var(--t-14);
+  font-weight: 700;
 }
