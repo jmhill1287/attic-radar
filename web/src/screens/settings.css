@@ -2,14 +2,6 @@
 .radar-screen {
   max-width: 40rem;
 }
-.settings__title,
-.radar-screen__title {
-  margin-bottom: 28px;
-  font-family: var(--font-figure);
-  font-size: var(--t-48);
-  font-weight: 800;
-  line-height: 1;
-}
 .settings__section + .settings__section {
   margin-top: var(--section-gap);
 }
@@ -24,50 +16,6 @@
 .settings__home-name {
   font-size: var(--t-18);
   font-weight: 700;
-}
-
-.choice {
-  margin: 0 0 20px;
-  padding: 0;
-  border: 0;
-}
-.choice__legend {
-  margin-bottom: 8px;
-  padding: 0;
-  color: var(--mist);
-}
-.choice__options {
-  display: inline-flex;
-  border: 1px solid var(--shaft);
-  border-radius: 8px;
-  overflow: hidden;
-}
-.choice__option {
-  position: relative;
-}
-.choice__option input {
-  position: absolute;
-  opacity: 0;
-}
-.choice__option span {
-  display: grid;
-  place-items: center;
-  min-width: 72px;
-  min-height: 44px;
-  padding: 0 16px;
-  cursor: pointer;
-}
-.choice__option + .choice__option span {
-  border-left: 1px solid var(--shaft);
-}
-.choice__option input:checked + span {
-  background: var(--daylight);
-  color: var(--overcast);
-  font-weight: 700;
-}
-.choice__option input:focus-visible + span {
-  outline: 2px solid var(--daylight);
-  outline-offset: -4px;
 }
 
 .settings__sources {

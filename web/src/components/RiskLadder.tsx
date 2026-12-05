@@ -4,7 +4,7 @@ import { clockTime, untilTime, weekday } from '../lib/format';
 import { Freshness } from './Freshness';
 
 // SPC's own one-line meanings for each category
-const MEANING: Record<string, string> = {
+export const MEANING: Record<string, string> = {
   TSTM: 'Thunderstorms possible, not expected to be severe',
   MRGL: 'Isolated severe storms possible',
   SLGT: 'Scattered severe storms possible',
@@ -13,7 +13,7 @@ const MEANING: Record<string, string> = {
   HIGH: 'Widespread severe storms expected',
 };
 
-function categoryName(c: Category | null) {
+export function categoryName(c: Category | null) {
   if (!c) return 'No thunderstorms expected';
   if (c.code === 'TSTM') return 'Thunderstorms';
   return `${c.name} risk, level ${c.level} of 5`;

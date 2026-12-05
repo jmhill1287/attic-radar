@@ -1,0 +1,85 @@
+.wxmap {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #161d25;
+}
+.wxmap__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.home-marker {
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--overcast);
+  border-radius: 50%;
+  background: var(--daylight);
+  box-shadow: 0 0 0 2px var(--daylight);
+}
+
+/* map chrome in the app's colors */
+.wxmap .maplibregl-ctrl-attrib {
+  background: rgba(22, 29, 37, 0.85);
+  color: var(--mist);
+}
+.wxmap .maplibregl-ctrl-attrib a {
+  color: var(--mist);
+}
+.wxmap .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}
+
+.wx-popup .maplibregl-popup-content {
+  padding: 12px 34px 12px 12px;
+  border-radius: 10px;
+  background: var(--shelf);
+  color: var(--daylight);
+  font-family: var(--font-text);
+  font-size: var(--t-14);
+  line-height: 1.4;
+  box-shadow: 0 0 0 1px var(--shaft);
+}
+.wx-popup .maplibregl-popup-close-button {
+  width: 32px;
+  height: 32px;
+  color: var(--mist);
+  font-size: 20px;
+}
+.wx-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.wx-popup.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.wx-popup.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
+  border-top-color: var(--shelf);
+}
+.wx-popup.maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.wx-popup.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.wx-popup.maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
+  border-bottom-color: var(--shelf);
+}
+.wx-popup.maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: var(--shelf);
+}
+.wx-popup.maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: var(--shelf);
+}
+.wx-popup__item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: start;
+}
+.wx-popup__item + .wx-popup__item {
+  margin-top: 10px;
+}
+.wx-popup__swatch {
+  width: 6px;
+  height: 100%;
+  min-height: 20px;
+  border-radius: 3px;
+}
+.wx-popup__title {
+  font-weight: 700;
+}
+.wx-popup__detail {
+  color: var(--mist);
+}

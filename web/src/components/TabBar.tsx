@@ -1,41 +1,84 @@
+import type { ReactNode } from 'react';
 import type { Route } from '../lib/hooks';
 
-const icon = {
-  now: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+const svg = (children: ReactNode) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {children}
+  </svg>
+);
+
+const icon: Record<Route, ReactNode> = {
+  now: svg(
+    <>
       <path d="M4 11.5 12 5l8 6.5" />
       <path d="M6.5 10v9h11v-9" />
-    </svg>
+    </>,
   ),
-  radar: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+  radar: svg(
+    <>
       <circle cx="12" cy="12" r="8.5" />
       <circle cx="12" cy="12" r="4.5" />
       <path d="M12 12 18 6" />
-    </svg>
+    </>,
   ),
-  settings: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+  // stacked outlook contours
+  outlook: svg(
+    <>
+      <path d="M4 15c2-5 6-8 11-8 2.5 0 4 1 5 2" />
+      <path d="M7 17c1.5-3 4-5 7-5 1.5 0 2.5.5 3 1" />
+      <path d="M3 20h18" />
+    </>,
+  ),
+  alerts: svg(
+    <>
+      <path d="M12 4 21 19H3Z" />
+      <path d="M12 10v4" />
+      <path d="M12 17h.01" />
+    </>,
+  ),
+  settings: svg(
+    <>
       <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
       <circle cx="15" cy="7" r="2" />
       <circle cx="9" cy="17" r="2" />
-    </svg>
+    </>,
   ),
 };
 
-const TABS: { route: Route; label: string; href: string }[] = [
-  { route: 'now', label: 'Now', href: '#/' },
-  { route: 'radar', label: 'Radar', href: '#/radar' },
-  { route: 'settings', label: 'Settings', href: '#/settings' },
+const TABS: { route: Route; label: string }[] = [
+  { route: 'now', label: 'Now' },
+  { route: 'radar', label: 'Radar' },
+  { route: 'outlook', label: 'Outlook' },
+  { route: 'alerts', label: 'Alerts' },
+  { route: 'settings', label: 'Settings' },
 ];
 
-export function TabBar({ current }: { current: Route }) {
+interface Props {
+  current: Route;
+  /** alerts in effect for home, in the lead alert's NWS color */
+  alertBadge?: { count: number; color: string; ink: string };
+}
+
+export function TabBar({ current, alertBadge }: Props) {
   return (
     <nav className="tabs" aria-label="Screens">
       {TABS.map((t) => (
-        <a key={t.route} className="tabs__link" href={t.href} aria-current={t.route === current ? 'page' : undefined}>
-          {icon[t.route]}
+        <a
+          key={t.route}
+          className="tabs__link"
+          href={t.route === 'now' ? '#/' : `#/${t.route}`}
+          aria-current={t.route === current ? 'page' : undefined}
+        >
+          <span className="tabs__icon">
+            {icon[t.route]}
+            {t.route === 'alerts' && alertBadge && (
+              <span className="tabs__badge" style={{ background: alertBadge.color, color: alertBadge.ink }}>
+                {alertBadge.count}
+              </span>
+            )}
+          </span>
           {t.label}
+          {t.route === 'alerts' && alertBadge && <span className="sr-only">, {alertBadge.count} for home</span>}
         </a>
       ))}
     </nav>

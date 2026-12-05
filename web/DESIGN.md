@@ -30,9 +30,18 @@ Weather colors live with their data: SPC categories in `src/data/spc.ts`, NWS ha
 - Scale: 14 / 16 / 18 / 21 / 24 / 36 / 48 / 60 / 72 px. Nothing that matters goes below 14.
 - No all-caps labels, no monospace labels, sentence case everywhere.
 
+## Maps (`src/map/`)
+
+- The basemap is OpenFreeMap's dark style recolored to the tokens: land Overcast, water a shade darker, borders and place names in Mist. It carries no hue, so every color on a map is hazard data.
+- SPC outlook areas sit under state borders and city names; warnings, watches, discussions and reports draw on top.
+- Watches use NWS watch colors, discussions SPC's blue (lightened for the dark map), storm reports SPC's red / blue / green.
+- Tapping the map lists everything under the finger, top layer first.
+
 ## Signature element
 
 The SPC risk meter (`RiskLadder`): six steps in SPC's official fills (thunderstorms, then levels 1–5), lit up to home's level, with "Slight risk, level 2 of 5" under it.
+
+Its companion on the Outlook screen is the week at a glance (`DayStrip`): each outlook day is a button showing home's risk in the same SPC colors, so the riskiest day stands out before anything is tapped.
 
 ## Tried and rejected
 

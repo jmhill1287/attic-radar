@@ -217,12 +217,19 @@ Notes from building it:
 - Plain CSS with design tokens instead of Tailwind. The design rules live in `web/DESIGN.md`.
 
 ### Phase 2: Outlooks and alerts
-- [ ] SPC client: Day 1–8 layers, CIG, watches/MDs (KMZ → GeoJSON; `app/hurricanes/kmz_to_geojson.js` already does this)
+- [x] SPC client: Day 1–8 layers, CIG, watches/MDs (KMZ unzipped in the browser with `fflate`; text from SPC's HTML pages)
 - [x] "Your risk today" point query and card (done in Phase 1)
-- [ ] Outlooks tab: map plus a day/hazard picker, styled with the official SPC colors and legend text
-- [ ] Alerts tab: list, detail, severity tiers, parsed CAP impact tags
-- [ ] Storm reports and LSR overlays
+- [x] Map foundation (`web/src/map/`): MapLibre 6 with OpenFreeMap's dark style recolored to the app palette, home marker, tap-to-list everything under the finger
+- [x] Outlook tab: "week at a glance" day strip (home's risk for each day in SPC colors), hazard picker, official SPC fills and legend, CIG hatching, at-home sentence
+- [x] Watches and mesoscale discussions on the map and in a list, with SPC's text, watch chance and PDS flag
+- [x] Storm reports from the last 24 hours (IEM local storm reports: tornado, wind, hail in SPC colors)
+- [x] Alerts tab: warnings map (storm-based warnings nationwide plus SPC watch outlines), lists for home, warnings within 100 miles, and the rest of the state; "Show on map"; alert count badge on the tab
 - **Done when:** you can answer "what's my tornado risk today and what's active right now" in two taps.
+
+Notes from building it:
+- SPC's Day 4–8 product was last issued Dec 2 when this was built (SPC's own page says so). The app drops Day 4–8 days that are expired or overlap Days 1–3, and the freshness stamp turns red on stale issues.
+- MapLibre's `load` event waits for every tile; the map sets up on `style.load` instead.
+- Zone-based alerts (watches, advisories) are listed but not drawn; drawing them needs NWS zone shapes (the classic app bundles these in `app/alerts/zones/`).
 
 ### Phase 3: Radar
 - [ ] Composite radar layer from IEM tiles with a loop (fast and cheap; good for the zoomed-out view)

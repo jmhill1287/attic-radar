@@ -8,7 +8,7 @@ export function RadarScreen() {
   const point = usePoint(home);
   return (
     <div className="radar-screen">
-      <h1 className="radar-screen__title">Radar</h1>
+      <h1 className="screen-title">Radar</h1>
       <p>The radar is moving into this app in a later phase. For now, it opens in the classic radar.</p>
       {point.data && (
         <p className="radar-screen__station">

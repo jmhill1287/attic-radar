@@ -10,11 +10,12 @@ export function useNow(everyMs = 15_000) {
   return now;
 }
 
-export type Route = 'now' | 'radar' | 'settings';
+export type Route = 'now' | 'radar' | 'outlook' | 'alerts' | 'settings';
+const ROUTES: Route[] = ['now', 'radar', 'outlook', 'alerts', 'settings'];
 
 function readRoute(): Route {
   const path = location.hash.replace(/^#\/?/, '').split('?')[0];
-  return path === 'radar' || path === 'settings' ? path : 'now';
+  return (ROUTES as string[]).includes(path) ? (path as Route) : 'now';
 }
 
 function subscribeHash(listener: () => void) {

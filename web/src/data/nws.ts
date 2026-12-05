@@ -1,4 +1,5 @@
 // api.weather.gov client. Every endpoint used here allows CORS, so the browser calls it directly.
+import type { Geometry } from '../lib/geo';
 import { getJson } from './http';
 
 const API = 'https://api.weather.gov';
@@ -154,6 +155,8 @@ export interface Alert {
   description: string;
   instruction: string;
   parameters: Record<string, string[]>;
+  /** storm-based warnings have a polygon; zone-based alerts don't */
+  geometry: Geometry | null;
 }
 
 export interface Alerts {
@@ -161,11 +164,12 @@ export interface Alerts {
   alerts: Alert[];
 }
 
-export function parseAlerts(json: { updated?: string; features: { properties: any }[] }): Alerts {
+export function parseAlerts(json: { updated?: string; features: { properties: any; geometry?: Geometry | null }[] }): Alerts {
   return {
     updated: json.updated ? new Date(json.updated) : new Date(),
     alerts: json.features
-      .map(({ properties: p }): Alert => ({
+      .map(({ properties: p, geometry }): Alert => ({
+        geometry: geometry ?? null,
         id: p.id,
         event: p.event,
         headline: p.headline ?? '',
@@ -189,6 +193,26 @@ export function parseAlerts(json: { updated?: string; features: { properties: an
 
 export async function getAlerts(lat: number, lon: number): Promise<Alerts> {
   return parseAlerts(await getJson(`${API}/alerts/active?point=${lat},${lon}`));
+}
+
+/** Storm-based (polygon) warnings, nationwide. Small enough to poll every minute. */
+export const WARNING_EVENTS = [
+  'Tornado Warning',
+  'Severe Thunderstorm Warning',
+  'Flash Flood Warning',
+  'Extreme Wind Warning',
+  'Snow Squall Warning',
+  'Dust Storm Warning',
+  'Special Marine Warning',
+];
+
+export async function getWarnings(): Promise<Alerts> {
+  const events = WARNING_EVENTS.map(encodeURIComponent).join(',');
+  return parseAlerts(await getJson(`${API}/alerts/active?status=actual&event=${events}`));
+}
+
+export async function getStateAlerts(state: string): Promise<Alerts> {
+  return parseAlerts(await getJson(`${API}/alerts/active?status=actual&area=${state}`));
 }
 
 // ── forecast office text (Hazardous Weather Outlook, else Area Forecast Discussion) ──

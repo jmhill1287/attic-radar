@@ -7,8 +7,12 @@
 .shell__main {
   padding: calc(env(safe-area-inset-top) + 12px) var(--gutter)
     calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 32px);
+  width: 100%;
   max-width: 1180px;
   margin: 0 auto;
+}
+.shell__main--wide {
+  max-width: none;
 }
 
 .tabs {
@@ -34,9 +38,27 @@
   font-size: var(--t-14);
   text-decoration: none;
 }
+.tabs__icon {
+  position: relative;
+  display: grid;
+}
 .tabs__link svg {
   width: 24px;
   height: 24px;
+}
+.tabs__badge {
+  position: absolute;
+  top: -6px;
+  right: -12px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid var(--overcast);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
 }
 .tabs__link[aria-current='page'] {
   color: var(--daylight);

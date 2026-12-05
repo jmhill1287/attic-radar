@@ -35,7 +35,7 @@ export function SettingsScreen() {
 
   return (
     <div className="settings">
-      <h1 className="settings__title">Settings</h1>
+      <h1 className="screen-title">Settings</h1>
 
       <section className="settings__section" aria-labelledby="home-h">
         <h2 id="home-h" className="section-title">Home</h2>

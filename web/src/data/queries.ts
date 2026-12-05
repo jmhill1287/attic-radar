@@ -1,9 +1,13 @@
 // One hook per data source, each with its own refresh rate.
 import { useQuery } from '@tanstack/react-query';
 import { roundCoord, type Home } from '../lib/settings';
+import { getReports } from './reports';
+import { getDiscussions, getProductText, getWatches } from './spcActive';
 import {
   getAlerts,
   getForecast,
+  getStateAlerts,
+  getWarnings,
   getObservation,
   getOfficeText,
   getPoint,
@@ -11,7 +15,7 @@ import {
   type Alerts,
   type PointInfo,
 } from './nws';
-import { getRisk } from './spc';
+import { getOutlook, getRisk, getWeekAtHome, type Hazard } from './spc';
 
 const MIN = 60_000;
 
@@ -103,5 +107,62 @@ export function useOfficeText(point: PointInfo | undefined) {
     queryFn: () => getOfficeText(point!.wfo, point!.forecastZone),
     enabled: !!point,
     refetchInterval: 30 * MIN,
+  });
+}
+
+// ── Phase 2: outlooks, SPC products, reports, warnings ─────────────────────
+
+export function useOutlook(day: number, hazard: Hazard) {
+  return useQuery({
+    queryKey: ['outlook', day, hazard],
+    queryFn: () => getOutlook(day, hazard),
+    refetchInterval: 10 * MIN,
+  });
+}
+
+export function useWeek(home: Home | null) {
+  return useQuery({
+    queryKey: ['week', home?.lat, home?.lon],
+    queryFn: () => getWeekAtHome(home!.lat, home!.lon),
+    enabled: home != null,
+    refetchInterval: 15 * MIN,
+  });
+}
+
+export function useWatches() {
+  return useQuery({ queryKey: ['spc-watches'], queryFn: getWatches, refetchInterval: 2 * MIN });
+}
+
+export function useDiscussions() {
+  return useQuery({ queryKey: ['spc-mds'], queryFn: getDiscussions, refetchInterval: 2 * MIN });
+}
+
+/** Issued text never changes, so cache it for the life of the app. */
+export function useProductText(url: string, enabled = true) {
+  return useQuery({ queryKey: ['spc-text', url], queryFn: () => getProductText(url), enabled, staleTime: Infinity });
+}
+
+export function useReports() {
+  return useQuery({ queryKey: ['reports'], queryFn: () => getReports(24), refetchInterval: 5 * MIN });
+}
+
+export function useWarnings() {
+  const demo = import.meta.env.DEV && /[?&]demo=alerts/.test(location.hash);
+  return useQuery({
+    queryKey: ['warnings', demo],
+    queryFn: () => {
+      if (import.meta.env.DEV && demo) return loadDemoAlerts();
+      return getWarnings();
+    },
+    refetchInterval: MIN,
+  });
+}
+
+export function useStateAlerts(state: string | undefined) {
+  return useQuery({
+    queryKey: ['state-alerts', state],
+    queryFn: () => getStateAlerts(state!),
+    enabled: !!state,
+    refetchInterval: 2 * MIN,
   });
 }
