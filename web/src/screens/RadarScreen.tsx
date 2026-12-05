@@ -5,7 +5,7 @@ import { usePoint, useWarnings, useWatches } from '../data/queries';
 import { age, clockTime, kmhToUnit, WIND_LABEL } from '../lib/format';
 import { distanceKm } from '../lib/geo';
 import { useNow } from '../lib/hooks';
-import { usePlace, useSettings } from '../lib/settings';
+import { updateSettings, usePlace, useSettings } from '../lib/settings';
 import { GeoLayer, type FeatureCollection } from '../map/GeoLayer';
 import { WarningLayer, WatchLayer } from '../map/layers';
 import { WxMap } from '../map/WxMap';
@@ -261,6 +261,41 @@ export default function RadarScreen() {
     return () => observer.disconnect();
   }, []);
 
+  // the panel folds down to just the loop, so more of the map shows on a phone
+  const compact = settings.radarControls === 'compact';
+  const setCompact = (c: boolean) => updateSettings({ radarControls: c ? 'compact' : 'full' });
+  // a swipe on the handle folds (down) or unfolds (up); a tap toggles
+  const swipe = useRef<{ y: number; done: boolean } | null>(null);
+  const fold = (
+    <button
+      className="radar__fold"
+      aria-expanded={!compact}
+      aria-label={compact ? 'Show all radar controls' : 'Hide radar controls'}
+      onPointerDown={(e) => {
+        swipe.current = { y: e.clientY, done: false };
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }}
+      onPointerUp={(e) => {
+        const s = swipe.current;
+        const dy = s ? e.clientY - s.y : 0;
+        if (s && Math.abs(dy) > 24) {
+          setCompact(dy > 0);
+          s.done = true;
+          // the click that follows this pointerup must not undo the swipe
+          setTimeout(() => (swipe.current = null), 0);
+        }
+      }}
+      onClick={() => {
+        if (!swipe.current?.done) setCompact(!compact);
+        swipe.current = null;
+      }}
+    >
+      <svg viewBox="0 0 28 14" aria-hidden="true">
+        <path d={compact ? 'M4 10 14 4l10 6' : 'M4 4l10 6 10-6'} />
+      </svg>
+    </button>
+  );
+
   const loading = siteMode ? !scans.length : !valid.data;
   const noTilts = siteMode && tilts.data && tilts.data.length === 0;
   const problem = noTilts
@@ -324,10 +359,13 @@ export default function RadarScreen() {
         </div>
       )}
 
-      <section ref={panelRef} className="radar__panel" aria-label="Radar controls">
-        <Segmented<Mode> legend="Radar product" hideLegend name="radar-mode" value={mode} options={MODES} onChange={setMode} />
+      <section ref={panelRef} className={`radar__panel${compact ? ' radar__panel--compact' : ''}`} aria-label="Radar controls">
+        {fold}
+        {!compact && (
+          <Segmented<Mode> legend="Radar product" hideLegend name="radar-mode" value={mode} options={MODES} onChange={setMode} />
+        )}
 
-        {siteMode && tilts.data && tilts.data.length > 1 && (
+        {!compact && siteMode && tilts.data && tilts.data.length > 1 && (
           <div className="radar__tilts">
             <Segmented<string>
               legend="Elevation"
@@ -370,11 +408,15 @@ export default function RadarScreen() {
           />
           <span className="radar__time">
             {shownTime ? clockTime(shownTime, tz) : loading ? 'Loading' : ''}
-            {shownTime && current !== last && <span className="radar__ago">{age(shownTime, now)}</span>}
+            {compact ? (
+              <span className="radar__ago">{siteMode ? info.name : 'Mosaic'}</span>
+            ) : (
+              shownTime && current !== last && <span className="radar__ago">{age(shownTime, now)}</span>
+            )}
           </span>
         </div>
 
-        {siteMode ? (
+        {compact ? null : siteMode ? (
           <div className="colorbar">
             <span className="colorbar__title">
               {info.name}
@@ -402,9 +444,11 @@ export default function RadarScreen() {
         )}
 
         {problem && <p className="problem">{problem}. Trying again every minute.</p>}
-        <a className="radar__classic" href="/classic/">
-          Classic radar
-        </a>
+        {!compact && (
+          <a className="radar__classic" href="/classic/">
+            Classic radar
+          </a>
+        )}
       </section>
     </div>
   );

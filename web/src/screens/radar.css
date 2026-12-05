@@ -162,6 +162,37 @@
 .radar__panel .choice {
   margin: 0;
 }
+/* folded: just the loop, so the map gets the screen */
+.radar__panel--compact {
+  gap: 4px;
+  padding-bottom: 10px;
+}
+.radar__fold {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 24px;
+  margin: -10px 0 -6px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--mist);
+  cursor: pointer;
+  touch-action: none;
+}
+.radar__fold:hover {
+  color: var(--daylight);
+}
+.radar__fold svg {
+  width: 28px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .radar__panel .choice__options {
   display: flex;
 }
@@ -216,6 +247,9 @@
   font-family: var(--font-text);
   font-size: 12px;
   font-weight: 400;
+}
+.radar__panel--compact .radar__ago {
+  font-size: var(--t-14);
 }
 
 .scrub {

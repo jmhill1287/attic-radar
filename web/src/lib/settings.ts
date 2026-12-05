@@ -17,11 +17,13 @@ export interface Settings {
   wind: WindUnit;
   /** other places looked at recently, newest first */
   recent: Home[];
+  /** the radar's control panel: everything, or just the loop so more map shows */
+  radarControls: 'full' | 'compact';
 }
 
 const KEY = 'home-weather.settings.v1';
 const SERVER_KEY = 'home-weather.server-home.v1';
-const DEFAULTS: Settings = { home: null, temp: 'F', wind: 'mph', recent: [] };
+const DEFAULTS: Settings = { home: null, temp: 'F', wind: 'mph', recent: [], radarControls: 'full' };
 const MAX_RECENT = 5;
 
 function isHome(v: unknown): v is Home {

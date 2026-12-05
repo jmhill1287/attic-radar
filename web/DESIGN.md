@@ -40,7 +40,7 @@ Weather colors live with their data: SPC categories in `src/data/spc.ts`, NWS ha
 
 ## Radar (`src/radar/`, `screens/RadarScreen.tsx`)
 
-- The map is the screen. Controls float: radar site and scan age at the top, product / loop / color scale in a panel at the bottom (bottom-left on desktop).
+- The map is the screen. Controls float: radar site and scan age at the top, product / loop / color scale in a panel at the bottom (bottom-left on desktop). The panel's handle (tap, or swipe down / up) folds it to just the loop, the scan time and the product name, and each device remembers the choice.
 - Radar palettes are weather conventions, so they're allowed a full spectrum: the NWS reflectivity ramp, and velocity with inbound green and outbound red. Everything around them stays gray-blue.
 - The loop timeline places each scan by its real time, so gaps in the radar's schedule are visible.
 - Velocity is shown in the person's wind unit and described in words ("12 mph away from the radar").
