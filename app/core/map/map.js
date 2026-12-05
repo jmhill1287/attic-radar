@@ -1,23 +1,30 @@
-mapboxgl.accessToken = 'pk.eyJ1IjoidHdhbGtlcjkyIiwiYSI6ImNtZDkwaHMwdTAyazkya3BzNXphYWI3a2kifQ.sWYO653OYlYHYc_wOHsd2A';
-const map = new mapboxgl.Map({
+const map = new maplibregl.Map({
     container: 'map',
-    style: 'mapbox://styles/twalker92/cmd90758s006r01s2df82drgf',
-    zoom: 3, // 2
-    center: [-98.5606744, 36.8281576], // [111.83024360762363, 27.174263144019363]
+    style: 'https://tiles.openfreemap.org/styles/dark',
+    zoom: 5,
+    center: [-87.34340652, 36.614403],
     maxZoom: 20,
     preserveDrawingBuffer: true,
-    // bearingSnap: 360,
     maxPitch: 0,
-
     fadeDuration: 0,
-
     attributionControl: false,
-    //renderWorldCopies: false,
-    //maxPitch: 75,
-    //zoom: 6,
-    //center: [-66.0190363102349, 18.15295560177013],
     projection: 'mercator',
-    //fadeDuration: 0,
+});
+
+map.on('styleimagemissing', function(e) {
+    const size = 11;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, size / 2 - 1, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.strokeStyle = '#888888';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    map.addImage(e.id, ctx.getImageData(0, 0, size, size));
 });
 
 const ut = require('../utils');
@@ -59,7 +66,7 @@ $('#map').on('contextmenu', function(e) {
 // })
 
 // map.on('click', (e) => {
-//     const popup = new mapboxgl.Popup({ className: 'alertPopup' })
+//     const popup = new maplibregl.Popup({ className: 'alertPopup' })
 //         .setLngLat(e.lngLat)
 //         .setHTML("Hello World!")
 //         .addTo(map);
@@ -73,7 +80,7 @@ $('#map').on('contextmenu', function(e) {
 //     for (var i in oldMark) {
 //         oldMark[i].remove();
 //     }
-//     var mark = new mapboxgl.Marker()
+//     var mark = new maplibregl.Marker()
 //     .setLngLat([mapCenter.lng, mapCenter.lat])
 //     .addTo(map);
 //     oldMark.push(mark)

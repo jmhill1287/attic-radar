@@ -30,7 +30,7 @@ function _click_listener(e) {
             <div class="code">${properties.Discussion}</div>
         </div>`
 
-    new mapboxgl.Popup({ className: 'alertPopup'})
+    new maplibregl.Popup({ className: 'alertPopup'})
         .setLngLat([lng, lat])
         .setHTML(popup_content)
         //.setHTML(e.features[0].properties.description)
@@ -161,7 +161,7 @@ function nhc_plot_outlook(kmz_blob, id) {
                                 5,
                                 45
                             ],
-                            'text-font': ['Open Sans Bold'],
+                            'text-font': ['Noto Sans Bold'],
 
                             'text-allow-overlap': true,
                             'text-ignore-placement': true,

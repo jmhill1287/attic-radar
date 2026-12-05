@@ -130,7 +130,7 @@ function _add_pressure_point_layer(feature_collection) {
         'layout': {
             'text-field': ['get', 'letter'],
             'text-size': 50,
-            'text-font': ['Open Sans Bold']
+            'text-font': ['Noto Sans Bold']
         },
         'paint': {
             'text-color': ['get', 'color']

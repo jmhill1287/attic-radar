@@ -73,14 +73,13 @@ function moveMapLayer(lay) {
 }
 
 function get_base_layer() {
-    const current_style_name = window.atticData.map_type; // map.getStyle().name;
-
-    if (current_style_name == 'satellite') {
-        return 'tunnel-path-trail';
-    } else if (current_style_name == 'dark') {
-        return 'land-structure-line';
-    } else if (current_style_name == 'light') {
-        return 'land-structure-line';
+    const e = window.atticData.map_type;
+    if (e == "satellite") {
+        return 'highway_path';
+    } else if (e == "dark") {
+        return 'highway_path';
+    } else if (e == "light") {
+        return 'highway_path';
     }
 }
 

@@ -66,7 +66,7 @@ function _click_listener(e) {
     const popup_html = 
 `<div><b>${properties.LABEL2}</b></div>`
 
-    // new mapboxgl.Popup({ className: 'alertPopup', maxWidth: '1000' })
+    // new maplibregl.Popup({ className: 'alertPopup', maxWidth: '1000' })
     // .setLngLat(e.lngLat)
     // .setHTML(popup_html)
     // .addTo(map);

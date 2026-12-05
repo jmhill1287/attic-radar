@@ -25,7 +25,7 @@ ${properties.day_of_week_abbv} ${properties.current_month_abbv} ${properties.day
 ${properties.formatted_hour}
 </div>`
 
-    new mapboxgl.Popup({ className: 'alertPopup', maxWidth: '1000' })
+    new maplibregl.Popup({ className: 'alertPopup', maxWidth: '1000' })
         .setLngLat(JSON.parse(properties.coordinates))
         .setHTML(html_contents)
         .addTo(map);

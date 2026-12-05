@@ -88,7 +88,7 @@ function useData(data) {
                     // 'text-size': 13,
                     // 'text-font': [
                     //     //'Open Sans Semibold',
-                    //     'Arial Unicode MS Bold'
+                    //     'Noto Sans Bold'
                     // ],
                     //'text-offset': [0, 1.25],
                     //'text-anchor': 'top'

@@ -91,7 +91,7 @@ function plot_tornado_vortex_signature(L3Factory) {
     <div>Maximum Shear: <b>${cellProperties.maxshear} m/s/km</b>
     <div>Height of Max Shear: <b>${cellProperties.maxshearheight} kft</b>`
 
-                // new mapboxgl.Popup({ className: 'alertPopup', maxWidth: '1000', maxHeight: '300' })
+                // new maplibregl.Popup({ className: 'alertPopup', maxWidth: '1000', maxHeight: '300' })
                 //     .setLngLat(JSON.parse(properties.coords))
                 //     .setHTML(popupHTML)
                 //     .addTo(map);

@@ -174,7 +174,7 @@ function plot_storm_tracks(L3Factory) {
 <div>Height of Max Refl: <b>${cellProperties?.graph_data?.hgt} kft</b>`
             }
 
-            // new mapboxgl.Popup({ className: 'alertPopup', maxWidth: '1000' })
+            // new maplibregl.Popup({ className: 'alertPopup', maxWidth: '1000' })
             //     .setLngLat(JSON.parse(properties.coords))
             //     .setHTML(popupHTML)
             //     .addTo(map);

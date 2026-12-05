@@ -100,19 +100,16 @@ function _add_stations_layer(radar_stations_geojson, callback) {
                     'red_station',
                     ['==', ['get', 'type'], 'TDWR'],
                     'orange_station',
-                    // ['==', ['feature-state', 'color'], 1],
-                    // 'dark_grey_station_marker', // mouse-over
-                    // ['==', ['feature-state', 'color'], 2],
-                    // 'grey_station_marker',
                     'grey_station'
                 ],
-
-                'icon-size': 0.23,
+                'icon-size': 0.20,
+                'icon-allow-overlap': true,
+                'icon-ignore-placement': true,
+                'text-allow-overlap': true,
+                'text-ignore-placement': true,
                 'text-field': ['get', 'station_id'],
                 'text-size': 13,
-                'text-font': [
-                    'Arial Unicode MS Bold'
-                ],
+                'text-font': ['Noto Sans Bold'],
             },
             'paint': {
                 'text-color': 'black'

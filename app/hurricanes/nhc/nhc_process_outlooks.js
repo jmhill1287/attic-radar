@@ -35,7 +35,7 @@ function _click_listener(e) {
     const popup = new AtticPopup([lng, lat], popup_content);
     popup.attic_popup_div.css({ 'maxWidth': '200px', 'minWidth': '200px' });
     popup.add_to_map();
-    // new mapboxgl.Popup({ className: 'alertPopup'})
+    // new maplibregl.Popup({ className: 'alertPopup'})
     //     .setLngLat([lng, lat])
     //     .setHTML(popup_content)
     //     //.setHTML(e.features[0].properties.description)
@@ -177,7 +177,7 @@ function nhc_plot_outlook(kmz_blob, id) {
                                     5,
                                     45
                                 ],
-                                'text-font': ['Open Sans Bold'],
+                                'text-font': ['Noto Sans Bold'],
 
                                 'text-allow-overlap': true,
                                 'text-ignore-placement': true,
