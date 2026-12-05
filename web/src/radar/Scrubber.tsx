@@ -2,6 +2,8 @@ import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
 
 interface Props {
   times: Date[];
+  /** the notch that comes from the real-time feed, drawn as a ring */
+  liveIndex?: number;
   index: number;
   onChange: (index: number) => void;
   label: string;
@@ -11,7 +13,7 @@ interface Props {
  * Loop timeline. Each scan is a notch placed by its real time, so the gaps show when
  * the radar changes scan modes or a scan is missing. Drag, tap or use arrow keys.
  */
-export function Scrubber({ times, index, onChange, label }: Props) {
+export function Scrubber({ times, liveIndex, index, onChange, label }: Props) {
   const track = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
   const t0 = times[0]?.getTime() ?? 0;
@@ -66,7 +68,7 @@ export function Scrubber({ times, index, onChange, label }: Props) {
       {times.map((t, i) => (
         <span
           key={t.getTime()}
-          className={`scrub__tick${i === index ? ' scrub__tick--current' : ''}`}
+          className={`scrub__tick${i === index ? ' scrub__tick--current' : ''}${i === liveIndex ? ' scrub__tick--live' : ''}`}
           style={{ left: `${pct(t)}%` }}
           aria-hidden="true"
         />

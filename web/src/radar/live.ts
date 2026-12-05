@@ -1,0 +1,112 @@
+// Real-time lowest tilt from the Level 2 chunks feed (unidata-nexrad-level2-chunks).
+//
+// Each radar writes a volume folder (numbered 1–999, wrapping) and adds a chunk of
+// about 120 radials every few seconds, so the lowest tilt is complete about 35 s
+// (reflectivity) to 60 s (velocity) after the scan starts, minutes ahead of the
+// Level 3 files. Runs in the worker; keeps what it has already downloaded.
+import { buildSweep, readRadials, splitTilts, type Moment, type Radial } from './level2';
+import type { Level3 } from './level3';
+
+const CHUNKS = 'https://unidata-nexrad-level2-chunks.s3.amazonaws.com';
+
+interface Session {
+  volume: number;
+  fetched: Set<string>;
+  radials: Radial[];
+  lowestDone: boolean;
+}
+
+const sessions = new Map<string, Session>();
+const lastGood = new Map<string, { key: string; sweep: Level3 }>();
+
+async function listXml(url: string) {
+  const response = await fetch(url, { cache: 'no-store' });
+  if (!response.ok) throw new Error(`Live radar feed returned ${response.status}`);
+  return response.text();
+}
+
+/** The newest volume number, allowing for the 999 → 1 wrap. */
+export function newestVolume(numbers: number[]): number | null {
+  if (!numbers.length) return null;
+  const sorted = [...new Set(numbers)].sort((a, b) => a - b);
+  // a wrapped sequence looks like 1..40 and 650..999 with a gap between them
+  if (sorted[0] <= 3 && sorted[sorted.length - 1] >= 996) {
+    for (let i = 0; i < sorted.length - 1; i++) if (sorted[i + 1] - sorted[i] > 1) return sorted[i];
+  }
+  return sorted[sorted.length - 1];
+}
+
+async function volumes(site: string) {
+  const xml = await listXml(`${CHUNKS}/?list-type=2&delimiter=%2F&prefix=${site}%2F`);
+  return [...xml.matchAll(new RegExp(`<Prefix>${site}/(\\d+)/</Prefix>`, 'g'))].map((m) => Number(m[1]));
+}
+
+async function chunkKeys(site: string, volume: number) {
+  const xml = await listXml(`${CHUNKS}/?list-type=2&prefix=${site}%2F${volume}%2F`);
+  return [...xml.matchAll(/<Key>([^<]+)<\/Key>/g)].map((m) => m[1]).sort();
+}
+
+function lowestTilt(radials: Radial[], moment: Moment) {
+  const tilts = splitTilts(radials).filter(
+    (t) => t.complete && t.radials[0].elevAngle < 1 && t.radials.some((r) => r.moments.has(moment)),
+  );
+  // reflectivity: prefer the long-range surveillance cut over the Doppler cut's copy
+  const best = moment === 'REF' ? tilts.filter((t) => (t.radials[0].moments.get('REF')?.gates ?? 0) > 1500) : tilts;
+  const pick = (best.length ? best : tilts).at(-1);
+  return pick ? { index: splitTilts(radials).findIndex((t) => t.radials[0] === pick.radials[0]), radials: pick.radials } : null;
+}
+
+async function fill(site: string, session: Session, bunzip2: (d: Uint8Array) => Uint8Array) {
+  if (session.lowestDone) return;
+  for (const key of await chunkKeys(site, session.volume)) {
+    if (session.fetched.has(key)) continue;
+    const response = await fetch(`${CHUNKS}/${key}`);
+    if (!response.ok) break;
+    session.radials.push(...readRadials(new Uint8Array(await response.arrayBuffer()), bunzip2));
+    session.fetched.add(key);
+    // stop once the lowest reflectivity and velocity sweeps are both complete
+    if (lowestTilt(session.radials, 'REF') && lowestTilt(session.radials, 'VEL')) {
+      session.lowestDone = true;
+      break;
+    }
+  }
+}
+
+export interface LiveResult {
+  key: string;
+  sweep: Level3;
+}
+
+export async function liveSweep(site: string, moment: Moment, bunzip2: (d: Uint8Array) => Uint8Array): Promise<LiveResult | null> {
+  const volume = newestVolume(await volumes(site));
+  if (volume == null) return lastGood.get(`${site}:${moment}`) ?? null;
+
+  let session = sessions.get(site);
+  if (!session || session.volume !== volume) {
+    session = { volume, fetched: new Set(), radials: [], lowestDone: false };
+    sessions.set(site, session);
+  }
+  await fill(site, session, bunzip2);
+
+  let tilt = lowestTilt(session.radials, moment);
+  let from = session;
+  if (!tilt && !lastGood.has(`${site}:${moment}`)) {
+    // just after a new volume starts: fall back to the previous one
+    const previous: Session = { volume: volume === 1 ? 999 : volume - 1, fetched: new Set(), radials: [], lowestDone: false };
+    await fill(site, previous, bunzip2);
+    tilt = lowestTilt(previous.radials, moment);
+    from = previous;
+  }
+  if (tilt) {
+    const key = `L2:${site}:${from.volume}:${tilt.index}:${moment}`;
+    const cached = lastGood.get(`${site}:${moment}`);
+    if (cached?.key === key) return cached;
+    const sweep = buildSweep(tilt.radials, moment);
+    if (sweep) {
+      const result = { key, sweep };
+      lastGood.set(`${site}:${moment}`, result);
+      return result;
+    }
+  }
+  return lastGood.get(`${site}:${moment}`) ?? null;
+}

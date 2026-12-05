@@ -238,13 +238,13 @@ Notes from building it:
 - [x] One triangle strip per scan with flat shading: about 3–5 MB per scan on a busy day, 10 MB for Hurricane Ian
 - [x] Warnings, watches, home marker and 50 / 100 mile range rings over the radar
 - [x] Radar screen: site picker (6 nearest radars to home), product picker, loop timeline with notches at real scan times, play / pause, tap to read dBZ or velocity in your units, scan age that turns amber and red
-- [x] Tested on live Little Rock scans and 10 saved files (Moore 2013, Harvey 2017, Ian 2022, and others)
+- [x] Tested on live scans and 10 saved files (Moore 2013, Harvey 2017, Ian 2022, and others)
 - **Done when:** the Radar tab is the one you open day to day. The classic radar stays linked for Level 2 and dual-pol.
 
 ### Phase 3b: Full radar engine
 Part 1, from Level 3 (done):
 - [x] Dual-pol: correlation coefficient (161), differential reflectivity (159), specific differential phase (163), with their own color scales; CC calls out low values as possible debris
-- [x] Tilt picker for the four lowest tilts the archive carries (N0–N3). Tilts are labeled by number and the real angle is shown, because it varies by scan pattern (Little Rock's second Level 3 tilt was 1.3°, not 0.9°).
+- [x] Tilt picker for the four lowest tilts the archive carries (N0–N3). Tilts are labeled by number and the real angle is shown, because it varies by scan pattern (one radar's second Level 3 tilt was 1.3°, not 0.9°).
 - [x] Storm tracks (58): each cell's ID, past track and 15-minute forecast points. Tapping a cell gives its motion and, if its forecast track passes within 10 miles of home, roughly when (labeled as an estimate).
 - [x] Tornado vortex signatures (61) as red triangles and mesocyclones (141) as yellow circles, matched to the scan on screen
 - [x] Checked against the Apr 19, 2023 Oklahoma outbreak files: storm E3's track passes 1.5 km from Shawnee 10 minutes after the 8:55 PM scan, matching when the Shawnee tornado hit
@@ -252,18 +252,27 @@ Part 1, from Level 3 (done):
 Part 2, Level 2 and real time:
 - [ ] Level 2 from `unidata-nexrad-level2` (port the classic `libnexrad/level2`): every tilt, full-resolution dual-pol. Stream the file and stop once the needed tilts are decoded, since full volumes are 10–20 MB.
 - [ ] Velocity dealiasing (the classic app's WASM module) and storm-relative velocity (velocity minus the average storm motion from the storm-track product)
-- [ ] Real-time Level 2 from the chunks bucket, so the lowest tilt shows within seconds of the radar scanning it
+- [x] Level 2 decoder (`web/src/radar/level2.ts`): message 31 radials, REF / VEL / RHO / ZDR, 16-bit ZDR squeezed to 8 bits. Decodes saved volumes (Harvey 2017, Ian 2022, D.C. 2022).
+- [x] Real-time lowest tilt from the chunks bucket (`live.ts`, in the worker): newest volume with the 999 → 1 wrap, fetches only new chunks, stops once the lowest reflectivity and velocity sweeps are complete (~1.2 MB per volume). Appears as the newest loop notch (a ring) when it's newer than Level 3, tagged "Live, Level 2".
+- [ ] Watch the live notch appear in the browser between a new volume starting and its Level 3 file arriving (pipeline tested in Node against the live feed; not yet seen on screen)
 - [ ] Hydrometeor classification (165) with a categorical legend
 - [ ] Memory: shorter loops or 1-dBZ merging for very large scans (a hurricane is ~10 MB per scan)
 - **Done when:** the new radar tab does everything you use the old site for, and the legacy app can be retired.
 
-### Phase 4: Home Assistant alerts
-- [ ] Review your HA setup: phone OS, existing `notify.mobile_app_*` service, and whether HACS is installed
-- [ ] NWS alerts source for home (HACS NWS Alerts integration or a REST sensor)
-- [ ] Automations for the critical / normal / morning-summary tiers in §3, with dedupe by alert ID. Updates and cancellations come as follow-ups.
-- [ ] Tap action opens the app in severe mode
-- [ ] Automation YAML committed under `ha/`
-- **Done when:** a test alert sounds on your phone in Silent mode, and tapping it opens the app.
+### Phase 4: Home Assistant alerts (mostly already in place)
+Already set up in Home Assistant (reviewed 2026-12-05):
+- [x] HACS NWS Alerts integration watching home by GPS
+- [x] "NWS TORNADO WARNING": critical phone push (sounds in Silent mode) for each new Tornado Warning, deduped by alert ID, queued
+- [x] "NWS Severe Weather Alert": normal push for Severe Thunderstorm and Flash Flood Warnings and Tornado, Severe Thunderstorm, Flash Flood and Flood Watches, deduped, queued
+- [x] Tapping either opens the HA weather dashboard
+
+Gaps worth closing (each needs your OK before anything in HA changes):
+- [ ] The "until" time uses `Expires`, which is when NWS reissues the product, not `Ends`, when the hazard ends. A Flood Watch running through Sunday evening reads "Expires 6:00 PM" today.
+- [ ] Make the worst non-tornado alerts critical too: Flash Flood Emergency, destructive Severe Thunderstorm Warnings, and Extreme Wind Warning (not watched at all today). The integration has no damage-threat fields, so these match on the warning text.
+- [ ] Title a Tornado Emergency or PDS warning as such, so the lock screen shows the difference
+- [ ] After Tailscale: tapping a notification opens this app's alerts instead of the HA dashboard
+- [ ] Optional: morning summary when SPC has home at Slight or higher
+- **Done when:** the worst alerts all sound in Silent mode and say what they are at a glance.
 
 ### Phase 5: Severe mode and resilience
 - [ ] Watch mode and severe mode, triggered from the alerts data

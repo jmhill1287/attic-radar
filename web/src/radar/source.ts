@@ -3,7 +3,8 @@
 //   Mosaic: Iowa State's national composite tiles (current plus 5-minute history).
 import { parseStormProduct, type Level3, type StormProduct } from './level3';
 import type { Mesh } from './mesh';
-import type { ScanRequest } from './radar.worker';
+import type { Moment } from './level2';
+import type { WorkerRequest } from './radar.worker';
 
 const S3 = 'https://unidata-nexrad-level3.s3.amazonaws.com';
 
@@ -27,7 +28,7 @@ function day(d: Date) {
 
 /** Most recent files for a site and product code (N0B, N1G, NST, …), oldest first. */
 export async function listScans(site: string, product: string, count: number): Promise<ScanRef[]> {
-  const id = site.length === 4 ? site.slice(1) : site; // the bucket uses 3-letter ids: KLZK → LZK
+  const id = site.length === 4 ? site.slice(1) : site; // the bucket uses 3-letter ids: KTLX → TLX
   const keys: string[] = [];
   const now = new Date();
   for (const d of [now, new Date(now.getTime() - 86_400_000)]) {
@@ -93,39 +94,75 @@ export interface Scan {
   mesh: Mesh;
 }
 
+type WorkerReply =
+  | { id: number; ok: true; key: string; l3: Level3; mesh: Mesh }
+  | { id: number; ok: true; empty: true }
+  | { id: number; ok: true; same: true; key: string }
+  | { id: number; ok: false; error: string };
+
 let worker: Worker | null = null;
 let nextId = 1;
-const pending = new Map<number, { resolve: (s: { l3: Level3; mesh: Mesh }) => void; reject: (e: Error) => void }>();
+const pending = new Map<number, { resolve: (r: WorkerReply) => void; reject: (e: Error) => void }>();
 const cache = new Map<string, Promise<Scan>>();
 const CACHE_SIZE = 24;
 
 function getWorker() {
   if (!worker) {
     worker = new Worker(new URL('./radar.worker.ts', import.meta.url), { type: 'module' });
-    worker.onmessage = (e) => {
-      const { id, ok, l3, mesh, error } = e.data;
-      const p = pending.get(id);
+    worker.onmessage = (e: MessageEvent<WorkerReply>) => {
+      const p = pending.get(e.data.id);
       if (!p) return;
-      pending.delete(id);
-      if (ok) p.resolve({ l3, mesh });
-      else p.reject(new Error(error));
+      pending.delete(e.data.id);
+      if (e.data.ok) p.resolve(e.data);
+      else p.reject(new Error(e.data.error));
     };
   }
   return worker;
 }
 
+function ask(request: DistributiveOmit<WorkerRequest, 'id'>): Promise<WorkerReply> {
+  return new Promise((resolve, reject) => {
+    const id = nextId++;
+    pending.set(id, { resolve, reject });
+    getWorker().postMessage({ ...request, id } as WorkerRequest);
+  });
+}
+type DistributiveOmit<T, K extends keyof T> = T extends unknown ? Omit<T, K> : never;
+
 export function loadScan(ref: ScanRef): Promise<Scan> {
   const hit = cache.get(ref.key);
   if (hit) return hit;
-  const promise = new Promise<{ l3: Level3; mesh: Mesh }>((resolve, reject) => {
-    const id = nextId++;
-    pending.set(id, { resolve, reject });
-    getWorker().postMessage({ id, url: ref.url } satisfies ScanRequest);
-  }).then(({ l3, mesh }) => ({ key: ref.key, l3, mesh }));
+  const promise = ask({ kind: 'scan', url: ref.url }).then((r) => {
+    if (!('l3' in r)) throw new Error('Radar file could not be decoded');
+    return { key: ref.key, l3: r.l3, mesh: r.mesh };
+  });
   promise.catch(() => cache.delete(ref.key));
   cache.set(ref.key, promise);
   while (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value!);
   return promise;
+}
+
+// ── live lowest tilt from the Level 2 chunks feed ─────────────────────────
+
+const LIVE_MOMENT: Partial<Record<ProductLetter, Moment>> = { B: 'REF', G: 'VEL', C: 'RHO', X: 'ZDR' };
+const lastLive = new Map<string, Scan>();
+
+export function hasLive(letter: ProductLetter) {
+  return letter in LIVE_MOMENT;
+}
+
+/** The newest lowest-tilt sweep for a site and product, or null if the feed has nothing. */
+export async function loadLive(site: string, letter: ProductLetter): Promise<Scan | null> {
+  const moment = LIVE_MOMENT[letter];
+  if (!moment) return null;
+  const slot = `${site}:${moment}`;
+  const reply = await ask({ kind: 'live', site, moment });
+  if ('empty' in reply) return null;
+  if ('same' in reply) return lastLive.get(slot) ?? null;
+  if (!('l3' in reply)) return null;
+  const scan = { key: reply.key, l3: reply.l3, mesh: reply.mesh };
+  lastLive.set(slot, scan);
+  return scan;
 }
 
 // ── national mosaic ───────────────────────────────────────────────────────

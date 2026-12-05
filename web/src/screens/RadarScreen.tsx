@@ -16,7 +16,9 @@ import { Scrubber } from '../radar/Scrubber';
 import { RADAR_SITES } from '../radar/sites';
 import {
   availableTilts,
+  hasLive,
   listScans,
+  loadLive,
   loadScan,
   loadStorm,
   MOSAIC_MINUTES,
@@ -127,7 +129,7 @@ export default function RadarScreen() {
   const [tiltFor, setTiltFor] = useState<Partial<Record<ProductLetter, number>>>({});
   const [chosenSite, setChosenSite] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
-  const site = chosenSite ?? point.data?.radarStation ?? 'KLZK';
+  const site = chosenSite ?? point.data?.radarStation ?? 'KTLX';
   const siteInfo = RADAR_SITES.find((s) => s.id === site);
 
   const nearby = useMemo(() => {
@@ -155,7 +157,19 @@ export default function RadarScreen() {
     enabled: siteMode,
     refetchInterval: MIN,
   });
-  const { scans, error: scanError } = useScans(siteMode ? refs.data : undefined);
+  const { scans: archived, error: scanError } = useScans(siteMode ? refs.data : undefined);
+
+  // the newest lowest-tilt sweep from the real-time Level 2 feed, minutes ahead of Level 3
+  const liveEnabled = siteMode && tilt === (tilts.data?.[0] ?? 0) && hasLive(letter);
+  const live = useQuery({
+    queryKey: ['live', site, letter],
+    queryFn: () => loadLive(site, letter),
+    enabled: liveEnabled,
+    refetchInterval: 30_000,
+  });
+  const newestArchived = archived.at(-1)?.l3.time.getTime() ?? 0;
+  const liveScan = liveEnabled && live.data && live.data.l3.time.getTime() > newestArchived + 30_000 ? live.data : null;
+  const scans = liveScan ? [...archived, liveScan] : archived;
 
   // ── mosaic
   const valid = useQuery({ queryKey: ['mosaic-valid'], queryFn: mosaicValid, enabled: !siteMode, refetchInterval: MIN });
@@ -213,6 +227,7 @@ export default function RadarScreen() {
   const meso = useStormAt(site, 'NMD', shownTime, siteMode);
 
   const elevation = scan ? `${scan.l3.elevation.toFixed(1)}°` : '';
+  const showingLive = !!scan && scan === liveScan;
   const describe = (value: number | null, rangeFolded: boolean) => {
     if (rangeFolded) return { title: 'Range folded', detail: 'The radar can’t measure velocity here', color: '#7b3fbf' };
     if (value == null) return null;
@@ -345,6 +360,7 @@ export default function RadarScreen() {
           </button>
           <Scrubber
             times={times}
+            liveIndex={liveScan ? times.length - 1 : undefined}
             index={current}
             onChange={(i) => {
               setPlaying(false);
@@ -363,6 +379,7 @@ export default function RadarScreen() {
             <span className="colorbar__title">
               {info.name}
               {elevation && ` at ${elevation}`}
+              {showingLive && <span className="radar__live">Live, Level 2</span>}
             </span>
             <span className="colorbar__ramp" style={{ background: cssGradient(palette) }} aria-hidden="true" />
             <span className="colorbar__ticks">
@@ -386,7 +403,7 @@ export default function RadarScreen() {
 
         {problem && <p className="problem">{problem}. Trying again every minute.</p>}
         <a className="radar__classic" href="/classic/">
-          Classic radar, for Level 2
+          Classic radar
         </a>
       </section>
     </div>

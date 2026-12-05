@@ -279,3 +279,19 @@
   font-size: var(--t-14);
   font-weight: 700;
 }
+.scrub__tick--live:not(.scrub__tick--current) {
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: 2px solid var(--daylight);
+  border-radius: 50%;
+  background: var(--overcast);
+}
+.radar__live {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border: 1px solid var(--daylight);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}

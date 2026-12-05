@@ -87,7 +87,7 @@ export function buildMesh(l3: Level3, minValue = -Infinity): Mesh {
       }
       const s = j;
       while (j < l3.nbins && keep(l3.levels[row + j])) j++;
-      const near = (l3.firstBin + s) * l3.gateKm;
+      const near = l3.firstGateKm + s * l3.gateKm;
       if (!firstRun) {
         // join from the previous run: repeat its last vertex and this run's first,
         // which makes four zero-area triangles and keeps the strip's parity
@@ -102,7 +102,7 @@ export function buildMesh(l3: Level3, minValue = -Infinity): Mesh {
         // it from the far end): about a quarter fewer vertices for velocity, a few
         // percent for reflectivity
         if (g + 1 < j && l3.levels[row + g + 1] === level) continue;
-        const far = (l3.firstBin + g + 1) * l3.gateKm;
+        const far = l3.firstGateKm + (g + 1) * l3.gateKm;
         push(a, far, level);
         push(b, far, level);
       }

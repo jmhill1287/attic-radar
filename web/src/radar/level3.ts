@@ -35,7 +35,8 @@ export interface Level3 {
   /** start of the volume scan this product came from */
   time: Date;
   elevation: number;
-  firstBin: number;
+  /** distance from the radar to the near edge of the first gate */
+  firstGateKm: number;
   nbins: number;
   gateKm: number;
   nradials: number;
@@ -51,7 +52,7 @@ export interface Level3 {
 export const RANGE_FOLDED = 1;
 
 function messageStart(bytes: Uint8Array) {
-  // "SDUS54 KLZK 051559\r\r\nN0BLZK\r\r\n" precedes the message in NOAAPORT/S3 files
+  // "SDUS54 KOUN 051559\r\r\nN0BTLX\r\r\n" precedes the message in NOAAPORT/S3 files
   if (bytes[0] === 0x53 /* S */ || bytes[0] === 0x4e /* N */) {
     let crlf = 0;
     for (let i = 0; i < Math.min(bytes.length - 2, 200); i++) {
@@ -139,7 +140,7 @@ export function parseLevel3(input: Uint8Array, decompress: (data: Uint8Array) =>
     vcp: hw(18),
     time,
     elevation: hw(30) * 0.1,
-    firstBin,
+    firstGateKm: firstBin * (spec.maxRangeKm / nbins),
     nbins,
     gateKm: spec.maxRangeKm / nbins,
     nradials,
@@ -163,7 +164,7 @@ export function valueAt(l3: Level3, lon: number, lat: number): { value: number |
     ((Math.atan2(Math.sin(Δλ) * Math.cos(φ2), Math.cos(φ1) * Math.sin(φ2) - Math.sin(φ1) * Math.cos(φ2) * Math.cos(Δλ)) / toRad) +
       360) %
     360;
-  const gate = Math.floor(km / l3.gateKm) - l3.firstBin;
+  const gate = Math.floor((km - l3.firstGateKm) / l3.gateKm);
   if (gate < 0 || gate >= l3.nbins) return null;
   for (let r = 0; r < l3.nradials; r++) {
     const off = (az - l3.startAz[r] + 360) % 360;
