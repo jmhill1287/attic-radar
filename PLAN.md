@@ -231,12 +231,22 @@ Notes from building it:
 - MapLibre's `load` event waits for every tile; the map sets up on `style.load` instead.
 - Zone-based alerts (watches, advisories) are listed but not drawn; drawing them needs NWS zone shapes (the classic app bundles these in `app/alerts/zones/`).
 
-### Phase 3: Radar
-- [ ] Composite radar layer from IEM tiles with a loop (fast and cheap; good for the zoomed-out view)
-- [ ] Port the radar engine into `web/src/radar-engine/` (TypeScript, Web Worker decode, WebGL layer), starting with Level 3 reflectivity and velocity, then Level 2 and dual-pol
-- [ ] Storm tracks, TVS, MDA, warning polygons on top, home marker and range rings
-- [ ] Mobile radar UI: product picker sheet, tilt picker, tap-to-inspect values, loop scrubber
-- [ ] Stretch: real-time Level 2 from the chunks bucket, so the lowest tilt shows within seconds of the radar scanning it
+### Phase 3a: Everyday radar (done)
+- [x] National mosaic from IEM tiles with a 30-minute loop and real valid times
+- [x] Single-site Level 3 radar in `web/src/radar/`: super-res reflectivity (153) and velocity (154), plus the older 94 / 99. Fetch and decode in a Web Worker; draw with a MapLibre custom WebGL layer.
+- [x] Own bzip2 decoder (`bzip2.ts`, CRC-checked; byte-identical to Python's on test files). The npm `bz2` package mis-decodes the first byte of these files; `seek-bzip` needs Node's Buffer.
+- [x] One triangle strip per scan with flat shading: about 3–5 MB per scan on a busy day, 10 MB for Hurricane Ian
+- [x] Warnings, watches, home marker and 50 / 100 mile range rings over the radar
+- [x] Radar screen: site picker (6 nearest radars to home), product picker, loop timeline with notches at real scan times, play / pause, tap to read dBZ or velocity in your units, scan age that turns amber and red
+- [x] Tested on live Little Rock scans and 10 saved files (Moore 2013, Harvey 2017, Ian 2022, and others)
+- **Done when:** the Radar tab is the one you open day to day. The classic radar stays linked for Level 2 and dual-pol.
+
+### Phase 3b: Full radar engine
+- [ ] Level 2 from `unidata-nexrad-level2` (port the classic `libnexrad/level2`), all tilts, dual-pol (CC, ZDR, KDP)
+- [ ] Velocity dealiasing (the classic app's WASM module) and storm-relative velocity
+- [ ] Storm tracks, TVS and mesocyclone markers (Level 3 58 / 61 / 141; these need the `/proxy` for NWS tgftp, or the S3 bucket)
+- [ ] Real-time Level 2 from the chunks bucket, so the lowest tilt shows within seconds of the radar scanning it
+- [ ] Memory: shorter loops or 1-dBZ merging for very large scans (a hurricane is ~10 MB per scan)
 - **Done when:** the new radar tab does everything you use the old site for, and the legacy app can be retired.
 
 ### Phase 4: Home Assistant alerts

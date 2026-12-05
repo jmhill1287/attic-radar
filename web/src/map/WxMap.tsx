@@ -2,7 +2,15 @@
 // <GeoLayer> children add their data. Layers register a `describe` function so a
 // tap on the map can list everything under the finger.
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Map as MlMap, Marker, Popup, setWorkerUrl, type LngLatLike, type MapGeoJSONFeature } from 'maplibre-gl';
+import {
+  AttributionControl,
+  Map as MlMap,
+  Marker,
+  Popup,
+  setWorkerUrl,
+  type LngLatLike,
+  type MapGeoJSONFeature,
+} from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Home } from '../lib/settings';
@@ -47,6 +55,8 @@ export interface PickItem {
 interface Registered {
   layerIds: string[];
   describe?: (feature: MapGeoJSONFeature) => PickItem | null;
+  /** for layers that aren't GeoJSON features (radar): describe the point itself */
+  pickAt?: (lng: number, lat: number) => PickItem | null;
 }
 
 interface MapContextValue {
@@ -77,9 +87,11 @@ interface Props {
   children?: ReactNode;
   /** changes to this value fly the map to a feature's bounds */
   focus?: { bounds: [[number, number], [number, number]]; key: string } | null;
+  /** where the attribution sits; full-screen maps move it clear of floating panels */
+  attribution?: 'bottom-right' | 'top-right';
 }
 
-export function WxMap({ home, homeZoom = 5.2, className, label, children, focus }: Props) {
+export function WxMap({ home, homeZoom = 5.2, className, label, children, focus, attribution = 'bottom-right' }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const [ctx, setCtx] = useState<MapContextValue | null>(null);
   const registry = useRef(new Map<string, Registered>());
@@ -94,9 +106,10 @@ export function WxMap({ home, homeZoom = 5.2, className, label, children, focus 
       maxPitch: 0,
       dragRotate: false,
       touchPitch: false,
-      attributionControl: { compact: true },
+      attributionControl: false,
       fadeDuration: 0,
     });
+    map.addControl(new AttributionControl({ compact: true }), attribution);
     map.touchZoomRotate.disableRotation();
     map.keyboard.disableRotation();
 
@@ -113,6 +126,11 @@ export function WxMap({ home, homeZoom = 5.2, className, label, children, focus 
       const items: PickItem[] = [];
       // newest layers draw on top, so list them first
       for (const entry of [...registry.current.values()].reverse()) {
+        if (entry.pickAt) {
+          const item = entry.pickAt(e.lngLat.lng, e.lngLat.lat);
+          if (item) items.push(item);
+          continue;
+        }
         const layers = entry.layerIds.filter((id) => map.getLayer(id));
         if (!layers.length || !entry.describe) continue;
         const seen = new Set<string>();

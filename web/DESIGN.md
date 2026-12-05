@@ -37,6 +37,13 @@ Weather colors live with their data: SPC categories in `src/data/spc.ts`, NWS ha
 - Watches use NWS watch colors, discussions SPC's blue (lightened for the dark map), storm reports SPC's red / blue / green.
 - Tapping the map lists everything under the finger, top layer first.
 
+## Radar (`src/radar/`, `screens/RadarScreen.tsx`)
+
+- The map is the screen. Controls float: radar site and scan age at the top, product / loop / color scale in a panel at the bottom (bottom-left on desktop).
+- Radar palettes are weather conventions, so they're allowed a full spectrum: the NWS reflectivity ramp, and velocity with inbound green and outbound red. Everything around them stays gray-blue.
+- The loop timeline places each scan by its real time, so gaps in the radar's schedule are visible.
+- Velocity is shown in the person's wind unit and described in words ("12 mph away from the radar").
+
 ## Signature element
 
 The SPC risk meter (`RiskLadder`): six steps in SPC's official fills (thunderstorms, then levels 1–5), lit up to home's level, with "Slight risk, level 2 of 5" under it.

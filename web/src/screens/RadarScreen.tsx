@@ -1,24 +1,332 @@
-import { usePoint } from '../data/queries';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Segmented } from '../components/Segmented';
+import { usePoint, useWarnings, useWatches } from '../data/queries';
+import { age, clockTime, kmhToUnit, WIND_LABEL } from '../lib/format';
+import { distanceKm } from '../lib/geo';
+import { useNow } from '../lib/hooks';
 import { useSettings } from '../lib/settings';
-import './settings.css';
+import { GeoLayer, type FeatureCollection } from '../map/GeoLayer';
+import { WarningLayer, WatchLayer } from '../map/layers';
+import { WxMap } from '../map/WxMap';
+import { colorAt, cssGradient, REFLECTIVITY, VELOCITY } from '../radar/colormaps';
+import { MosaicLayer } from '../radar/MosaicLayer';
+import { RadarLayer } from '../radar/RadarLayer';
+import { Scrubber } from '../radar/Scrubber';
+import { RADAR_SITES } from '../radar/sites';
+import { listScans, loadScan, MOSAIC_MINUTES, mosaicValid, type Scan, type ScanRef, type SiteProduct } from '../radar/source';
+import './radar.css';
 
-/** Until the radar is rebuilt here (Phase 3), hand off to the classic radar. */
-export function RadarScreen() {
-  const { home } = useSettings();
+type Mode = 'mosaic' | SiteProduct;
+const MODES: [Mode, string][] = [
+  ['mosaic', 'Mosaic'],
+  ['N0B', 'Reflectivity'],
+  ['N0G', 'Velocity'],
+];
+const LOOP_LENGTH = 8;
+const MIN = 60_000;
+
+/** Load scans in the background, newest first, and hand back the ones that are ready (oldest first). */
+function useScans(refs: ScanRef[] | undefined) {
+  const [loaded, setLoaded] = useState<Map<string, Scan>>(new Map());
+  const [error, setError] = useState<string | null>(null);
+  const keys = refs?.map((r) => r.key).join('|') ?? '';
+  useEffect(() => {
+    if (!refs?.length) return;
+    let cancelled = false;
+    setError(null);
+    (async () => {
+      for (const ref of [...refs].reverse()) {
+        try {
+          const scan = await loadScan(ref);
+          if (cancelled) return;
+          setLoaded((prev) => (prev.has(ref.key) ? prev : new Map(prev).set(ref.key, scan)));
+        } catch (err) {
+          if (!cancelled) setError((err as Error).message);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keys]);
+  const scans = (refs ?? []).map((r) => loaded.get(r.key)).filter((s): s is Scan => !!s);
+  return { scans, error };
+}
+
+function rings(lat: number, lon: number): FeatureCollection {
+  const toRad = Math.PI / 180;
+  const features = [50, 100].map((miles) => {
+    const δ = (miles * 1.609344) / 6371;
+    const coords: number[][] = [];
+    for (let b = 0; b <= 360; b += 3) {
+      const θ = b * toRad;
+      const φ1 = lat * toRad;
+      const φ2 = Math.asin(Math.sin(φ1) * Math.cos(δ) + Math.cos(φ1) * Math.sin(δ) * Math.cos(θ));
+      const λ2 = lon * toRad + Math.atan2(Math.sin(θ) * Math.sin(δ) * Math.cos(φ1), Math.cos(δ) - Math.sin(φ1) * Math.sin(φ2));
+      coords.push([λ2 / toRad, φ2 / toRad]);
+    }
+    return { type: 'Feature', geometry: { type: 'LineString', coordinates: coords }, properties: { miles } };
+  });
+  return { type: 'FeatureCollection', features };
+}
+
+const hex = ([r, g, b]: number[]) => `#${[r, g, b].map((x) => x.toString(16).padStart(2, '0')).join('')}`;
+
+function tickPosition(p: { stops: [number, string, number?][] }, value: number) {
+  const lo = p.stops[0][0];
+  const hi = p.stops[p.stops.length - 1][0];
+  return ((value - lo) / (hi - lo)) * 100;
+}
+
+export default function RadarScreen() {
+  const settings = useSettings();
+  const { home } = settings;
+  const now = useNow(10_000);
   const point = usePoint(home);
+  const tz = point.data?.timeZone;
+
+  const [mode, setMode] = useState<Mode>(home ? 'N0B' : 'mosaic');
+  const [chosenSite, setChosenSite] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
+  const site = chosenSite ?? point.data?.radarStation ?? 'KLZK';
+  const siteInfo = RADAR_SITES.find((s) => s.id === site);
+
+  const nearby = useMemo(() => {
+    const from = home ?? siteInfo ?? { lat: 39, lon: -96 };
+    return [...RADAR_SITES]
+      .map((s) => ({ ...s, km: distanceKm(from.lat, from.lon, s.lat, s.lon) }))
+      .sort((a, b) => a.km - b.km)
+      .slice(0, 6);
+  }, [home, siteInfo]);
+
+  // ── single-site scans
+  const siteMode = mode !== 'mosaic';
+  const refs = useQuery({
+    queryKey: ['scans', site, mode],
+    queryFn: () => listScans(site, mode as SiteProduct, LOOP_LENGTH),
+    enabled: siteMode,
+    refetchInterval: MIN,
+  });
+  const { scans, error: scanError } = useScans(siteMode ? refs.data : undefined);
+
+  // ── mosaic
+  const valid = useQuery({ queryKey: ['mosaic-valid'], queryFn: mosaicValid, enabled: !siteMode, refetchInterval: MIN });
+
+  // ── loop state
+  const times = siteMode
+    ? scans.map((s) => s.l3.time)
+    : valid.data
+      ? MOSAIC_MINUTES.map((m) => new Date(valid.data.getTime() - m * MIN))
+      : [];
+  const [index, setIndex] = useState(-1);
+  const [playing, setPlaying] = useState(false);
+  const last = times.length - 1;
+  const current = index < 0 || index > last ? last : index;
+
+  // follow the newest scan unless the person has scrubbed back
+  useEffect(() => {
+    if (!playing) setIndex(-1);
+  }, [site, mode]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // play the loop, holding on the newest scan for a moment before starting over
+  const hold = useRef(0);
+  useEffect(() => {
+    if (!playing || times.length < 2) return;
+    const id = setInterval(() => {
+      setIndex((i) => {
+        const at = i < 0 ? last : i;
+        if (at < last) return at + 1;
+        if (hold.current++ < 2) return at;
+        hold.current = 0;
+        return 0;
+      });
+    }, 650);
+    return () => clearInterval(id);
+  }, [playing, last, times.length]);
+
+  const shownTime = times[current];
+  const latestTime = times[last];
+  const minutesOld = latestTime ? (now.getTime() - latestTime.getTime()) / MIN : 0;
+  const ageClass = minutesOld >= 20 ? ' radar__age--old' : minutesOld >= 10 ? ' radar__age--stale' : '';
+
+  const palette = mode === 'N0G' ? VELOCITY : REFLECTIVITY;
+  const windUnit = WIND_LABEL[settings.wind];
+  const toUnit = (ms: number) => Math.round(kmhToUnit(ms * 3.6, settings.wind));
+
+  const warnings = useWarnings();
+  const watches = useWatches();
+  const scan = siteMode ? scans[current] ?? null : null;
+  const ringData = useMemo(() => (siteInfo ? rings(siteInfo.lat, siteInfo.lon) : null), [siteInfo]);
+
+  const describe = (value: number | null, rangeFolded: boolean) => {
+    if (rangeFolded) return { title: 'Range folded', detail: 'The radar can’t measure velocity here', color: '#7b3fbf' };
+    if (value == null) return null;
+    if (mode === 'N0G') {
+      const speed = toUnit(Math.abs(value));
+      return {
+        title: speed === 0 ? `0 ${windUnit}` : `${speed} ${windUnit} ${value < 0 ? 'toward' : 'away from'} the radar`,
+        detail: `Velocity at ${scan?.l3.elevation.toFixed(1) ?? '0.5'}°`,
+        color: hex(colorAt(VELOCITY, value)),
+      };
+    }
+    return {
+      title: `${Math.round(value)} dBZ`,
+      detail: `Reflectivity at ${scan?.l3.elevation.toFixed(1) ?? '0.5'}°`,
+      color: hex(colorAt(REFLECTIVITY, value)),
+    };
+  };
+
+  // keep the map's attribution just above the floating panel
+  const panelRef = useRef<HTMLElement>(null);
+  const [panelHeight, setPanelHeight] = useState(0);
+  useEffect(() => {
+    const el = panelRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => setPanelHeight(el.offsetHeight));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const loading = siteMode ? !scans.length : !valid.data;
+  const problem = siteMode ? (refs.error as Error | null)?.message ?? scanError : (valid.error as Error | null)?.message;
+
   return (
-    <div className="radar-screen">
-      <h1 className="screen-title">Radar</h1>
-      <p>The radar is moving into this app in a later phase. For now, it opens in the classic radar.</p>
-      {point.data && (
-        <p className="radar-screen__station">
-          <strong>{point.data.radarStation}</strong>
-          nearest radar to home
-        </p>
+    <div className="radar" style={{ '--panel-h': `${panelHeight}px` } as CSSProperties}>
+      <WxMap className="radar__map" home={home} homeZoom={7} label="Radar map">
+        <MosaicLayer valid={valid.data} frame={current} visible={!siteMode} />
+        <RadarLayer
+          scan={scan}
+          loopKeys={scans.map((s) => s.key)}
+          palette={palette}
+          visible={siteMode}
+          describe={describe}
+        />
+        <GeoLayer
+          id="range-rings"
+          data={siteMode ? ringData : null}
+          below="labels"
+          line={{ 'line-color': 'rgba(151,165,179,0.45)', 'line-width': 1, 'line-dasharray': [3, 3] }}
+        />
+        <WatchLayer products={watches.data} visible now={now} timeZone={tz} />
+        <WarningLayer alerts={warnings.data?.alerts} now={now} timeZone={tz} />
+      </WxMap>
+
+      <div className="radar__top">
+        {siteMode ? (
+          <button className="radar__site" aria-expanded={picking} onClick={() => setPicking(!picking)}>
+            <span className="radar__site-id">{site}</span>
+            <span className="radar__site-name">{siteInfo?.name ?? 'Radar site'}</span>
+          </button>
+        ) : (
+          <span className="radar__site radar__site--static">
+            <span className="radar__site-id">US</span>
+            <span className="radar__site-name">National mosaic</span>
+          </span>
+        )}
+        {latestTime && (
+          <span className={`radar__age${ageClass}`}>
+            Latest {age(latestTime, now)}
+          </span>
+        )}
+      </div>
+
+      {picking && siteMode && (
+        <div className="radar__sites" role="dialog" aria-label="Choose a radar">
+          <p className="radar__sites-title">Radars near {home ? 'home' : site}</p>
+          <ul>
+            {nearby.map((s) => (
+              <li key={s.id}>
+                <button
+                  className="radar__sites-item"
+                  aria-current={s.id === site ? 'true' : undefined}
+                  onClick={() => {
+                    setChosenSite(s.id === point.data?.radarStation ? null : s.id);
+                    setPicking(false);
+                  }}
+                >
+                  <span className="radar__site-id">{s.id}</span>
+                  <span>{s.name}</span>
+                  <span className="radar__sites-km">{Math.round(s.km / 1.609344)} mi</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
-      <a className="button button--primary" href="/classic/">
-        Open the classic radar
-      </a>
+
+      <section ref={panelRef} className="radar__panel" aria-label="Radar controls">
+        <Segmented<Mode> legend="Radar product" hideLegend name="radar-mode" value={mode} options={MODES} onChange={setMode} />
+
+        <div className="radar__loop">
+          <button
+            className="radar__play"
+            onClick={() => setPlaying(!playing)}
+            disabled={times.length < 2}
+            aria-label={playing ? 'Pause the loop' : 'Play the loop'}
+          >
+            {playing ? (
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="6" y="5" width="4" height="14" rx="1" />
+                <rect x="14" y="5" width="4" height="14" rx="1" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5.5v13l11-6.5z" />
+              </svg>
+            )}
+          </button>
+          <Scrubber
+            times={times}
+            index={current}
+            onChange={(i) => {
+              setPlaying(false);
+              setIndex(i === last ? -1 : i);
+            }}
+            label={shownTime ? clockTime(shownTime, tz) : 'loading'}
+          />
+          <span className="radar__time">
+            {shownTime ? clockTime(shownTime, tz) : loading ? 'Loading' : ''}
+            {shownTime && current !== last && <span className="radar__ago">{age(shownTime, now)}</span>}
+          </span>
+        </div>
+
+        {siteMode ? (
+          <div className="colorbar">
+            <span className="colorbar__ramp" style={{ background: cssGradient(palette) }} aria-hidden="true" />
+            <span className="colorbar__ticks">
+              {palette.ticks.map((t) => (
+                <span key={t} style={{ left: `${tickPosition(palette, t)}%` }}>
+                  {mode === 'N0G' ? toUnit(Math.abs(t)) : t}
+                </span>
+              ))}
+            </span>
+            <span className="colorbar__ends">
+              {mode === 'N0G' ? (
+                <>
+                  <span>Toward the radar</span>
+                  <span>{windUnit}</span>
+                  <span>Away</span>
+                </>
+              ) : (
+                <>
+                  <span>Light</span>
+                  <span>dBZ</span>
+                  <span>Intense</span>
+                </>
+              )}
+            </span>
+          </div>
+        ) : (
+          <p className="radar__note">Composite of every NWS radar, updated every 5 minutes. Pick Reflectivity or Velocity for full detail from {site}.</p>
+        )}
+
+        {problem && <p className="problem">{problem}. Trying again every minute.</p>}
+        <a className="radar__classic" href="/classic/">
+          Classic radar, for Level 2 and dual-pol
+        </a>
+      </section>
     </div>
   );
 }
