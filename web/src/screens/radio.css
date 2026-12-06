@@ -1,0 +1,93 @@
+/* Weather radio: frequency first (it's what a battery radio is tuned to), then where
+   the transmitter is and a Listen button when a stream is online. */
+
+.radio {
+  display: grid;
+  gap: var(--section-gap);
+  max-width: 44rem;
+}
+.radio .screen-title {
+  margin-bottom: 0;
+}
+.radio__county {
+  color: var(--mist);
+  font-weight: 400;
+}
+.radio__lede {
+  margin: -4px 0 14px;
+  color: var(--mist);
+  max-width: 60ch;
+}
+
+.radio__stations {
+  display: grid;
+  gap: 12px;
+}
+.station {
+  display: grid;
+  gap: 4px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--shelf);
+}
+.station__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 14px;
+}
+.station__freq {
+  font-family: var(--font-figure);
+  font-size: var(--t-48);
+  font-weight: 800;
+  line-height: 1;
+}
+.station__mhz {
+  font-size: var(--t-24);
+  font-weight: 700;
+}
+.station__call {
+  color: var(--mist);
+  font-size: var(--t-18);
+  font-weight: 700;
+}
+.station__where {
+  margin-top: 6px;
+  max-width: 60ch;
+}
+.station__office,
+.station__nostream {
+  color: var(--mist);
+  font-size: var(--t-14);
+}
+.station__nostream {
+  margin-top: 6px;
+}
+.station__listen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 10px;
+}
+.station__listen .button {
+  min-width: 110px;
+}
+.station__status {
+  font-weight: 600;
+}
+
+.radio__same p {
+  max-width: 60ch;
+}
+.radio__code {
+  font-size: var(--t-18);
+  letter-spacing: 0.04em;
+}
+
+.radio__note {
+  display: grid;
+  gap: 6px;
+  color: var(--mist);
+  max-width: 60ch;
+}

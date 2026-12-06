@@ -280,8 +280,15 @@ Gaps worth closing (each needs your OK before anything in HA changes):
 - [ ] Low-bandwidth mode: text-only alerts and a single radar frame, for when cell networks are overloaded
 - **Done when:** a practice warning runs severe mode end to end (done), and the app still works on cellular with the home server stopped.
 
+### Phase 5b: Weather radio (done)
+- [x] Radio tab: the NOAA Weather Radio transmitters that broadcast to home's county, from NWS's live county coverage list (`weather.gov/source/nwr/JS/CCL.js`, fetched once a day). Frequency first, then the site, distance, which part of the county it reaches, the NWS office, and any outage NWS lists. Ordered by rough signal strength (power over distance squared).
+- [x] "Setting up a battery radio": the frequency to tune to and home's SAME county code
+- [x] Live streams from wxradio.org's Icecast status list (checked every 5 minutes). Listen on any transmitter that streams; if none of home's do, the three nearest online streams within 150 miles.
+- [x] One player for the whole app: keeps playing across screens, a bar with Stop above the tabs, lock-screen controls (Media Session), reconnects after drops (fails after ~7 s if a stream never connects). Audio only ever starts from a tap.
+- [x] Severe mode links to it
+- Not checked yet: playback with the phone locked in the installed app
+
 ### Phase 6: Backlog
-- Radio screen: NOAA Weather Radio transmitters for home with a stream player (described in §2; the station list is in `app/radio/data/`)
 - Full Level 2 radar, dealiasing, storm-relative velocity, hydrometeor classification (moved from Phase 3b)
 - Mesoanalysis images (SPC meso page: CAPE, shear, STP)
 - Hurricane tracks and cones (port of the existing module)

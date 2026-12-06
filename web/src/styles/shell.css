@@ -6,7 +6,7 @@
 
 .shell__main {
   padding: calc(env(safe-area-inset-top) + 12px) var(--gutter)
-    calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 32px);
+    calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--player-h, 0px) + 32px);
   width: 100%;
   max-width: 1180px;
   margin: 0 auto;
@@ -88,6 +88,53 @@
   }
 }
 
+/* ── the player bar, above the tabs on every screen while a stream plays ── */
+
+.player {
+  position: fixed;
+  inset: auto 0 calc(var(--tabbar-h) + env(safe-area-inset-bottom)) 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px var(--gutter);
+  border-top: 1px solid var(--shaft);
+  background: var(--shelf);
+}
+.player__icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.player__what {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.player__status {
+  display: block;
+  color: var(--mist);
+  font-size: var(--t-14);
+}
+.player__stop {
+  flex: none;
+  min-height: 40px;
+}
+@media (min-width: 900px) {
+  .player {
+    left: 96px;
+    bottom: 0;
+  }
+}
+
 .tabs {
   position: fixed;
   inset: auto 0 0 0;
@@ -166,7 +213,7 @@
     grid-column: 2;
     grid-row: 2;
     padding-top: 28px;
-    padding-bottom: 48px;
+    padding-bottom: calc(var(--player-h, 0px) + 48px);
   }
   .shell__main--full {
     padding: 0;

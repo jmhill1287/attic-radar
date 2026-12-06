@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { AwayBar } from './components/Places';
+import { PlayerBar } from './components/PlayerBar';
 import { TabBar } from './components/TabBar';
 import { SevereBar, TopBars } from './components/TopBars';
 import { usePoint } from './data/queries';
@@ -7,6 +8,7 @@ import { useRoute } from './lib/hooks';
 import { useHomeSevere } from './lib/severe';
 import { usePlace } from './lib/settings';
 import { NowScreen } from './screens/NowScreen';
+import { RadioScreen } from './screens/RadioScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { SevereScreen } from './screens/SevereScreen';
 
@@ -61,10 +63,12 @@ export function App() {
           {route === 'radar' && <RadarScreen key={placeKey} />}
           {route === 'outlook' && <OutlookScreen key={placeKey} />}
           {route === 'alerts' && <AlertsScreen key={placeKey} />}
+          {route === 'radio' && <RadioScreen />}
           {route === 'settings' && <SettingsScreen />}
           {route === 'severe' && <SevereScreen />}
         </Suspense>
       </main>
+      <PlayerBar />
       <TabBar current={route} alertBadge={badge} />
     </div>
   );

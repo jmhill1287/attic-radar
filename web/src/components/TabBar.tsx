@@ -38,6 +38,15 @@ const icon: Record<TabRoute, ReactNode> = {
       <path d="M12 17h.01" />
     </>,
   ),
+  // a hand-held weather radio: antenna, speaker grille, dial
+  radio: svg(
+    <>
+      <path d="M8 7 15 3" />
+      <rect x="4" y="7" width="16" height="13" rx="2" />
+      <circle cx="9.5" cy="13.5" r="3" />
+      <path d="M15.5 11h1.5M15.5 14h1.5M15.5 17h1.5" />
+    </>,
+  ),
   settings: svg(
     <>
       <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
@@ -52,6 +61,7 @@ const TABS: { route: TabRoute; label: string }[] = [
   { route: 'radar', label: 'Radar' },
   { route: 'outlook', label: 'Outlook' },
   { route: 'alerts', label: 'Alerts' },
+  { route: 'radio', label: 'Radio' },
   { route: 'settings', label: 'Settings' },
 ];
 

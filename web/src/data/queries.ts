@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { roundCoord, usePlace, type Home } from '../lib/settings';
 import { rankAlerts } from './alerts';
 import { practiceAlerts, usePractice } from './practice';
+import { getCoverage, getStreams } from './nwr';
 import { getReports } from './reports';
 import { getDiscussions, getProductText, getWatches } from './spcActive';
 import {
@@ -188,4 +189,16 @@ export function useStateAlerts(state: string | undefined) {
     enabled: !!state,
     refetchInterval: 2 * MIN,
   });
+}
+
+// ── weather radio ──────────────────────────────────────────────────────────
+
+/** NWS's transmitter coverage list: changes rarely, so fetch it once a day. */
+export function useRadioCoverage() {
+  return useQuery({ queryKey: ['nwr-coverage'], queryFn: getCoverage, staleTime: 24 * 60 * MIN, gcTime: Infinity });
+}
+
+/** Streams online now. */
+export function useRadioStreams() {
+  return useQuery({ queryKey: ['nwr-streams'], queryFn: getStreams, refetchInterval: 5 * MIN });
 }

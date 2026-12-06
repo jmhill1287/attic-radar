@@ -53,6 +53,12 @@ Weather colors live with their data: SPC categories in `src/data/spc.ts`, NWS ha
 - Practice is marked with a dashed white outline and "Practice:" in every title. Dashes, not a color, because color is reserved for hazards (rule 1).
 - Watch mode's "Be ready" card is edged in the watch's NWS color or the SPC category's fill.
 
+## Weather radio (`screens/RadioScreen.tsx`)
+
+- The frequency is the biggest thing on each station, since it's what a battery radio is tuned to. The SAME code sits right under the list for the same reason.
+- Every page says the online streams are volunteer-run and can lag, and that the battery radio is the one to rely on.
+- Audio never starts by itself. While it plays, a bar above the tabs names the station and has Stop, on every screen.
+
 ## Signature element
 
 The SPC risk meter (`RiskLadder`): six steps in SPC's official fills (thunderstorms, then levels 1–5), lit up to home's level, with "Slight risk, level 2 of 5" under it.

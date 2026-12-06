@@ -2,21 +2,21 @@
 
 .radar {
   position: relative;
-  height: calc(100dvh - var(--tabbar-h) - env(safe-area-inset-bottom));
+  height: calc(100dvh - var(--tabbar-h) - env(safe-area-inset-bottom) - var(--player-h, 0px));
   overflow: hidden;
 }
 @media (min-width: 900px) {
   .radar {
-    height: 100dvh;
+    height: calc(100dvh - var(--player-h, 0px));
   }
 }
 /* the bar for another place sits above the map and covers the safe area itself */
 .shell--bars .radar {
-  height: calc(100dvh - var(--tabbar-h) - env(safe-area-inset-bottom) - var(--top-h, 0px));
+  height: calc(100dvh - var(--tabbar-h) - env(safe-area-inset-bottom) - var(--top-h, 0px) - var(--player-h, 0px));
 }
 @media (min-width: 900px) {
   .shell--bars .radar {
-    height: calc(100dvh - var(--top-h, 0px));
+    height: calc(100dvh - var(--top-h, 0px) - var(--player-h, 0px));
   }
 }
 .shell--bars .radar__top {

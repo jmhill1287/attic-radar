@@ -171,9 +171,14 @@ export function SevereScreen() {
       <div className="severe__cols">
         <div className="severe__col">
           <StormEta view={shelter} home={home} now={now} timeZone={tz} />
-          <a className="button severe__radar" href="#/radar" onClick={backHome}>
-            See it on the radar
-          </a>
+          <div className="severe__links">
+            <a className="button" href="#/radar" onClick={backHome}>
+              See it on the radar
+            </a>
+            <a className="button" href="#/radio" onClick={backHome}>
+              Weather radio
+            </a>
+          </div>
 
           {instruction && (
             <section className="severe__section" aria-labelledby="do-h">

@@ -99,8 +99,10 @@
   max-width: 56ch;
 }
 
-.severe__radar {
-  justify-self: start;
+.severe__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-top: -12px;
 }
 
