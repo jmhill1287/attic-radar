@@ -8,7 +8,7 @@ Written 2026-12-05. Every data source below was checked live that day.
 
 | Topic | Decision |
 |---|---|
-| Hosting | **Docker on a home machine** for now. Cloudflare comes later (Phase 7). The server code is written so it can move there without a rewrite. |
+| Hosting | **Docker on a home machine**, reached over HTTPS through a Cloudflare Tunnel (set up outside this repo). Cloudflare hosting comes later (Phase 7). The server code is written so it can move there without a rewrite. |
 | Severe alerts to phone | **Home Assistant critical notifications** |
 | Places | **Home only** |
 | Personal weather station | None. Use the nearest NWS observation station. |
@@ -86,7 +86,7 @@ Mobile-first: bottom tab bar on phones, side rail on tablet and desktop, dark th
 - Radar locked on home with fastest refresh. The screen stays awake (Wake Lock API).
 - Shelter checklist: shoes, helmet, phone charged, battery radio on
 - A lighter "watch mode" when home is in a watch, or in SPC Enhanced+ / tornado ≥10%: a prep checklist covering device charging, flashlights, radio batteries, and shelter clearance
-- Opening a Home Assistant alert notification lands directly in severe mode
+- Opening a Home Assistant alert notification lands directly in severe mode (`https://<app>/#/severe`)
 
 ---
 
@@ -122,10 +122,7 @@ Mobile-first: bottom tab bar on phones, side rail on tablet and desktop, dark th
 - Built on **[Hono](https://hono.dev)**, which runs on both Node and Cloudflare Workers. The proxy and API code written for Docker now can move to a Worker in Phase 7 without a rewrite.
 - `/proxy?url=…` accepts **only** an allowlist of hosts (tgftp.nws.noaa.gov, aviationweather.gov, nhc.noaa.gov, the lightning source). This keeps it from being an open proxy. It caches responses for 15–60 s and sends a proper `User-Agent`.
 
-**HTTPS is required, not optional.** Service workers (offline support and home-screen install), the Wake Lock API, and geolocation only work over HTTPS. A phone opening `http://192.168.x.x:3333` gets none of them. Plan: **Tailscale** (free).
-- `tailscale serve` gives the home server a real certificate at `https://<machine>.<tailnet>.ts.net`.
-- The same address works on home Wi-Fi and on cellular, without opening any ports on your router.
-- `localhost` on the PC counts as secure, so desktop development needs no setup.
+**HTTPS is required, not optional.** Service workers (offline support and home-screen install), the Wake Lock API, and geolocation only work over HTTPS. A phone opening `http://192.168.x.x:3333` gets none of them. Done with a **Cloudflare Tunnel** pointed at the server's port: a real certificate, the same address on Wi-Fi and cellular, and no open router ports. If the tunnel's hostname is public, put Cloudflare Access in front of it, since `/config.json` hands out the home location. `localhost` on the PC counts as secure, so desktop development needs no setup.
 
 **Severe alerts (Home Assistant)**
 - HA does the alerting itself, rather than the app server telling HA. HA is already running, and alerting then still works if the app server is down.
@@ -135,7 +132,7 @@ Mobile-first: bottom tab bar on phones, side rail on tablet and desktop, dark th
   - **Normal:** Tornado/Severe Thunderstorm Watch, Severe Thunderstorm Warning, Flash Flood Warning
   - **Morning summary:** SPC Day 1 at Slight or higher for home
 - Critical notifications on iOS use `push: sound: critical: 1`; Android uses the `alarm_stream` channel. Which one depends on your phone.
-- The notification's tap action opens `https://<app>/severe`.
+- The notification's tap action opens `https://<app>/#/severe`.
 
 **Frontend stack**
 - Vite + React + TypeScript
@@ -209,7 +206,7 @@ Each phase ends with something you can use.
 - [x] Pulled forward from Phase 2: the "Your risk today" SPC card (category meter, tornado/wind/hail %, CIG, days 2–3)
 - [x] Dev-only replay of the 2023 Selma tornado emergency (`#/?demo=alerts`) to check the warning state
 - [x] Home set once on the server (`.env`), so every device opens on it; "Other places" looks at somewhere else (search, device location, recent places) with a "Back to home" bar on every screen that also shows any warning at home. Looking elsewhere is never saved, so the app always reopens on home.
-- [ ] Tailscale + `tailscale serve` for HTTPS, then install the app on your phone's home screen
+- [x] HTTPS through a Cloudflare Tunnel to the home server, and the app installed on the phone's home screen (instead of Tailscale)
 - [ ] Confirm the offline service worker registers in real Chrome / on the phone (the editor's built-in browser blocks service workers, so it couldn't be checked there)
 - **Done when:** you can open it from your home screen, on Wi-Fi or cellular, and see today's weather and alerts for home.
 
@@ -251,14 +248,11 @@ Part 1, from Level 3 (done):
 - [x] Checked against the Apr 19, 2023 Oklahoma outbreak files: storm E3's track passes 1.5 km from Shawnee 10 minutes after the 8:55 PM scan, matching when the Shawnee tornado hit
 
 Part 2, Level 2 and real time:
-- [ ] Level 2 from `unidata-nexrad-level2` (port the classic `libnexrad/level2`): every tilt, full-resolution dual-pol. Stream the file and stop once the needed tilts are decoded, since full volumes are 10–20 MB.
-- [ ] Velocity dealiasing (the classic app's WASM module) and storm-relative velocity (velocity minus the average storm motion from the storm-track product)
 - [x] Level 2 decoder (`web/src/radar/level2.ts`): message 31 radials, REF / VEL / RHO / ZDR, 16-bit ZDR squeezed to 8 bits. Decodes saved volumes (Harvey 2017, Ian 2022, D.C. 2022).
 - [x] Real-time lowest tilt from the chunks bucket (`live.ts`, in the worker): newest volume with the 999 → 1 wrap, fetches only new chunks, stops once the lowest reflectivity and velocity sweeps are complete (~1.2 MB per volume). Appears as the newest loop notch (a ring) when it's newer than Level 3, tagged "Live, Level 2".
 - [ ] Watch the live notch appear in the browser between a new volume starting and its Level 3 file arriving (pipeline tested in Node against the live feed; not yet seen on screen)
-- [ ] Hydrometeor classification (165) with a categorical legend
-- [ ] Memory: shorter loops or 1-dBZ merging for very large scans (a hurricane is ~10 MB per scan)
-- **Done when:** the new radar tab does everything you use the old site for, and the legacy app can be retired.
+
+Not planned (decided 2026-12-05): full Level 2 volumes (every tilt), velocity dealiasing, storm-relative velocity, hydrometeor classification and hurricane-size memory work. They help someone reading storm structure; for getting ready at home, NWS warnings, storm tracks, tornado signatures and correlation coefficient already cover it. They're in the Phase 6 backlog. The classic radar stays linked for anything else.
 
 ### Phase 4: Home Assistant alerts (mostly already in place)
 Already set up in Home Assistant (reviewed 2026-12-05):
@@ -271,21 +265,24 @@ Gaps worth closing (each needs your OK before anything in HA changes):
 - [ ] The "until" time uses `Expires`, which is when NWS reissues the product, not `Ends`, when the hazard ends. A Flood Watch running through Sunday evening reads "Expires 6:00 PM" today.
 - [ ] Make the worst non-tornado alerts critical too: Flash Flood Emergency, destructive Severe Thunderstorm Warnings, and Extreme Wind Warning (not watched at all today). The integration has no damage-threat fields, so these match on the warning text.
 - [ ] Title a Tornado Emergency or PDS warning as such, so the lock screen shows the difference
-- [ ] After Tailscale: tapping a notification opens this app's alerts instead of the HA dashboard
+- [ ] Tapping a notification opens this app's severe mode (`https://<app>/#/severe`) instead of the HA dashboard
 - [ ] Optional: morning summary when SPC has home at Slight or higher
 - **Done when:** the worst alerts all sound in Silent mode and say what they are at a glance.
 
 ### Phase 5: Severe mode and resilience
-- [ ] Watch mode and severe mode, triggered from the alerts data
-- [ ] Storm ETA from `eventMotionDescription`
-- [ ] Wake Lock and auto-refresh escalation
+- [x] Severe mode (`#/severe`): opens by itself once per warning when home is in a Tornado Warning (any), a destructive Severe Thunderstorm Warning, an Extreme Wind Warning or a Flash Flood Emergency. Shows the warning in its NWS color, time left, the storm's arrival, NWS's "What to do", a shelter checklist (tornado, wind or flood) and other alerts for home. After it's closed, a bar in the warning's color stays on every screen.
+- [x] Watch mode: a "Be ready" card with a prep checklist on the Now screen when home is in a Tornado or Severe Thunderstorm Watch, or SPC has home at Enhanced+ or 10%+ tornado today. Checklist ticks are kept per warning / per day on the device.
+- [x] Storm ETA from `eventMotionDescription`: straight-line projection of the cell (or line segment) to its closest point to home: "Reaches home around 8:00 PM" or "Closest around 8:00 PM, about 5 miles to the south". Checked against live tornado warnings on 2026-12-05 (matched the warning text's own timing).
+- [x] Wake Lock while severe mode is open (says so when the browser can't); alerts every 30 s during a watch or warning (1 min otherwise); radar scans every 30 s and the live feed every 15 s during a warning
+- [x] **Practice mode** (Settings > Practice) instead of a Moore replay: the real Jan 12, 2023 Selma tornado emergency, moved so the storm starts 7 miles from home heading for it (about 8 minutes out), labeled "Practice" everywhere, device only, ends after 45 minutes. Its polygon shows on the radar and alerts maps. No saved NWS alert text exists for Moore 2013, and radar replay isn't included.
 - [ ] Offline: app shell cached; last-known alerts, radar frame, and outlook shown with a clear STALE banner
 - [ ] Graceful degradation when the home server is unreachable: hide or flag the proxied layers, keep everything direct
 - [ ] Low-bandwidth mode: text-only alerts and a single radar frame, for when cell networks are overloaded
-- [ ] **Replay mode** using the `data/` fixtures (Moore 2013 radar plus tornado-emergency alerts), to rehearse severe mode on a calm day
-- **Done when:** a replay of Moore 2013 triggers severe mode end to end, and the app still works on cellular with the home server stopped.
+- **Done when:** a practice warning runs severe mode end to end (done), and the app still works on cellular with the home server stopped.
 
 ### Phase 6: Backlog
+- Radio screen: NOAA Weather Radio transmitters for home with a stream player (described in §2; the station list is in `app/radio/data/`)
+- Full Level 2 radar, dealiasing, storm-relative velocity, hydrometeor classification (moved from Phase 3b)
 - Mesoanalysis images (SPC meso page: CAPE, shear, STP)
 - Hurricane tracks and cones (port of the existing module)
 - HA extras: flash lights or announce on speakers for a Tornado Warning; a weather card on your HA dashboard

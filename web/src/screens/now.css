@@ -144,6 +144,34 @@
   margin-top: 8px;
 }
 
+/* watch mode: get ready while there's time, edged in the watch's or SPC risk's color */
+.ready {
+  padding: 18px 20px 14px;
+  border-left: 6px solid;
+  border-radius: 12px;
+  background: var(--shelf);
+}
+.ready__title {
+  font-family: var(--font-figure);
+  font-size: var(--t-36);
+  font-weight: 800;
+  line-height: 1;
+}
+.ready__why {
+  margin-top: 10px;
+  font-size: var(--t-18);
+  font-weight: 700;
+  max-width: 60ch;
+}
+.ready__note {
+  margin: 4px 0 10px;
+  color: var(--mist);
+  max-width: 60ch;
+}
+.ready__done {
+  color: var(--mist);
+}
+
 .now__point-error {
   max-width: 68ch;
 }

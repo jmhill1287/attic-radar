@@ -1,4 +1,3 @@
-import { useLayoutEffect, useRef } from 'react';
 import { backHome, usePlace, viewPlace, type Home } from '../lib/settings';
 import { PlacePicker } from './HomePicker';
 
@@ -74,22 +73,8 @@ interface AwayProps {
 
 /** Shown on every screen while looking at somewhere other than home. */
 export function AwayBar({ name, homeAlert }: AwayProps) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  // full-screen layouts (the radar) shrink by the bar's height
-  useLayoutEffect(() => {
-    const el = ref.current!;
-    const root = document.documentElement;
-    const observer = new ResizeObserver(() => root.style.setProperty('--away-h', `${el.offsetHeight}px`));
-    observer.observe(el);
-    return () => {
-      observer.disconnect();
-      root.style.removeProperty('--away-h');
-    };
-  }, []);
-
   return (
-    <div ref={ref} className="away" role="region" aria-label="Looking at another place">
+    <div className="away" role="region" aria-label="Looking at another place">
       <p className="away__where">
         Showing <strong>{name}</strong>
       </p>

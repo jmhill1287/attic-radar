@@ -1,0 +1,50 @@
+/* ── checklists (severe mode and watch mode) ────────────────────────── */
+
+.checklist__step {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  align-items: start;
+  gap: 14px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+.checklist li + li .checklist__step {
+  border-top: 1px solid var(--shaft);
+}
+.checklist__step input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -2px 0 0;
+  border: 2px solid var(--mist);
+  border-radius: 6px;
+  background: var(--overcast);
+  cursor: pointer;
+}
+.checklist__step input::after {
+  content: '';
+  width: 12px;
+  height: 7px;
+  margin-top: -3px;
+  border: solid var(--overcast);
+  border-width: 0 0 3px 3px;
+  transform: rotate(-45deg);
+  opacity: 0;
+}
+.checklist__step input:checked {
+  border-color: var(--daylight);
+  background: var(--daylight);
+}
+.checklist__step input:checked::after {
+  opacity: 1;
+}
+.checklist__step input:checked + span {
+  color: var(--mist);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.checklist__count {
+  margin-top: 6px;
+}

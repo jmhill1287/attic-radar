@@ -1,6 +1,8 @@
 // One hook per data source, each with its own refresh rate.
 import { useQuery } from '@tanstack/react-query';
-import { roundCoord, type Home } from '../lib/settings';
+import { roundCoord, usePlace, type Home } from '../lib/settings';
+import { rankAlerts } from './alerts';
+import { practiceAlerts, usePractice } from './practice';
 import { getReports } from './reports';
 import { getDiscussions, getProductText, getWatches } from './spcActive';
 import {
@@ -51,16 +53,33 @@ async function loadDemoAlerts(): Promise<Alerts> {
   };
 }
 
-export function useAlerts(home: Home | null) {
+/** True when the alerts include a warning or watch that calls for faster checks. */
+function heightened(data: Alerts | undefined) {
+  return rankAlerts(data?.alerts ?? []).some((v) => v.shelter || v.watch);
+}
+
+/**
+ * Alerts for a place. For home, a practice warning (Settings > Practice) is mixed in
+ * while practice runs. Checks every minute, every 30 s during a watch or warning.
+ */
+export function useAlerts(place: Home | null) {
   const demo = import.meta.env.DEV && /[?&]demo=alerts/.test(location.hash);
+  const { home } = usePlace();
+  const practice = usePractice();
+  const isHome = !!place && !!home && place.lat === home.lat && place.lon === home.lon;
+  const practiceStart = isHome ? practice : null;
   return useQuery({
-    queryKey: ['alerts', home?.lat, home?.lon, demo],
-    queryFn: () => {
+    queryKey: ['alerts', place?.lat, place?.lon, demo, practiceStart?.getTime()],
+    queryFn: async () => {
       if (import.meta.env.DEV && demo) return loadDemoAlerts();
-      return getAlerts(roundCoord(home!.lat), roundCoord(home!.lon));
+      const real = getAlerts(roundCoord(place!.lat), roundCoord(place!.lon));
+      if (!practiceStart) return real;
+      // practice still works offline or when api.weather.gov is down
+      const [actual, made] = await Promise.all([real.catch(() => null), practiceAlerts(place!, practiceStart)]);
+      return { updated: actual?.updated ?? new Date(), alerts: [...made, ...(actual?.alerts ?? [])] };
     },
-    enabled: home != null,
-    refetchInterval: MIN,
+    enabled: place != null,
+    refetchInterval: (query) => (heightened(query.state.data) ? 30_000 : MIN),
     refetchIntervalInBackground: true,
   });
 }
@@ -148,11 +167,15 @@ export function useReports() {
 
 export function useWarnings() {
   const demo = import.meta.env.DEV && /[?&]demo=alerts/.test(location.hash);
+  const { home } = usePlace();
+  const practice = usePractice();
   return useQuery({
-    queryKey: ['warnings', demo],
-    queryFn: () => {
+    queryKey: ['warnings', demo, practice?.getTime()],
+    queryFn: async () => {
       if (import.meta.env.DEV && demo) return loadDemoAlerts();
-      return getWarnings();
+      if (!practice || !home) return getWarnings();
+      const [actual, made] = await Promise.all([getWarnings().catch(() => null), practiceAlerts(home, practice)]);
+      return { updated: actual?.updated ?? new Date(), alerts: [...made.filter((a) => a.geometry), ...(actual?.alerts ?? [])] };
     },
     refetchInterval: MIN,
   });

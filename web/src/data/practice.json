@@ -1,0 +1,120 @@
+{
+ "note": "NWS Birmingham, Jan 12 2023 (Selma tornado). Used by Settings > Practice, moved to home.",
+ "features": [
+  {
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -86.41,
+       32.58
+      ],
+      [
+       -86.41,
+       32.71
+      ],
+      [
+       -86.56,
+       32.71
+      ],
+      [
+       -86.01,
+       33.01
+      ],
+      [
+       -86.01,
+       32.82
+      ],
+      [
+       -86,
+       32.8
+      ],
+      [
+       -86.01,
+       32.76
+      ],
+      [
+       -85.97,
+       32.76
+      ],
+      [
+       -85.97,
+       32.769999999999996
+      ],
+      [
+       -85.95,
+       32.769999999999996
+      ],
+      [
+       -85.95,
+       32.76
+      ],
+      [
+       -86.41,
+       32.58
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.7f89f5afa533a7bd300abbbff602c18e23c4f992.001.1",
+    "event": "Tornado Warning",
+    "areaDesc": "Chilton, AL; Coosa, AL; Elmore, AL",
+    "sent": "2023-01-12T13:00:00-06:00",
+    "onset": "2023-01-12T13:00:00-06:00",
+    "expires": "2023-01-12T13:45:00-06:00",
+    "ends": "2023-01-12T13:45:00-06:00",
+    "severity": "Extreme",
+    "urgency": "Immediate",
+    "senderName": "NWS Birmingham AL",
+    "headline": "Tornado Warning issued January 12 at 1:00PM CST until January 12 at 1:45PM CST by NWS Birmingham AL",
+    "description": "...A TORNADO WARNING REMAINS IN EFFECT UNTIL 145 PM CST FOR\nNORTHWESTERN ELMORE...SOUTHEASTERN CHILTON AND SOUTHEASTERN COOSA\nCOUNTIES...\n\nAt 1259 PM CST, a confirmed large and destructive tornado was located\nover Marbury, or 12 miles northwest of Millbrook, moving northeast at\n50 mph.\n\nTORNADO EMERGENCY for NORTHWESTERN ELMORE...SOUTHEASTERN CHILTON AND\nSOUTHEASTERN COOSA COUNTIES. This is a PARTICULARLY DANGEROUS\nSITUATION. TAKE COVER NOW!\n\nHAZARD...Deadly tornado.\n\nSOURCE...Radar confirmed tornado.\n\nIMPACT...You are in a life-threatening situation. Flying debris may\nbe deadly to those caught without shelter. Mobile homes\nwill be destroyed. Considerable damage to homes,\nbusinesses, and vehicles is likely and complete destruction\nis possible.\n\nLocations impacted include...\nRockford, Kellyton, Equality, Deatsville, Speed, Pentonville, Cottage\nGrove, Titus, Weoka Mills, Jordan Lake, Highway 9 and Highway 22,\nWelona, Ten Cedar Estates, Nixburg, Western Lake Martin, Fishpond,\nHoltville, Ray and Hissop.",
+    "instruction": "To repeat, a large, extremely dangerous, and potentially deadly\ntornado is on the ground. To protect your life, TAKE COVER NOW! Move\nto an interior room on the lowest floor of a sturdy building. Avoid\nwindows. If in a mobile home, a vehicle or outdoors, move to the\nclosest substantial shelter and protect yourself from flying debris.",
+    "parameters": {
+     "NWSheadline": [
+      "TORNADO EMERGENCY FOR NORTHWESTERN ELMORE...SOUTHEASTERN CHILTON AND SOUTHEASTERN COOSA COUNTIES"
+     ],
+     "eventMotionDescription": [
+      "2023-01-12T18:59:00-00:00...storm...238DEG...45KT...32.66,-86.48"
+     ],
+     "maxHailSize": [
+      "Up to .75"
+     ],
+     "tornadoDetection": [
+      "OBSERVED"
+     ],
+     "tornadoDamageThreat": [
+      "CATASTROPHIC"
+     ],
+     "VTEC": [
+      "/O.CON.KBMX.TO.W.0029.000000T0000Z-230112T1945Z/"
+     ]
+    }
+   }
+  },
+  {
+   "geometry": null,
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.55ae63692c4514a75106ccf67ecc28950894de4d.003.1",
+    "event": "Tornado Watch",
+    "areaDesc": "Autauga, AL; Dallas, AL; Elmore, AL; Lowndes, AL; Marengo, AL; Montgomery, AL",
+    "sent": "2023-01-12T12:43:00-06:00",
+    "onset": "2023-01-12T12:43:00-06:00",
+    "expires": "2023-01-12T17:00:00-06:00",
+    "ends": "2023-01-12T17:00:00-06:00",
+    "severity": "Extreme",
+    "urgency": "Future",
+    "senderName": "NWS Birmingham AL",
+    "headline": "Tornado Watch issued January 12 at 12:43PM CST until January 12 at 5:00PM CST by NWS Birmingham AL",
+    "description": "TORNADO WATCH 20 REMAINS VALID UNTIL 5 PM CST THIS AFTERNOON FOR\nTHE FOLLOWING AREAS\n\nIN ALABAMA THIS WATCH INCLUDES 6 COUNTIES\n\nIN CENTRAL ALABAMA\n\nAUTAUGA               DALLAS                ELMORE\nLOWNDES               MARENGO               MONTGOMERY\n\nTHIS INCLUDES THE CITIES OF DEMOPOLIS, FORT DEPOSIT, LINDEN,\nLOWNDESBORO, MILLBROOK, MONTGOMERY, PRATTVILLE, SELMA,\nAND WETUMPKA.",
+    "instruction": null,
+    "parameters": {
+     "VTEC": [
+      "/O.CON.KBMX.TO.A.0020.000000T0000Z-230112T2300Z/"
+     ]
+    }
+   }
+  }
+ ]
+}

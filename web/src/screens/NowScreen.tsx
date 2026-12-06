@@ -4,11 +4,13 @@ import { DailyList, HourlyStrip } from '../components/Forecasts';
 import { HomePicker } from '../components/HomePicker';
 import { OfficeText } from '../components/OfficeText';
 import { PlacesPanel } from '../components/Places';
+import { ReadyCard } from '../components/ReadyCard';
 import { RiskLadder } from '../components/RiskLadder';
 import { StatusBand } from '../components/StatusBand';
 import { useAlerts, useForecast, useHourly, useObservation, useOfficeText, usePoint, useRisk } from '../data/queries';
 import { clockTime } from '../lib/format';
 import { useNow } from '../lib/hooks';
+import { useHomeSevere } from '../lib/severe';
 import { usePlace, useSettings } from '../lib/settings';
 import './now.css';
 
@@ -28,7 +30,8 @@ function Welcome() {
 export function NowScreen() {
   const settings = useSettings();
   const now = useNow();
-  const { place, where, ready } = usePlace();
+  const { place, where, ready, away } = usePlace();
+  const severe = useHomeSevere();
   const [choosing, setChoosing] = useState(false);
 
   const point = usePoint(place);
@@ -70,6 +73,8 @@ export function NowScreen() {
         timeZone={tz}
         where={where}
       />
+
+      {!away && !severe.shelter && severe.ready && <ReadyCard reason={severe.ready} now={now} timeZone={tz} />}
 
       {pointError && (
         <p className="problem now__point-error">

@@ -7,7 +7,9 @@ const svg = (children: ReactNode) => (
   </svg>
 );
 
-const icon: Record<Route, ReactNode> = {
+type TabRoute = Exclude<Route, 'severe'>;
+
+const icon: Record<TabRoute, ReactNode> = {
   now: svg(
     <>
       <path d="M4 11.5 12 5l8 6.5" />
@@ -45,7 +47,7 @@ const icon: Record<Route, ReactNode> = {
   ),
 };
 
-const TABS: { route: Route; label: string }[] = [
+const TABS: { route: TabRoute; label: string }[] = [
   { route: 'now', label: 'Now' },
   { route: 'radar', label: 'Radar' },
   { route: 'outlook', label: 'Outlook' },

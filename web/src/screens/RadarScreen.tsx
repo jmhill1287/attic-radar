@@ -5,6 +5,7 @@ import { usePoint, useWarnings, useWatches } from '../data/queries';
 import { age, clockTime, kmhToUnit, WIND_LABEL } from '../lib/format';
 import { distanceKm } from '../lib/geo';
 import { useNow } from '../lib/hooks';
+import { useHomeSevere } from '../lib/severe';
 import { updateSettings, usePlace, useSettings } from '../lib/settings';
 import { GeoLayer, type FeatureCollection } from '../map/GeoLayer';
 import { WarningLayer, WatchLayer } from '../map/layers';
@@ -77,12 +78,12 @@ function useScans(refs: ScanRef[] | undefined) {
 }
 
 /** The newest storm product issued no later than the scan being shown. */
-function useStormAt(site: string, code: 'NST' | 'NTV' | 'NMD', at: Date | undefined, enabled: boolean) {
+function useStormAt(site: string, code: 'NST' | 'NTV' | 'NMD', at: Date | undefined, enabled: boolean, fast: boolean) {
   const list = useQuery({
     queryKey: ['storm-list', site, code],
     queryFn: () => listScans(site, code, 12),
     enabled,
-    refetchInterval: 2 * MIN,
+    refetchInterval: fast ? MIN : 2 * MIN,
   });
   const ref = at ? [...(list.data ?? [])].reverse().find((r) => r.time.getTime() <= at.getTime() + 2 * MIN) : undefined;
   return useQuery({
@@ -121,6 +122,8 @@ function tickPosition(p: Palette, value: number) {
 export default function RadarScreen() {
   const settings = useSettings();
   const { home, place, where } = usePlace();
+  // a warning to shelter from at home: check for new scans twice as often
+  const fast = !!useHomeSevere().shelter;
   const now = useNow(10_000);
   const point = usePoint(place);
   const tz = point.data?.timeZone;
@@ -155,7 +158,7 @@ export default function RadarScreen() {
     queryKey: ['scans', site, code],
     queryFn: () => listScans(site, code, LOOP_LENGTH),
     enabled: siteMode,
-    refetchInterval: MIN,
+    refetchInterval: fast ? 30_000 : MIN,
   });
   const { scans: archived, error: scanError } = useScans(siteMode ? refs.data : undefined);
 
@@ -165,7 +168,7 @@ export default function RadarScreen() {
     queryKey: ['live', site, letter],
     queryFn: () => loadLive(site, letter),
     enabled: liveEnabled,
-    refetchInterval: 30_000,
+    refetchInterval: fast ? 15_000 : 30_000,
   });
   const newestArchived = archived.at(-1)?.l3.time.getTime() ?? 0;
   const liveScan = liveEnabled && live.data && live.data.l3.time.getTime() > newestArchived + 30_000 ? live.data : null;
@@ -222,9 +225,9 @@ export default function RadarScreen() {
   const ringData = useMemo(() => (siteInfo ? rings(siteInfo.lat, siteInfo.lon) : null), [siteInfo]);
 
   // storm tracks, TVS and mesocyclones matched to the scan on screen
-  const tracks = useStormAt(site, 'NST', shownTime, siteMode);
-  const tvs = useStormAt(site, 'NTV', shownTime, siteMode);
-  const meso = useStormAt(site, 'NMD', shownTime, siteMode);
+  const tracks = useStormAt(site, 'NST', shownTime, siteMode, fast);
+  const tvs = useStormAt(site, 'NTV', shownTime, siteMode, fast);
+  const meso = useStormAt(site, 'NMD', shownTime, siteMode, fast);
 
   const elevation = scan ? `${scan.l3.elevation.toFixed(1)}°` : '';
   const showingLive = !!scan && scan === liveScan;

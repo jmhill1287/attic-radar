@@ -1,0 +1,149 @@
+/* Severe mode: the warning in its NWS color, then the storm, what to do, and the checklist. */
+
+.severe {
+  display: grid;
+  gap: 24px;
+}
+
+.severe__practice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px 8px 8px 16px;
+  border: 2px dashed var(--daylight);
+  border-radius: 12px;
+}
+.severe__practice p {
+  max-width: 60ch;
+}
+
+.severe__hero {
+  padding: 22px 20px 20px;
+  border-radius: 12px;
+}
+.severe__title {
+  font-family: var(--font-figure);
+  font-size: var(--t-60);
+  font-weight: 800;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+.severe__for {
+  margin-top: 10px;
+  font-size: var(--t-18);
+  font-weight: 700;
+}
+.severe__left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 14px;
+  margin-top: 14px;
+  font-family: var(--font-figure);
+  font-size: var(--t-36);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.severe__until {
+  font-family: var(--font-text);
+  font-size: var(--t-18);
+  font-weight: 400;
+}
+.severe__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.severe__tags li {
+  padding: 3px 10px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  font-size: var(--t-14);
+  font-weight: 600;
+}
+
+.severe__cols,
+.severe__col {
+  display: grid;
+  align-content: start;
+  gap: 28px;
+}
+
+.severe__eta {
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: var(--shelf);
+}
+.severe__eta .section-title {
+  margin-bottom: 6px;
+  color: var(--mist);
+  font-size: var(--t-16);
+  font-weight: 600;
+}
+.severe__eta-headline {
+  font-family: var(--font-figure);
+  font-size: var(--t-36);
+  font-weight: 800;
+  line-height: 1.05;
+}
+.severe__eta-sub {
+  margin-top: 6px;
+  font-size: var(--t-21);
+  font-weight: 700;
+}
+.severe__eta-how {
+  margin-top: 12px;
+  max-width: 56ch;
+}
+
+.severe__radar {
+  justify-self: start;
+  margin-top: -12px;
+}
+
+.severe__instruction {
+  max-width: 62ch;
+  font-size: var(--t-18);
+  line-height: 1.5;
+}
+.severe__instruction + .fresh {
+  margin-top: 8px;
+}
+
+.severe__foot {
+  display: grid;
+  gap: 4px;
+}
+.severe__close {
+  justify-self: start;
+  margin-top: 8px;
+}
+
+/* nothing to shelter from (opened from a notification after the warning ended) */
+.severe--calm {
+  gap: 12px;
+  max-width: 60ch;
+}
+.severe--calm .screen-title {
+  margin-bottom: 0;
+}
+.severe__calm-lede {
+  font-size: var(--t-18);
+}
+.severe__back {
+  justify-self: start;
+  margin-top: 12px;
+}
+
+@media (min-width: 900px) {
+  .severe__cols {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 40px;
+  }
+  .severe__title {
+    font-size: var(--t-72);
+  }
+}

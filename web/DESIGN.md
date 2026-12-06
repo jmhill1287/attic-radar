@@ -45,6 +45,14 @@ Weather colors live with their data: SPC categories in `src/data/spc.ts`, NWS ha
 - The loop timeline places each scan by its real time, so gaps in the radar's schedule are visible.
 - Velocity is shown in the person's wind unit and described in words ("12 mph away from the radar").
 
+## Severe mode (`screens/SevereScreen.tsx`)
+
+- A warning to shelter from opens it once; after that, a bar in the warning's NWS color sits above every screen until the warning ends. It takes over by being first and biggest, never by flashing (rule 4 holds here too).
+- Order follows what to do next: the warning and time left, when the storm reaches home, the radar, NWS's "What to do" (verbatim), then the checklist.
+- The storm's arrival is always labeled an estimate and names the NWS position time it came from.
+- Practice is marked with a dashed white outline and "Practice:" in every title. Dashes, not a color, because color is reserved for hazards (rule 1).
+- Watch mode's "Be ready" card is edged in the watch's NWS color or the SPC category's fill.
+
 ## Signature element
 
 The SPC risk meter (`RiskLadder`): six steps in SPC's official fills (thunderstorms, then levels 1–5), lit up to home's level, with "Slight risk, level 2 of 5" under it.

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { HomePicker } from '../components/HomePicker';
+import { endPractice, startPractice, usePractice } from '../data/practice';
 import { updateSettings, usePlace, useSettings, type TempUnit, type WindUnit } from '../lib/settings';
 import './settings.css';
 
@@ -33,6 +34,7 @@ export function SettingsScreen() {
   const settings = useSettings();
   const { home, homeFrom } = usePlace();
   const [changing, setChanging] = useState(false);
+  const practice = usePractice();
 
   return (
     <div className="settings">
@@ -93,6 +95,33 @@ export function SettingsScreen() {
           onChange={(wind) => updateSettings({ wind })}
         />
       </section>
+
+      {home && (
+        <section className="settings__section" aria-labelledby="practice-h">
+          <h2 id="practice-h" className="section-title">Practice</h2>
+          <p className="settings__text">
+            Rehearse a tornado warning on a calm day. The app takes a real tornado emergency warning (Selma, Alabama,
+            January 2023), moves the storm a few miles from home, and opens severe mode, so you can walk through the
+            checklist and see how much time a warning gives you. It shows on this device only, is labeled “Practice”
+            everywhere, and ends after 45 minutes or when you end it. Home Assistant doesn’t see it.
+          </p>
+          {practice ? (
+            <button className="button" onClick={endPractice}>
+              End practice
+            </button>
+          ) : (
+            <button
+              className="button"
+              onClick={() => {
+                startPractice();
+                location.hash = '#/severe';
+              }}
+            >
+              Start a practice warning
+            </button>
+          )}
+        </section>
+      )}
 
       <section className="settings__section" aria-labelledby="sources-h">
         <h2 id="sources-h" className="section-title">Where the data comes from</h2>

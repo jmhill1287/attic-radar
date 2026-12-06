@@ -12,6 +12,28 @@ export interface AlertView {
   ink: string;
   rank: number;
   tags: string[];
+  /** warnings that take over the screen (severe mode), by what to shelter from */
+  shelter: Shelter | null;
+  /** watches that put the Now screen in "get ready" mode */
+  watch: boolean;
+  /** the made-up warning from Settings > Practice */
+  practice: boolean;
+  /**
+   * Stays the same across a warning's updates (NWS gives each update a new id):
+   * office, hazard and event number from the VTEC string, plus the title, so an
+   * upgrade to a tornado emergency counts as new.
+   */
+  key: string;
+}
+
+export type Shelter = 'tornado' | 'wind' | 'flood';
+
+export const PRACTICE_PREFIX = 'practice:';
+
+function vtecKey(a: Alert) {
+  // "/O.CON.KBMX.TO.W.0029.000000T0000Z-230112T1945Z/" → "KBMX.TO.W.0029"
+  const m = a.parameters.VTEC?.[0]?.match(/^\/\w\.\w+\.(\w{4}\.\w{2}\.\w\.\d{4})\./);
+  return m ? m[1] : a.id;
 }
 
 const param = (a: Alert, key: string) => a.parameters[key]?.[0] ?? '';
@@ -83,7 +105,21 @@ export function viewAlert(a: Alert): AlertView {
   // NWS has no separate color for a tornado emergency; use dark magenta so it can't be
   // mistaken for an ordinary (red) tornado warning, as most radar apps do
   const color = title === 'Tornado Emergency' ? '#8B008B' : known?.color ?? '#C0C7CF';
-  return { alert: a, title, color, ink: inkFor(color), rank, tags };
+
+  const shelter: Shelter | null =
+    a.event === 'Tornado Warning'
+      ? 'tornado'
+      : a.event === 'Extreme Wind Warning' || title === 'Destructive Severe Thunderstorm Warning'
+        ? 'wind'
+        : title === 'Flash Flood Emergency'
+          ? 'flood'
+          : null;
+  const watch = a.event === 'Tornado Watch' || a.event === 'Severe Thunderstorm Watch';
+  const practice = a.id.startsWith(PRACTICE_PREFIX);
+  // each practice run starts fresh (its issue time moves with it)
+  const key = practice ? `practice ${a.sent.toISOString()} ${title}` : `${vtecKey(a)} ${title}`;
+  if (practice) title = `Practice: ${title}`;
+  return { alert: a, title, color, ink: inkFor(color), rank, tags, shelter, watch, practice, key };
 }
 
 export function rankAlerts(alerts: Alert[]): AlertView[] {

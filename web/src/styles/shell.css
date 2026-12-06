@@ -19,17 +19,49 @@
   padding: 0;
 }
 
-/* looking at another place: a bar on every screen with the way back */
-.away {
+/* bars pinned above every screen: a warning at home, then "looking at another place" */
+.topbars {
   position: sticky;
   top: 0;
   z-index: 9;
+}
+.topbars > :first-child {
+  padding-top: calc(env(safe-area-inset-top) + 8px);
+}
+
+/* a warning to shelter from, in its NWS color, one tap from severe mode */
+.severe-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  padding: 8px var(--gutter);
+  text-decoration: none;
+}
+.severe-bar__text {
+  min-width: 0;
+}
+.severe-bar__left {
+  display: block;
+  font-size: var(--t-14);
+}
+.severe-bar__open {
+  flex: none;
+  padding: 6px 14px;
+  border: 1.5px solid currentColor;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+/* looking at another place: a bar on every screen with the way back */
+.away {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
-  padding: calc(env(safe-area-inset-top) + 8px) var(--gutter) 8px;
+  padding: 8px var(--gutter);
   border-bottom: 1px solid var(--shaft);
   background: var(--shelf);
 }
@@ -51,7 +83,7 @@
   font-weight: 700;
 }
 @media (max-width: 899px) {
-  .shell--away .shell__main:not(.shell__main--full) {
+  .shell--bars .shell__main:not(.shell__main--full) {
     padding-top: 16px;
   }
 }
@@ -115,9 +147,14 @@
     grid-template-columns: 96px minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
   }
-  .away {
+  .topbars {
     grid-column: 2;
     grid-row: 1;
+  }
+  .topbars > :first-child {
+    padding-top: 10px;
+  }
+  .away {
     padding: 10px var(--gutter);
   }
   .away__alert {

@@ -18,6 +18,11 @@
   font-weight: 700;
 }
 
+.settings__text {
+  max-width: 60ch;
+  margin-bottom: 16px;
+}
+
 .settings__sources {
   display: grid;
   gap: 8px;
