@@ -165,7 +165,7 @@ export default function OutlookScreen() {
         )}
       </header>
 
-      <WxMap className="outlook__map" home={home} place={place} homeZoom={4.6} label="Severe weather outlook map" focus={focus}>
+      <WxMap className="outlook__map" home={home} place={place} homeZoom={4.6} label="Severe weather outlook map" focus={focus} pageScroll>
         <OutlookLayers outlook={o} />
         <ReportLayer reports={reports.data} visible={show.reports} timeZone={tz} />
         <DiscussionLayer products={mds.data} visible={show.mds} now={now} timeZone={tz} />
@@ -173,7 +173,7 @@ export default function OutlookScreen() {
       </WxMap>
 
       <div className="outlook__details">
-        <section aria-labelledby="ol-home-h">
+        <section className="outlook__summary" aria-labelledby="ol-home-h">
           <h2 id="ol-home-h" className="sr-only">
             At {where}
           </h2>

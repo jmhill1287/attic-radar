@@ -100,13 +100,13 @@ export default function AlertsScreen() {
         {errors.length > 0 && <p className="problem">{errors.map((e) => e.message).join('. ')}. Trying again every minute.</p>}
       </header>
 
-      <WxMap className="alerts__map" home={home} place={place} homeZoom={6} label="Map of active warnings and watches" focus={focus}>
+      <WxMap className="alerts__map" home={home} place={place} homeZoom={6} label="Map of active warnings and watches" focus={focus} pageScroll>
         <WatchLayer products={watches.data} visible now={now} timeZone={tz} />
         <WarningLayer alerts={warnings.data?.alerts} now={now} timeZone={tz} />
       </WxMap>
 
       <div className="alerts__details">
-        <section aria-labelledby="al-home-h">
+        <section className="alerts__summary" aria-labelledby="al-home-h">
           <h2 id="al-home-h" className="section-title">
             For {where} {forHome.length > 0 && <span className="count">{forHome.length}</span>}
           </h2>
@@ -114,7 +114,7 @@ export default function AlertsScreen() {
           {forHome.length > 0 && <ul className="alert-list">{forHome.map((v) => row(v))}</ul>}
         </section>
 
-        <section aria-labelledby="al-near-h">
+        <section className="alerts__summary" aria-labelledby="al-near-h">
           <h2 id="al-near-h" className="section-title">
             Warnings within {NEAR_MILES} miles {near.length > 0 && <span className="count">{near.length}</span>}
           </h2>
@@ -126,7 +126,7 @@ export default function AlertsScreen() {
           )}
         </section>
 
-        <section aria-labelledby="al-state-h">
+        <section className="alerts__rest" aria-labelledby="al-state-h">
           <h2 id="al-state-h" className="section-title">
             Elsewhere in {stateName} {elsewhere.length > 0 && <span className="count">{elsewhere.length}</span>}
           </h2>

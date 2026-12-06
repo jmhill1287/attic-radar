@@ -92,9 +92,11 @@ interface Props {
   focus?: { bounds: [[number, number], [number, number]]; key: string } | null;
   /** where the attribution sits; full-screen maps move it clear of floating panels */
   attribution?: 'bottom-right' | 'top-right';
+  /** the map shares a scrolling page; on narrow screens a one-finger drag scrolls the page instead of the map */
+  pageScroll?: boolean;
 }
 
-export function WxMap({ home, place = home, homeZoom = 5.2, className, label, children, focus, attribution = 'bottom-right' }: Props) {
+export function WxMap({ home, place = home, homeZoom = 5.2, className, label, children, focus, attribution = 'bottom-right', pageScroll = false }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const [ctx, setCtx] = useState<MapContextValue | null>(null);
   const registry = useRef(new Map<string, Registered>());
@@ -109,6 +111,8 @@ export function WxMap({ home, place = home, homeZoom = 5.2, className, label, ch
       maxPitch: 0,
       dragRotate: false,
       touchPitch: false,
+      // on phones the map sits inside a scrolling page: one finger scrolls the page, two move the map
+      cooperativeGestures: pageScroll && window.matchMedia('(max-width: 899px)').matches,
       attributionControl: false,
       fadeDuration: 0,
     });

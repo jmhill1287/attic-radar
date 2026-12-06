@@ -28,6 +28,47 @@
   margin-bottom: 4px;
 }
 
+/* phones: the numbers come first, then a shorter map, then everything else */
+@media (max-width: 899px) {
+  .outlook {
+    row-gap: var(--section-gap);
+  }
+  .outlook__details {
+    display: contents;
+  }
+  .outlook__summary {
+    order: 1;
+  }
+  .outlook__map {
+    order: 2;
+    height: 38vh;
+    min-height: 260px;
+  }
+  .outlook__section {
+    order: 3;
+  }
+
+  /* alerts: for-home and nearby warnings first, then the map, then the rest */
+  .alerts {
+    row-gap: var(--section-gap);
+  }
+  .alerts__details {
+    display: contents;
+  }
+  .alerts__summary {
+    order: 1;
+  }
+  .alerts__map {
+    order: 2;
+    height: 38vh;
+    min-height: 260px;
+  }
+  .alerts__rest,
+  .alerts__details > .fresh {
+    order: 3;
+  }
+}
+
 @media (min-width: 900px) {
   .outlook,
   .alerts {
