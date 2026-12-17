@@ -54,7 +54,7 @@ export function ensureStormIcons(map: MlMap) {
     ctx.closePath();
     ctx.lineJoin = 'round';
     ctx.lineWidth = 2.5 * ratio;
-    ctx.strokeStyle = '#161d25';
+    ctx.strokeStyle = '#2a3042';
     ctx.stroke();
     if (filled) {
       ctx.fillStyle = '#ff2020';

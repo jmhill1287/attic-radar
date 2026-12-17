@@ -118,7 +118,7 @@ export function ReportLayer({ reports, visible, timeZone }: { reports: Report[] 
       circle={{
         'circle-color': ['get', 'color'],
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 3.5, 8, 7],
-        'circle-stroke-color': '#161d25',
+        'circle-stroke-color': '#2a3042',
         'circle-stroke-width': 1.5,
       }}
       describe={(f) => ({ title: f.properties.title, detail: f.properties.detail, color: f.properties.color })}

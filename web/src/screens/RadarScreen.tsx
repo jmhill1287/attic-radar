@@ -403,7 +403,7 @@ export default function RadarScreen() {
           id="range-rings"
           data={siteMode && !inFuture ? ringData : null}
           below="labels"
-          line={{ 'line-color': 'rgba(151,165,179,0.45)', 'line-width': 1, 'line-dasharray': [3, 3] }}
+          line={{ 'line-color': 'rgba(183,187,200,0.45)', 'line-width': 1, 'line-dasharray': [3, 3] }}
         />
         <WatchLayer products={watches.data} visible now={now} timeZone={tz} />
         <WarningLayer alerts={warnings.data?.alerts} now={now} timeZone={tz} />

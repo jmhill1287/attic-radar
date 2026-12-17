@@ -100,7 +100,7 @@ export function RiskLadder({ days, error, now, timeZone, where }: Props) {
                   <span className="risk__day">{weekday(d.valid, timeZone)}</span>
                   <span
                     className="risk__swatch"
-                    style={{ background: d.category?.fill ?? 'transparent', borderColor: d.category?.stroke ?? 'var(--shaft)' }}
+                    style={{ background: d.category?.fill ?? 'transparent', borderColor: d.category?.stroke ?? 'var(--fence)' }}
                     aria-hidden="true"
                   />
                   <span>{categoryName(d.category)}</span>

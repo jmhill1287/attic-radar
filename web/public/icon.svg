@@ -1,11 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#161D25"/>
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <!-- radar arcs over the roof -->
-    <path d="M 196 214 A 85 85 0 0 1 316 214" stroke="#97A5B3" stroke-width="24"/>
-    <path d="M 152 172 A 147 147 0 0 1 360 172" stroke="#97A5B3" stroke-width="24" opacity="0.6"/>
-    <!-- house -->
-    <path d="M 132 330 L 256 236 L 380 330" stroke="#EDF1F4" stroke-width="32"/>
-    <path d="M 172 312 V 396 H 340 V 312" stroke="#EDF1F4" stroke-width="32"/>
+  <!-- Sun over home: the sun coming up behind the house, on sky blue.
+       Full-bleed tile; the drawing stays inside Android's maskable safe zone (a circle of radius 205). -->
+  <rect width="512" height="512" fill="#3F8DD0"/>
+  <g transform="translate(256 256) scale(0.92) translate(-256 -256)">
+    <circle cx="338" cy="186" r="90" fill="#FFD25E"/>
+    <path d="M 104 296 L 256 172 L 408 296 L 372 296 L 372 412 L 140 412 L 140 296 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="28" stroke-linejoin="round"/>
+    <rect x="222" y="318" width="68" height="108" rx="12" fill="#3F8DD0"/>
   </g>
 </svg>

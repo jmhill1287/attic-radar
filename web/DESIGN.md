@@ -4,7 +4,7 @@ The app is read in a hurry, sometimes half-awake at 2 AM with a storm coming. Ev
 
 ## Rules
 
-1. **Hue means hazard.** The interface is gray-blue and white. Every color on screen is a weather convention: SPC risk categories, NWS hazard colors, the EPA's air quality colors. If something is colorful, the weather made it so. Don't add brand or decorative color. One exception: the 10-day bars use the weather-map temperature ramp (violet and blue for cold, through green and yellow, to red for hot), `src/lib/tempColor.ts`. Temperature colors are a weather convention too, and only those bars use them.
+1. **Hue means hazard.** The interface is dusk blue-gray and warm white. Every color on screen is a weather convention: SPC risk categories, NWS hazard colors, the EPA's air quality colors. If something is colorful, the weather made it so. Don't add brand or decorative color. One exception: the 10-day bars use the weather-map temperature ramp (violet and blue for cold, through green and yellow, to red for hot), `src/lib/tempColor.ts`. Temperature colors are a weather convention too, and only those bars use them.
 2. **State first when it matters.** The alert line is always the first thing under the place name. When nothing is in effect it's one quiet line ("No alerts for home · checked just now") and the weather leads with a big temperature. A warning fills the band with its NWS color. During a watch or warning for severe storms, the whole Now screen turns to the severe layout (below).
 3. **Every reading has an age.** Each section shows when its data was made or checked, turning amber and then red as it gets old (`Freshness`).
 4. **Calm stays calm.** No motion except in response to a tap.
@@ -13,16 +13,24 @@ The app is read in a hurry, sometimes half-awake at 2 AM with a storm coming. Ev
 
 ## Tokens (`src/styles/base.css`)
 
+The palette is an evening sky, not a storm: dark enough for 2 AM, light and warm enough that an ordinary day doesn't look like a warning.
+
 | Name | Hex | Use |
 |---|---|---|
-| Overcast | `#161D25` | page |
-| Shelf cloud | `#212A34` | raised surfaces |
-| Rain shaft | `#34414F` | lines, empty meter steps |
-| Daylight | `#EDF1F4` | text |
-| Mist | `#97A5B3` | secondary text |
+| Dusk | `#2A3042` | page |
+| Porch | `#363D52` | raised surfaces |
+| Fence line | `#4C546B` | lines, empty meter steps (`--fence`) |
+| Lamplight | `#F4F2EE` | text |
+| Haze | `#B7BBC8` | secondary text |
 | Stale / stale-bad | `#E8B04A` / `#F2766B` | aging data only |
 
+Cards, bands and maps have 16 px corners; buttons and small controls 8 px.
+
 Weather colors live with their data: SPC categories in `src/data/spc.ts`, NWS hazard colors in `src/data/alertColors.ts`.
+
+## App icon (`public/icon.svg`)
+
+Sun over home: a white house with the sun coming up behind the roof, on sky blue (`#3F8DD0`). It sits outside the app, so rule 1 doesn't apply, and its colors are the sky's anyway. The house keeps it apart from the phone's own weather app, which shares the name "Weather" on the home screen. The tile is full bleed and the drawing stays inside Android's maskable safe zone; `npm run icons` makes every size from it with no padding (`pwa-assets.config.ts`).
 
 ## Type
 
@@ -61,7 +69,7 @@ Weather colors live with their data: SPC categories in `src/data/spc.ts`, NWS ha
 
 ## Maps (`src/map/`)
 
-- The basemap is OpenFreeMap's dark style recolored to the tokens: land Overcast, water a shade darker, borders and place names in Mist. It carries no hue, so every color on a map is hazard data.
+- The basemap is OpenFreeMap's dark style recolored to the tokens: land Dusk, water and roads a shade darker, borders and place names in Haze. It carries no hue, so every color on a map is hazard data.
 - SPC outlook areas sit under state borders and city names; warnings, watches, discussions and reports draw on top.
 - Watches use NWS watch colors, discussions SPC's blue (lightened for the dark map), storm reports SPC's red / blue / green.
 - Tapping the map lists everything under the finger, top layer first.
@@ -69,7 +77,7 @@ Weather colors live with their data: SPC categories in `src/data/spc.ts`, NWS ha
 ## Radar (`src/radar/`, `screens/RadarScreen.tsx`)
 
 - The map is the screen. Controls float: radar site and scan age at the top, product / loop / color scale in a panel at the bottom (bottom-left on desktop). The panel's handle (tap, or swipe down / up) folds it to just the loop, the scan time and the product name, and each device remembers the choice.
-- Radar palettes are weather conventions, so they're allowed a full spectrum: the NWS reflectivity ramp, and velocity with inbound green and outbound red. Everything around them stays gray-blue.
+- Radar palettes are weather conventions, so they're allowed a full spectrum: the NWS reflectivity ramp, and velocity with inbound green and outbound red. Everything around them stays dusk blue-gray.
 - The loop timeline places each scan by its real time, so gaps in the radar's schedule are visible.
 - **Forecast radar** (`radar/ForecastLayer.tsx`, `radar/forecast.ts`): the HRRR model's simulated radar follows the radar on the same timeline. Radar gets the first 30% of the track, then a "Now" mark, then the forecast on a dashed track with hollow notches, so a forecast frame can't pass for a scan. Radar | Forecast next to Play picks which part the loop plays; scrubbing across Now flips it.
   - Whenever a forecast frame shows, a dashed-edge label stays on the map: "Forecast from the HRRR model, run 10:00 AM. Shows where storms could be, not radar." The top-right chip gives the run's age instead of the scan's. It turns amber after 4 hours and red after 6; IEM's newest run is normally 2 to 3½ hours old, so amber means a run was missed.
@@ -103,3 +111,6 @@ Its companion on the Outlook screen is the week at a glance (`DayStrip`): each o
 - Near-black workstation background with one accent color: too generic.
 - A decorative radar-color stripe: breaks rule 1.
 - Giant temperature as the first thing on screen, above the alert state. The alert line now always comes first, small when nothing is in effect, and the temperature leads only after it.
+- Overcast, the first palette (page `#161D25`, colors named after parts of a storm): right at 2 AM during a warning, but every ordinary day looked like one too. Replaced by Dusk.
+- Two lighter palettes, compared with Dusk before choosing it: Daylight (light from sunrise to sunset) and Sky (the page tinted by the sky outside, gray during alerts). Sky would have bent rule 1 to "color means weather".
+- The first icon, a house under two arcs: the arcs read as Wi-Fi, so it passed for a smart-home app. Its home-screen sizes also had a white frame from the icon generator's default padding.

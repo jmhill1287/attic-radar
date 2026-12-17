@@ -22,7 +22,7 @@
   flex-wrap: wrap;
   gap: 6px 18px;
   margin-bottom: 10px;
-  color: var(--mist);
+  color: var(--haze);
   font-size: var(--t-14);
 }
 .tempchart__legend li {
@@ -37,16 +37,16 @@
 .tempchart__key--middle {
   height: 3px;
   border-radius: 2px;
-  background: var(--daylight);
+  background: var(--lamplight);
 }
 .tempchart__key--band {
   height: 12px;
   border-radius: 3px;
-  background: rgba(237, 241, 244, 0.14);
+  background: rgba(244, 242, 238, 0.14);
 }
 .tempchart__key--line {
   height: 1.5px;
-  background: var(--mist);
+  background: var(--haze);
 }
 .tempchart__plot {
   position: relative;
@@ -56,49 +56,49 @@
   touch-action: pan-y;
 }
 .tempchart__plot svg:focus-visible {
-  outline: 2px solid var(--daylight);
+  outline: 2px solid var(--lamplight);
   outline-offset: 4px;
   border-radius: 4px;
 }
 .tempchart__grid {
-  stroke: var(--shaft);
+  stroke: var(--fence);
   stroke-width: 1;
 }
 .tempchart__tick {
-  fill: var(--mist);
+  fill: var(--haze);
   font-size: 13px;
 }
 .tempchart__band {
-  fill: rgba(237, 241, 244, 0.14);
+  fill: rgba(244, 242, 238, 0.14);
 }
 .tempchart__line {
   fill: none;
-  stroke: var(--mist);
+  stroke: var(--haze);
   stroke-width: 1.25;
   stroke-opacity: 0.6;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 .tempchart__line--focus {
-  stroke: var(--daylight);
+  stroke: var(--lamplight);
   stroke-width: 2;
   stroke-opacity: 1;
 }
 .tempchart__middle {
   fill: none;
-  stroke: var(--daylight);
+  stroke: var(--lamplight);
   stroke-width: 3;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 .tempchart__crosshair {
-  stroke: var(--daylight);
+  stroke: var(--lamplight);
   stroke-width: 1;
   stroke-opacity: 0.6;
 }
 .tempchart__dot {
-  fill: var(--daylight);
-  stroke: var(--overcast);
+  fill: var(--lamplight);
+  stroke: var(--dusk);
   stroke-width: 2;
 }
 .tempchart__tip {
@@ -107,15 +107,15 @@
   z-index: 2;
   min-width: 150px;
   padding: 10px 12px;
-  border: 1px solid var(--shaft);
+  border: 1px solid var(--fence);
   border-radius: 8px;
-  background: var(--overcast);
+  background: var(--dusk);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
   font-size: var(--t-14);
   pointer-events: none;
 }
 .tempchart__tip-time {
-  color: var(--mist);
+  color: var(--haze);
 }
 .tempchart__tip-middle {
   margin: 2px 0 6px;
@@ -128,7 +128,7 @@
   gap: 16px;
 }
 .tempchart__tip-uncounted {
-  color: var(--mist);
+  color: var(--haze);
 }
 .tempchart__focus,
 .fc__days {
@@ -143,16 +143,16 @@
 .tempchart__chip {
   min-height: 40px;
   padding: 0 14px;
-  border: 1px solid var(--shaft);
+  border: 1px solid var(--fence);
   border-radius: 999px;
-  background: var(--shelf);
+  background: var(--porch);
   color: inherit;
   cursor: pointer;
 }
 .tempchart__chip[aria-pressed='true'] {
-  border-color: var(--daylight);
-  background: var(--daylight);
-  color: var(--overcast);
+  border-color: var(--lamplight);
+  background: var(--lamplight);
+  color: var(--dusk);
   font-weight: 700;
 }
 
@@ -172,7 +172,7 @@
   vertical-align: middle;
 }
 .fc-table thead th {
-  color: var(--mist);
+  color: var(--haze);
   font-weight: 400;
   font-size: var(--t-14);
 }
@@ -180,7 +180,7 @@
   font-weight: 600;
 }
 .fc-table tbody tr > * {
-  border-top: 1px solid var(--shaft);
+  border-top: 1px solid var(--fence);
 }
 .fc-table td:nth-child(3),
 .fc-table td:nth-child(4) {
@@ -198,7 +198,7 @@
   }
 }
 .fc-table__middle > * {
-  background: var(--shelf);
+  background: var(--porch);
 }
 .fc-table__middle th {
   font-weight: 800;
@@ -206,19 +206,19 @@
 .fc-table__range {
   display: block;
   font-family: var(--font-text);
-  color: var(--mist);
+  color: var(--haze);
   font-size: var(--t-14);
   font-weight: 400;
 }
 .fc-table__note {
   display: block;
-  color: var(--mist);
+  color: var(--haze);
   font-size: var(--t-14);
   font-weight: 400;
 }
 .fc-table__uncounted td,
 .fc-table__uncounted th {
-  color: var(--mist);
+  color: var(--haze);
 }
 
 .fc__sources {
@@ -229,14 +229,14 @@
 .fc__source {
   padding: 12px 14px;
   border-radius: 10px;
-  background: var(--shelf);
+  background: var(--porch);
 }
 .fc__source-name {
   font-weight: 700;
 }
 .fc__source-about {
   margin-bottom: 4px;
-  color: var(--mist);
+  color: var(--haze);
 }
 .fc__credits {
   margin-top: var(--section-gap);

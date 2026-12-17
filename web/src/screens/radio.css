@@ -10,12 +10,12 @@
   margin-bottom: 0;
 }
 .radio__county {
-  color: var(--mist);
+  color: var(--haze);
   font-weight: 400;
 }
 .radio__lede {
   margin: -4px 0 14px;
-  color: var(--mist);
+  color: var(--haze);
   max-width: 60ch;
 }
 
@@ -27,8 +27,8 @@
   display: grid;
   gap: 4px;
   padding: 16px 18px;
-  border-radius: 12px;
-  background: var(--shelf);
+  border-radius: 16px;
+  background: var(--porch);
 }
 .station__head {
   display: flex;
@@ -47,7 +47,7 @@
   font-weight: 700;
 }
 .station__call {
-  color: var(--mist);
+  color: var(--haze);
   font-size: var(--t-18);
   font-weight: 700;
 }
@@ -57,7 +57,7 @@
 }
 .station__office,
 .station__nostream {
-  color: var(--mist);
+  color: var(--haze);
   font-size: var(--t-14);
 }
 .station__nostream {
@@ -88,6 +88,6 @@
 .radio__note {
   display: grid;
   gap: 6px;
-  color: var(--mist);
+  color: var(--haze);
   max-width: 60ch;
 }

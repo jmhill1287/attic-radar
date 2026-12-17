@@ -25,23 +25,32 @@ const CONUS: [[number, number], [number, number]] = [
   [-66.5, 49.5],
 ];
 
-/** Hue means hazard: strip the basemap down to the app's gray-blues. */
+/** Hue means hazard: strip the basemap down to the app's dusk blue-grays. */
 function tuneBasemap(map: MlMap) {
   const set = (layer: string, prop: string, value: unknown) => {
     if (map.getLayer(layer)) map.setPaintProperty(layer, prop as any, value as any);
   };
-  set('background', 'background-color', '#161d25');
-  set('water', 'fill-color', '#0f151b');
-  set('waterway', 'line-color', '#0f151b');
-  set('landcover_wood', 'fill-color', '#18202a');
-  set('landuse_residential', 'fill-color', '#1a222c');
-  set('boundary_state', 'line-color', 'rgba(151,165,179,0.55)');
-  set('boundary_country_z0-4', 'line-color', 'rgba(151,165,179,0.8)');
-  set('boundary_country_z5-', 'line-color', 'rgba(151,165,179,0.8)');
+  set('background', 'background-color', '#2a3042');
+  set('water', 'fill-color', '#212637');
+  set('waterway', 'line-color', '#212637');
+  set('landcover_wood', 'fill-color', '#2d3346');
+  set('landuse_park', 'fill-color', '#2d3346');
+  set('landuse_residential', 'fill-color', '#2f3548');
+  set('building', 'fill-color', '#262b3c');
+  set('aeroway-area', 'fill-color', '#262b3c');
+  set('road_area_pier', 'fill-color', '#262b3c');
+  set('boundary_state', 'line-color', 'rgba(183,187,200,0.55)');
+  set('boundary_country_z0-4', 'line-color', 'rgba(183,187,200,0.8)');
+  set('boundary_country_z5-', 'line-color', 'rgba(183,187,200,0.8)');
   for (const layer of map.getStyle().layers) {
     if (layer.type === 'symbol' && layer.id.startsWith('place')) {
-      set(layer.id, 'text-color', '#97a5b3');
-      set(layer.id, 'text-halo-color', '#161d25');
+      set(layer.id, 'text-color', '#b7bbc8');
+      set(layer.id, 'text-halo-color', '#2a3042');
+    }
+    // The dark style draws roads and rails near black, for near-black land. On Dusk that
+    // reads as heavy ink, so keep them a shade darker than the land, casings a shade lighter.
+    if (layer.type === 'line' && /^(highway|railway|aeroway|road)/.test(layer.id)) {
+      set(layer.id, 'line-color', layer.id.includes('casing') ? '#3a4156' : '#232839');
     }
   }
 }

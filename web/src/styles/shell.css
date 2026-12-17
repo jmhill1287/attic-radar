@@ -62,8 +62,8 @@
   justify-content: space-between;
   gap: 8px 16px;
   padding: 8px var(--gutter);
-  border-bottom: 1px solid var(--shaft);
-  background: var(--shelf);
+  border-bottom: 1px solid var(--fence);
+  background: var(--porch);
 }
 .away__where {
   min-width: 0;
@@ -98,8 +98,8 @@
   align-items: center;
   gap: 12px;
   padding: 8px var(--gutter);
-  border-top: 1px solid var(--shaft);
-  background: var(--shelf);
+  border-top: 1px solid var(--fence);
+  background: var(--porch);
 }
 .player__icon {
   flex: none;
@@ -121,7 +121,7 @@
 }
 .player__status {
   display: block;
-  color: var(--mist);
+  color: var(--haze);
   font-size: var(--t-14);
 }
 .player__stop {
@@ -142,8 +142,8 @@
   display: flex;
   justify-content: space-around;
   padding-bottom: env(safe-area-inset-bottom);
-  background: var(--overcast);
-  border-top: 1px solid var(--shaft);
+  background: var(--dusk);
+  border-top: 1px solid var(--fence);
 }
 
 .tabs__link {
@@ -154,7 +154,7 @@
   justify-content: center;
   gap: 2px;
   height: var(--tabbar-h);
-  color: var(--mist);
+  color: var(--haze);
   font-size: var(--t-14);
   text-decoration: none;
 }
@@ -173,7 +173,7 @@
   min-width: 20px;
   height: 20px;
   padding: 0 5px;
-  border: 2px solid var(--overcast);
+  border: 2px solid var(--dusk);
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
@@ -181,7 +181,7 @@
   text-align: center;
 }
 .tabs__link[aria-current='page'] {
-  color: var(--daylight);
+  color: var(--lamplight);
   font-weight: 700;
 }
 
@@ -229,7 +229,7 @@
     height: 100dvh;
     padding: 24px 0;
     border-top: 0;
-    border-right: 1px solid var(--shaft);
+    border-right: 1px solid var(--fence);
   }
   .tabs__link {
     flex: 0 0 auto;

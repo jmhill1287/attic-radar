@@ -18,12 +18,12 @@
   line-height: 1.2;
 }
 .now__clock {
-  color: var(--mist);
+  color: var(--haze);
   white-space: nowrap;
 }
 .now__other {
   padding: 4px 0 0;
-  color: var(--mist);
+  color: var(--haze);
 }
 
 /* ── other places ────────────────────────────────────────────────────── */
@@ -32,9 +32,9 @@
   display: grid;
   gap: 20px;
   padding: 16px 18px 18px;
-  border: 1px solid var(--shaft);
-  border-radius: 12px;
-  background: var(--shelf);
+  border: 1px solid var(--fence);
+  border-radius: 16px;
+  background: var(--porch);
 }
 .places__head {
   display: flex;
@@ -50,11 +50,11 @@
 }
 .places__title {
   margin-bottom: 2px;
-  color: var(--mist);
+  color: var(--haze);
   font-weight: 700;
 }
 .places__note {
-  color: var(--mist);
+  color: var(--haze);
   font-size: var(--t-14);
 }
 
@@ -82,8 +82,8 @@
 
 .status {
   padding: 18px 20px 16px;
-  border-radius: 12px;
-  background: var(--shelf);
+  border-radius: 16px;
+  background: var(--porch);
 }
 .status__title {
   font-family: var(--font-figure);
@@ -167,7 +167,7 @@
 .status__calm .fresh::before {
   content: '·';
   margin-right: 10px;
-  color: var(--mist);
+  color: var(--haze);
 }
 
 /* ── during a severe event ──────────────────────────────────────────── */
@@ -187,7 +187,7 @@
   gap: 16px;
   padding: 10px 16px;
   border-radius: 10px;
-  background: var(--shelf);
+  background: var(--porch);
 }
 
 /* the way into severe mode, edged in the warning's color */
@@ -196,12 +196,12 @@
   gap: 4px;
   padding: 16px 20px;
   border: 3px solid;
-  border-radius: 12px;
-  background: var(--shelf);
+  border-radius: 16px;
+  background: var(--porch);
   text-decoration: none;
 }
 .now__open-severe:hover {
-  background: var(--shaft);
+  background: var(--fence);
 }
 .now__open-severe-title {
   font-family: var(--font-figure);
@@ -210,7 +210,7 @@
   line-height: 1;
 }
 .now__open-severe-sub {
-  color: var(--mist);
+  color: var(--haze);
 }
 
 .radarcard__map {
@@ -253,8 +253,8 @@
 .ready {
   padding: 18px 20px 14px;
   border-left: 6px solid;
-  border-radius: 12px;
-  background: var(--shelf);
+  border-radius: 16px;
+  background: var(--porch);
 }
 .ready__title {
   font-family: var(--font-figure);
@@ -270,11 +270,11 @@
 }
 .ready__note {
   margin: 4px 0 10px;
-  color: var(--mist);
+  color: var(--haze);
   max-width: 60ch;
 }
 .ready__done {
-  color: var(--mist);
+  color: var(--haze);
 }
 
 .now__point-error {
@@ -319,7 +319,7 @@
   font-weight: 600;
 }
 .nowcard__feels {
-  color: var(--mist);
+  color: var(--haze);
 }
 /* the severe layout's smaller version */
 .nowcard--compact .nowcard__temp {
@@ -346,20 +346,20 @@
 .nexthour__chart {
   position: relative;
   height: 96px;
-  border-bottom: 1px solid var(--mist);
+  border-bottom: 1px solid var(--haze);
 }
 .nexthour__guide {
   position: absolute;
   left: 0;
   right: 0;
-  border-top: 1px dashed var(--shaft);
+  border-top: 1px dashed var(--fence);
 }
 .nexthour__band {
   position: absolute;
   right: 0;
   width: 76px;
   padding: 0 0 2px 8px;
-  color: var(--mist);
+  color: var(--haze);
   font-size: var(--t-14);
   line-height: 1.2;
 }
@@ -376,13 +376,13 @@
 .nexthour__bar {
   flex: 1;
   border-radius: 1px 1px 0 0;
-  background: var(--daylight);
+  background: var(--lamplight);
 }
 .nexthour__axis {
   display: flex;
   justify-content: space-between;
   margin: 4px 84px 10px 0;
-  color: var(--mist);
+  color: var(--haze);
   font-size: var(--t-14);
 }
 
@@ -398,9 +398,9 @@
   display: grid;
   place-items: center;
   height: 40px;
-  border: 1.5px solid var(--shaft);
+  border: 1.5px solid var(--fence);
   border-radius: 4px;
-  color: var(--mist);
+  color: var(--haze);
   font-family: var(--font-figure);
   font-size: var(--t-24);
   font-weight: 700;
@@ -408,12 +408,12 @@
 .ladder__step--lit {
   background: var(--fill);
   border-color: var(--fill);
-  color: var(--overcast);
+  color: var(--dusk);
 }
 .ladder__step--current {
   height: 56px;
   border-color: var(--edge);
-  box-shadow: 0 0 0 2px var(--overcast), 0 0 0 4px var(--fill);
+  box-shadow: 0 0 0 2px var(--dusk), 0 0 0 4px var(--fill);
 }
 .risk__level {
   margin-top: 16px;
@@ -424,7 +424,7 @@
 }
 .risk__meaning {
   margin-top: 4px;
-  color: var(--mist);
+  color: var(--haze);
 }
 
 .hazards {
@@ -434,7 +434,7 @@
   margin-top: 20px;
 }
 .hazard dt {
-  color: var(--mist);
+  color: var(--haze);
   font-size: var(--t-14);
 }
 .hazard__pct {
@@ -450,7 +450,7 @@
 
 .risk__note {
   margin-top: 10px;
-  color: var(--mist);
+  color: var(--haze);
   font-size: var(--t-14);
   max-width: 52ch;
 }
@@ -502,22 +502,22 @@
 }
 .hourly__hour--now {
   border-radius: 8px;
-  background: var(--shelf);
+  background: var(--porch);
 }
 .hourly__hour--sun {
-  color: var(--mist);
+  color: var(--haze);
 }
 .hourly__sunword {
   font-size: var(--t-14);
 }
 .hourly__time {
-  color: var(--mist);
+  color: var(--haze);
   font-size: var(--t-14);
   white-space: nowrap;
 }
 .hourly__hour--now .hourly__time,
 .hourly__time--day {
-  color: var(--daylight);
+  color: var(--lamplight);
   font-weight: 700;
 }
 .hourly__temp {
@@ -537,14 +537,14 @@
 
 .daily__caption {
   margin: -8px 0 6px;
-  color: var(--mist);
+  color: var(--haze);
   font-size: var(--t-14);
 }
 .daily__list {
   margin-bottom: 12px;
 }
 .daily__item + .daily__item {
-  border-top: 1px solid var(--shaft);
+  border-top: 1px solid var(--fence);
 }
 /* one line at every width: name, sky, low, bar, high */
 .daily__row {
@@ -581,13 +581,13 @@
   text-align: right;
 }
 .daily__lo {
-  color: var(--mist);
+  color: var(--haze);
 }
 .daily__bar {
   position: relative;
   height: 8px;
   border-radius: 4px;
-  background: var(--shaft);
+  background: var(--fence);
 }
 .daily__fill {
   position: absolute;
@@ -605,8 +605,8 @@
   height: 12px;
   margin: -6px 0 0 -6px;
   border-radius: 50%;
-  background: var(--daylight);
-  box-shadow: 0 0 0 2px var(--overcast);
+  background: var(--lamplight);
+  box-shadow: 0 0 0 2px var(--dusk);
 }
 .daily__detail {
   max-width: 68ch;
@@ -616,7 +616,7 @@
   margin-top: 8px;
 }
 .daily__detail .daily__facts {
-  color: var(--mist);
+  color: var(--haze);
   font-size: var(--t-14);
 }
 .daily__detail .hourly__list {
@@ -655,11 +655,11 @@
   gap: 2px;
   min-height: 108px;
   padding: 14px 16px;
-  border-radius: 12px;
-  background: var(--shelf);
+  border-radius: 16px;
+  background: var(--porch);
 }
 .tile__label {
-  color: var(--mist);
+  color: var(--haze);
   font-size: var(--t-14);
   line-height: 1.3;
 }
@@ -700,7 +700,7 @@
 
 .office__sub {
   margin-bottom: 6px;
-  color: var(--mist);
+  color: var(--haze);
   font-size: var(--t-16);
   font-weight: 600;
 }
@@ -725,7 +725,7 @@
   top: 0.62em;
   width: 8px;
   height: 2px;
-  background: var(--mist);
+  background: var(--haze);
 }
 .office .text-button {
   margin: 6px 0 4px;
@@ -745,7 +745,7 @@
 }
 .welcome__lede {
   margin: 14px 0 28px;
-  color: var(--mist);
+  color: var(--haze);
   font-size: var(--t-18);
 }
 
@@ -761,14 +761,14 @@
 .picker__label {
   display: block;
   margin-bottom: 8px;
-  color: var(--mist);
+  color: var(--haze);
 }
 .picker__row {
   display: flex;
   gap: 8px;
 }
 .picker__results li + li {
-  border-top: 1px solid var(--shaft);
+  border-top: 1px solid var(--fence);
 }
 .picker__result {
   display: grid;
@@ -783,7 +783,7 @@
   font-weight: 700;
 }
 .picker__region {
-  color: var(--mist);
+  color: var(--haze);
   font-size: var(--t-14);
 }
 
@@ -801,14 +801,14 @@
   vertical-align: baseline;
 }
 .compare__table thead th {
-  color: var(--mist);
+  color: var(--haze);
   font-weight: 400;
 }
 .compare__table tbody th {
   font-weight: 700;
 }
 .compare__table tbody tr + tr > * {
-  border-top: 1px solid var(--shaft);
+  border-top: 1px solid var(--fence);
 }
 .compare__mid {
   font-family: var(--font-figure);
@@ -818,7 +818,7 @@
 }
 .compare__range {
   display: block;
-  color: var(--mist);
+  color: var(--haze);
   font-size: var(--t-14);
 }
 .compare__cell--rain {

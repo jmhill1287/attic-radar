@@ -17,8 +17,8 @@ export default defineConfig({
         name: 'Home Weather',
         short_name: 'Weather',
         description: 'Conditions, alerts and severe weather risk for home.',
-        theme_color: '#161D25',
-        background_color: '#161D25',
+        theme_color: '#2A3042',
+        background_color: '#2A3042',
         display: 'standalone',
         start_url: '/',
         icons: [

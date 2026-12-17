@@ -41,7 +41,7 @@ export function StormLayer({ tracks, tvs, meso, place, where, wind, timeZone, vi
         parts.push(`Forecast to pass about ${miles} mi from ${where} around ${clockTime(when, timeZone)} (estimate)`);
       }
     }
-    return { title: `Storm ${id}`, detail: parts.join('. ') || 'No forecast track', color: '#edf1f4' };
+    return { title: `Storm ${id}`, detail: parts.join('. ') || 'No forecast track', color: '#f4f2ee' };
   };
 
   return (
@@ -50,19 +50,19 @@ export function StormLayer({ tracks, tvs, meso, place, where, wind, timeZone, vi
         id="storm-past"
         data={fc(layers.past)}
         visible={visible}
-        line={{ 'line-color': 'rgba(237,241,244,0.55)', 'line-width': 1.5, 'line-dasharray': [1, 2] }}
+        line={{ 'line-color': 'rgba(244,242,238,0.55)', 'line-width': 1.5, 'line-dasharray': [1, 2] }}
       />
       <GeoLayer
         id="storm-forecast"
         data={fc(layers.forecast)}
         visible={visible}
-        line={{ 'line-color': '#edf1f4', 'line-width': 2 }}
+        line={{ 'line-color': '#f4f2ee', 'line-width': 2 }}
       />
       <GeoLayer
         id="storm-ticks"
         data={fc(layers.ticks)}
         visible={visible}
-        circle={{ 'circle-radius': 2.5, 'circle-color': '#edf1f4', 'circle-stroke-color': '#161d25', 'circle-stroke-width': 1 }}
+        circle={{ 'circle-radius': 2.5, 'circle-color': '#f4f2ee', 'circle-stroke-color': '#2a3042', 'circle-stroke-width': 1 }}
       />
       <GeoLayer
         id="storm-meso"
@@ -79,7 +79,7 @@ export function StormLayer({ tracks, tvs, meso, place, where, wind, timeZone, vi
         id="storm-cells"
         data={fc(layers.cells)}
         visible={visible}
-        circle={{ 'circle-radius': 4, 'circle-color': '#edf1f4', 'circle-stroke-color': '#161d25', 'circle-stroke-width': 1.5 }}
+        circle={{ 'circle-radius': 4, 'circle-color': '#f4f2ee', 'circle-stroke-color': '#2a3042', 'circle-stroke-width': 1.5 }}
         symbol={{
           layout: {
             'text-field': ['get', 'id'],
@@ -89,7 +89,7 @@ export function StormLayer({ tracks, tvs, meso, place, where, wind, timeZone, vi
             'text-anchor': 'top',
             'text-allow-overlap': false,
           },
-          paint: { 'text-color': '#edf1f4', 'text-halo-color': '#161d25', 'text-halo-width': 1.5 },
+          paint: { 'text-color': '#f4f2ee', 'text-halo-color': '#2a3042', 'text-halo-width': 1.5 },
         }}
         describe={(f) => describeCell(String(f.properties.id))}
       />

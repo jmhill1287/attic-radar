@@ -1,8 +1,8 @@
 .wxmap {
   position: relative;
   overflow: hidden;
-  border-radius: 12px;
-  background: #161d25;
+  border-radius: 16px;
+  background: #2a3042;
 }
 .wxmap__canvas {
   position: absolute;
@@ -12,27 +12,27 @@
 .home-marker {
   width: 18px;
   height: 18px;
-  border: 3px solid var(--overcast);
+  border: 3px solid var(--dusk);
   border-radius: 50%;
-  background: var(--daylight);
-  box-shadow: 0 0 0 2px var(--daylight);
+  background: var(--lamplight);
+  box-shadow: 0 0 0 2px var(--lamplight);
 }
 /* another place being looked at: a ring, so the filled dot always means home */
 .place-marker {
   width: 22px;
   height: 22px;
-  border: 3px solid var(--daylight);
+  border: 3px solid var(--lamplight);
   border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--overcast), inset 0 0 0 2px var(--overcast);
+  box-shadow: 0 0 0 2px var(--dusk), inset 0 0 0 2px var(--dusk);
 }
 
 /* map chrome in the app's colors */
 .wxmap .maplibregl-ctrl-attrib {
-  background: rgba(22, 29, 37, 0.85);
-  color: var(--mist);
+  background: rgba(42, 48, 66, 0.85);
+  color: var(--haze);
 }
 .wxmap .maplibregl-ctrl-attrib a {
-  color: var(--mist);
+  color: var(--haze);
 }
 .wxmap .maplibregl-ctrl-attrib-button {
   filter: invert(1);
@@ -41,34 +41,34 @@
 .wx-popup .maplibregl-popup-content {
   padding: 12px 34px 12px 12px;
   border-radius: 10px;
-  background: var(--shelf);
-  color: var(--daylight);
+  background: var(--porch);
+  color: var(--lamplight);
   font-family: var(--font-text);
   font-size: var(--t-14);
   line-height: 1.4;
-  box-shadow: 0 0 0 1px var(--shaft);
+  box-shadow: 0 0 0 1px var(--fence);
 }
 .wx-popup .maplibregl-popup-close-button {
   width: 32px;
   height: 32px;
-  color: var(--mist);
+  color: var(--haze);
   font-size: 20px;
 }
 .wx-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
 .wx-popup.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
 .wx-popup.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
-  border-top-color: var(--shelf);
+  border-top-color: var(--porch);
 }
 .wx-popup.maplibregl-popup-anchor-top .maplibregl-popup-tip,
 .wx-popup.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
 .wx-popup.maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
-  border-bottom-color: var(--shelf);
+  border-bottom-color: var(--porch);
 }
 .wx-popup.maplibregl-popup-anchor-left .maplibregl-popup-tip {
-  border-right-color: var(--shelf);
+  border-right-color: var(--porch);
 }
 .wx-popup.maplibregl-popup-anchor-right .maplibregl-popup-tip {
-  border-left-color: var(--shelf);
+  border-left-color: var(--porch);
 }
 .wx-popup__item {
   display: grid;
@@ -89,5 +89,5 @@
   font-weight: 700;
 }
 .wx-popup__detail {
-  color: var(--mist);
+  color: var(--haze);
 }
