@@ -40,6 +40,23 @@ export const SEVERITY: Record<Condition, number> = {
 const PRECIPITATING = new Set<Condition>(['drizzle', 'rain', 'snow', 'heavy-rain', 'mix', 'heavy-snow', 'thunderstorms']);
 export const isPrecipitating = (c: Condition | null) => c != null && PRECIPITATING.has(c);
 
+const RAINY = new Set<Condition>(['drizzle', 'rain', 'heavy-rain']);
+const SNOWY = new Set<Condition>(['snow', 'heavy-snow']);
+
+/**
+ * The more serious of two conditions, except that rain and snow together make a wintry mix
+ * (heavy snow still reads as heavy snow). A 59° day of rain that turns to snow overnight
+ * is a mix, not "Snow".
+ */
+export function wetter(a: Condition | null, b: Condition | null): Condition | null {
+  if (!a) return b;
+  if (!b) return a;
+  if ((RAINY.has(a) && SNOWY.has(b)) || (SNOWY.has(a) && RAINY.has(b))) {
+    return a === 'heavy-snow' || b === 'heavy-snow' ? 'heavy-snow' : 'mix';
+  }
+  return SEVERITY[b] > SEVERITY[a] ? b : a;
+}
+
 export function conditionLabel(c: Condition, isDay: boolean | null = true): string {
   switch (c) {
     case 'clear':
@@ -92,14 +109,14 @@ export function majority(conditions: (Condition | null)[]): Condition | null {
 
 /**
  * One condition for a day from its daytime and nighttime forecasts: the daytime one,
- * unless only the night has rain or snow (or the night's is more serious), since days here
- * run 7 AM to 7 AM.
+ * unless the night brings rain or snow, since days here run 7 AM to 7 AM. When both are
+ * wet, the more serious wins, and rain with snow is a wintry mix.
  */
 export function dayNightCondition(day: Condition | null, night: Condition | null): Condition | null {
   if (!day) return night;
   if (!night) return day;
-  if (isPrecipitating(night) && (!isPrecipitating(day) || SEVERITY[night] > SEVERITY[day])) return night;
-  return day;
+  if (!isPrecipitating(night)) return day;
+  return isPrecipitating(day) ? wetter(day, night) : night;
 }
 
 /**
@@ -110,9 +127,7 @@ export function summarize(conditions: (Condition | null)[], minHours = 3): Condi
   const counts = new Map<Condition, number>();
   for (const c of conditions) if (c) counts.set(c, (counts.get(c) ?? 0) + 1);
   let serious: Condition | null = null;
-  for (const [c, n] of counts) {
-    if (isPrecipitating(c) && n >= minHours && (!serious || SEVERITY[c] > SEVERITY[serious])) serious = c;
-  }
+  for (const [c, n] of counts) if (isPrecipitating(c) && n >= minHours) serious = wetter(serious, c);
   return serious ?? majority(conditions);
 }
 
@@ -175,8 +190,8 @@ const NWS_CODES: Record<string, Condition> = {
 
 /**
  * An NWS icon can show two conditions, how the period starts and how it ends. Rain or snow
- * in either half wins (the more serious if both); otherwise it's how the period ends, so
- * "fog/sct" (morning fog, then partly sunny) reads as partly cloudy.
+ * in either half wins (see `wetter` when both are wet); otherwise it's how the period ends,
+ * so "fog/sct" (morning fog, then partly sunny) reads as partly cloudy.
  */
 export function fromNwsIcon(url: string | null | undefined): Condition | null {
   if (!url) return null;
@@ -187,7 +202,7 @@ export function fromNwsIcon(url: string | null | undefined): Condition | null {
     .map((part) => NWS_CODES[part.split(',')[0]])
     .filter((c): c is Condition => c != null);
   let wet: Condition | null = null;
-  for (const c of parts) if (isPrecipitating(c) && (!wet || SEVERITY[c] > SEVERITY[wet])) wet = c;
+  for (const c of parts) if (isPrecipitating(c)) wet = wetter(wet, c);
   return wet ?? parts.at(-1) ?? null;
 }
 

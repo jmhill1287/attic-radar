@@ -18,7 +18,7 @@
   --font-text: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible', system-ui, sans-serif;
   --font-figure: 'Big Shoulders Variable', 'Arial Narrow', sans-serif;
 
-  /* classic typographic scale: 14 16 18 21 24 36 48 60 72 */
+  /* classic typographic scale: 14 16 18 21 24 36 48 60 72 96 */
   --t-14: 0.875rem;
   --t-16: 1rem;
   --t-18: 1.125rem;
@@ -28,6 +28,7 @@
   --t-48: 3rem;
   --t-60: 3.75rem;
   --t-72: 4.5rem;
+  --t-96: 6rem;
 
   --gutter: 16px;
   --section-gap: 40px;

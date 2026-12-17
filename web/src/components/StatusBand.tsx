@@ -23,10 +23,15 @@ export function StatusBand({ data, error, checkedAt, now, timeZone, where }: Pro
   const others = views.slice(1);
 
   if (!data) {
-    return (
+    // unknown alert state stays big: it matters as much as an alert would
+    return error ? (
       <section className="status" aria-live="polite">
-        <p className="status__title">{error ? 'Alerts unavailable' : 'Checking alerts'}</p>
-        {error && <p className="problem">{error.message}. Trying again every minute.</p>}
+        <p className="status__title">Alerts unavailable</p>
+        <p className="problem">{error.message}. Trying again every minute.</p>
+      </section>
+    ) : (
+      <section className="status status--calm" aria-live="polite">
+        <p className="status__calm">Checking alerts for {where}</p>
       </section>
     );
   }
@@ -34,10 +39,13 @@ export function StatusBand({ data, error, checkedAt, now, timeZone, where }: Pro
   const stamp = <Freshness at={checkedAt} now={now} label="Checked" staleAfter={5} oldAfter={15} />;
 
   if (!lead) {
+    // nothing in effect: still the first thing on screen, but one quiet line
     return (
-      <section className="status" aria-live="polite">
-        <p className="status__title">No alerts for {where}</p>
-        {stamp}
+      <section className="status status--calm" aria-live="polite">
+        <p className="status__calm">
+          <span className="status__calm-title">No alerts for {where}</span>
+          <Freshness at={checkedAt} now={now} label="checked" staleAfter={5} oldAfter={15} inline />
+        </p>
         {error && <p className="problem">Latest check failed: {error.message}</p>}
       </section>
     );

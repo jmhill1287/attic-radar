@@ -409,30 +409,37 @@ Notes from building it:
   - NWS split icons like `fog/sct` ("patchy fog, then partly sunny") read as fog for the whole day. Now rain or snow in either half wins, and otherwise it's how the period ends.
 - The test fixtures for Pirate Weather and Google stay hand-built (matched to the live field names and units), since the live responses were for home.
 
-### Phase 9: Everyday home screen (items 1 and 3)
+### Phase 9: Everyday home screen (items 1 and 3) (done)
 On a calm day, the Now screen shows, top to bottom:
-1. Place, clock, and a slim alert line ("No alerts for home · checked 1 min ago"). The alert state is still the first thing on screen; it's just small when nothing is wrong.
-2. **Now:** a big temperature, the sky, today's high and low, feels-like, and a one-line summary written from the hourly data ("Rain likely after 3 PM. Colder tomorrow.")
-3. **Next hour:** shown only when rain or snow is due within 2 hours. A minute-by-minute intensity chart from Pirate Weather, or Open-Meteo's 15-minute data.
-4. **Hourly:** 24 hours (scrolls to 48) with an icon, temperature, rain chance, and sunrise and sunset markers
-5. **10 days:** icon, rain chance, low, range bar, high. Tapping a day shows NWS's text and that day's hours.
-6. **Severe storms:** one line on quiet days ("No severe storms expected today", linked to Outlook). It grows into the risk ladder at Marginal+, and moves up under Now at Slight+.
-7. **Details:** tiles for wind and gusts, UV, humidity and dew point, sunrise and sunset, pressure with its trend, visibility, rain and snow totals for the next 24 hours, and air quality
-8. **Forecasts compared** (filled in by Phase 11)
-9. **Forecaster's notes** (HWO or AFD), folded to the first paragraph
+1. Place, clock, and a slim alert line ("No alerts for home · checked just now"). The alert state is still the first thing on screen; it's just small when nothing is wrong. "Alerts unavailable" and any alert stay big.
+2. **Now:** a big temperature (the nearest station's, or Open-Meteo's estimate when no station has reported), the sky with its icon, today's high and low, feels-like, and a one-line summary written from the hourly data ("Rain likely after 3 PM. Colder tomorrow.")
+3. **Next hour:** shown only when rain or snow is due within 2 hours. Minute by minute from Pirate Weather (home only), or Open-Meteo's 15-minute steps for 2 hours, with NWS's light / moderate / heavy rates marked.
+4. **Hourly:** 48 hours in a strip that scrolls, with an icon, temperature, rain chance, sunrise and sunset slotted in, and the weekday at midnight
+5. **10 days:** icon with rain chance, low, range bar, high. Tapping a day shows NWS's text, its rain, snow, UV and sun times, and its hours.
+6. **Severe storms:** one line on quiet days ("No severe storms expected today", linked to Outlook, plus the next Marginal+ day if there is one). It becomes the risk ladder at Marginal, and moves up under Now at Slight+.
+7. **Details:** tiles for wind and gusts, UV, humidity and dew point, the next sunrise or sunset, pressure with its 3-hour trend (from the station's recent observations), visibility, rain and snow for the next 24 hours, and air quality (Open-Meteo's US AQI, in the EPA's colors)
+8. **Forecasts compared** (Phase 11)
+9. **Forecaster's notes** (HWO or AFD): its summary, with "Read the full …"
+
+On wide screens the forecast (1–5) is the left column and 6, 7 and 9 are the right.
 
 The 10-day bars (item 3):
-- [ ] Keep the low, bar, and high on one line at every width. The sky text moves into the icon's label.
-- [ ] Add a dot for the current temperature on today's bar
-- [ ] Color the bright part by temperature (decision 2)
-- [ ] Caption the list once: "Bars show each day's low to high, on the scale of the whole week"
+- [x] Keep the low, bar, and high on one line at every width. The sky text moves into the icon's label.
+- [x] Add a dot for the current temperature on today's bar
+- [x] Color the bright part by temperature (decision 2)
+- [x] Caption the list once: "Bars show each day's low to high, on the scale of the whole 10 days"
 
 Also:
-- [ ] A weather icon set (SVG) mapped from the shared condition list
-- [ ] Decide how to label a day with both rain and snow. The more serious condition wins today, so a 59° day of rain that turns to snow overnight reads "Snow" (seen in NWS and the models on Dec 23). Probably "Rain, then snow" or a rain-and-snow icon.
-- [ ] Use NWS's forecast where it has one (a forecaster checked it). Fill in UV, sunrise, amounts, and days 8–10 from Open-Meteo. Every section keeps its freshness stamp.
-- [ ] DESIGN.md: rule 2 becomes "state first when it matters"; remove "giant temperature first" from *Tried and rejected*; describe the screen modes (Phase 10)
-- **Done when:** on a calm day the first screenful answers "what's it like now, today, and this week?", and no severe feature has been lost.
+- [x] A weather icon set mapped from the shared condition list: Lucide's line icons (ISC license) in the text color, `components/WxIcon.tsx`
+- [x] A day with both rain and snow is a wintry mix (`wetter` in `conditions.ts`); heavy snow still reads as heavy snow, and storms win over both
+- [x] Use NWS's forecast where it has one. UV, sunrise and sunset, anything NWS leaves empty, and days 8–10 come from Open-Meteo (`data/forecast/everyday.ts`). Every section keeps its freshness stamp and names its source.
+- [x] DESIGN.md: rule 2 is now "state first when it matters"; the temperature ramp is written in as rule 1's one exception; the calm Now screen is described. The screen modes come with Phase 10.
+- **Done when:** on a calm day the first screenful answers "what's it like now, today, and this week?", and no severe feature has been lost. (Checked on a phone-sized and a desktop screen with home's live data. With the demo alerts, the alert band and the severe bar still show, and severe mode still opens on its own. The demo flag lives in the URL's hash, so severe mode drops it once it opens; that was already so.)
+
+Notes from building it:
+- Open-Meteo's blend showed heavy snow on day 8 while giving it a 10% chance: the icon comes from one model run, the chance from its ensemble. Hours under 20% now count as cloudy when a day's sky is built from hours.
+- NWS's forecast covers 7 days, so days 8–10 are always Open-Meteo's, and the stamp under the list says so.
+- The 12-hour strip's wind column is gone; wind is in the details tiles and in each day's text.
 
 ### Phase 10: The home screen follows the weather (item 2)
 - [ ] `web/src/lib/homeMode.ts` turns `useHomeSevere()` into one of three modes, with the reason:

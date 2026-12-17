@@ -19,7 +19,8 @@ describe('fromNwsIcon', () => {
   it('lets rain or snow in either half of a two-part icon win, the more serious if both', () => {
     expect(fromNwsIcon('https://api.weather.gov/icons/land/day/sct/tsra_sct,40?size=medium')).toBe('thunderstorms');
     expect(fromNwsIcon('https://api.weather.gov/icons/land/night/rain_showers,30/skc')).toBe('rain');
-    expect(fromNwsIcon('https://api.weather.gov/icons/land/night/rain_showers,70/snow,40?size=medium')).toBe('snow');
+    expect(fromNwsIcon('https://api.weather.gov/icons/land/night/rain_showers,70/snow,40?size=medium')).toBe('mix');
+    expect(fromNwsIcon('https://api.weather.gov/icons/land/night/snow,70/blizzard,90?size=medium')).toBe('heavy-snow');
   });
   it('otherwise reads a two-part icon by how the period ends', () => {
     // "Patchy fog then partly sunny" is a partly cloudy day, not a foggy one
@@ -107,7 +108,14 @@ describe('choosing one condition', () => {
     expect(dayNightCondition('clear', 'rain')).toBe('rain');
     expect(dayNightCondition('rain', 'thunderstorms')).toBe('thunderstorms');
     expect(dayNightCondition('cloudy', 'clear')).toBe('cloudy');
-    expect(dayNightCondition('snow', 'rain')).toBe('snow');
+    expect(dayNightCondition('snow', 'snow')).toBe('snow');
     expect(dayNightCondition(null, 'snow')).toBe('snow');
+  });
+  it('makes rain and snow on the same day a wintry mix, unless the snow is heavy', () => {
+    expect(dayNightCondition('rain', 'snow')).toBe('mix');
+    expect(dayNightCondition('drizzle', 'heavy-snow')).toBe('heavy-snow');
+    expect(dayNightCondition('rain', 'thunderstorms')).toBe('thunderstorms');
+    const day: Condition[] = [...Array<Condition>(10).fill('rain'), ...Array<Condition>(4).fill('snow'), ...Array<Condition>(10).fill('cloudy')];
+    expect(summarize(day)).toBe('mix');
   });
 });

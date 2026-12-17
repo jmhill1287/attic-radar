@@ -2,7 +2,9 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { roundCoord, usePlace, useServerSources, type Home } from '../lib/settings';
+import { getAirQuality } from './airQuality';
 import { rankAlerts } from './alerts';
+import { everyday, type Everyday } from './forecast/everyday';
 import { getKeyedForecast, KEYED_SOURCES, type KeyedSource } from './forecast/keyed';
 import { fromNws } from './forecast/nws';
 import { getOpenMeteo, getOpenMeteoModels, OPEN_METEO_MODELS } from './forecast/openMeteo';
@@ -20,6 +22,7 @@ import {
   getObservation,
   getOfficeText,
   getPoint,
+  getPressureTrend,
   parseAlerts,
   type Alerts,
   type PointInfo,
@@ -252,6 +255,73 @@ export function useKeyedForecast(source: KeyedSource, enabled: boolean) {
   });
 }
 
+/** The station's pressure change over about 3 hours. */
+export function usePressureTrend(stationId: string | undefined) {
+  return useQuery({
+    queryKey: ['pressure-trend', stationId],
+    queryFn: () => getPressureTrend(stationId!),
+    enabled: !!stationId,
+    refetchInterval: 15 * MIN,
+  });
+}
+
+export function useAirQuality(place: Home | null) {
+  return useQuery({
+    queryKey: ['air-quality', place?.lat, place?.lon],
+    queryFn: () => getAirQuality(place!.lat, place!.lon),
+    enabled: place != null,
+    refetchInterval: 30 * MIN,
+  });
+}
+
+/** Is this place home? Keyed forecasts are looked up for home only. */
+function useIsHome(place: Home | null) {
+  const { home } = usePlace();
+  return !!place && !!home && place.lat === home.lat && place.lon === home.lon;
+}
+
+export interface EverydayState {
+  /** the merged forecast, once NWS or Open-Meteo has answered */
+  data: Everyday | null;
+  /** Open-Meteo's blend: current conditions, UV, 15-minute rain */
+  best: SourceForecast | undefined;
+  /** Pirate Weather (home only, when the server has a key), for the next hour */
+  pirate: SourceForecast | undefined;
+  nwsDailyUpdated: Date | undefined;
+  nwsHourlyUpdated: Date | undefined;
+  /** something failed and there's nothing to show yet, or a source failed */
+  error: Error | null;
+}
+
+/** The Now screen's forecast: NWS, filled in from Open-Meteo (PLAN.md Phase 9). */
+export function useEveryday(place: Home | null): EverydayState {
+  const serverSources = useServerSources();
+  const isHome = useIsHome(place);
+  const point = usePoint(place);
+  const daily = useForecast(point.data);
+  const hourly = useHourly(point.data);
+  const grid = useGrid(point.data);
+  const best = useOpenMeteo(place);
+  const pirate = useKeyedForecast('pirate', isHome && serverSources.includes('pirate'));
+
+  const timeZone = point.data?.timeZone;
+  const nwsFetched = Math.max(daily.dataUpdatedAt, hourly.dataUpdatedAt);
+  const nws = useMemo(
+    () => (timeZone ? fromNws({ daily: daily.data, hourly: hourly.data, grid: grid.data, timeZone, fetched: new Date(nwsFetched) }) : null),
+    [timeZone, daily.data, hourly.data, grid.data, nwsFetched],
+  );
+  const data = useMemo(() => everyday(nws, best.data ?? null), [nws, best.data]);
+  const error = (daily.error ?? hourly.error ?? best.error ?? point.error ?? null) as Error | null;
+  return {
+    data,
+    best: best.data,
+    pirate: pirate.data,
+    nwsDailyUpdated: daily.data?.updated,
+    nwsHourlyUpdated: hourly.data?.updated,
+    error,
+  };
+}
+
 export interface ForecastSources {
   /** every source that has answered, in one shape */
   forecasts: SourceForecast[];
@@ -266,9 +336,8 @@ export interface ForecastSources {
  * only when the home server has their keys (PLAN.md §7, decision 4).
  */
 export function useForecastSources(place: Home | null): ForecastSources {
-  const { home } = usePlace();
   const serverSources = useServerSources();
-  const isHome = !!place && !!home && place.lat === home.lat && place.lon === home.lon;
+  const isHome = useIsHome(place);
   const point = usePoint(place);
   const daily = useForecast(point.data);
   const hourly = useHourly(point.data);

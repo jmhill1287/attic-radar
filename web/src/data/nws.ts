@@ -58,6 +58,8 @@ export interface Observation {
   gustKmh: number | null;
   pressurePa: number | null;
   visibilityM: number | null;
+  /** NWS icon URL for the sky and weather, when the station reports one */
+  icon: string | null;
 }
 
 const MAX_OBSERVATION_AGE_MS = 2 * 60 * 60 * 1000;
@@ -91,6 +93,7 @@ export async function getObservation(stationsUrl: string): Promise<Observation> 
       gustKmh: v(p.windGust),
       pressurePa: v(p.barometricPressure) ?? v(p.seaLevelPressure),
       visibilityM: v(p.visibility),
+      icon: p.icon ?? null,
     };
     if (obs.tempC == null) continue;
     if (Date.now() - obs.time.getTime() < MAX_OBSERVATION_AGE_MS) return obs;
@@ -98,6 +101,39 @@ export async function getObservation(stationsUrl: string): Promise<Observation> 
   }
   if (fallback) return fallback;
   throw new Error('No nearby station has reported a temperature in the last 2 hours');
+}
+
+export interface PressureTrend {
+  /** change in hPa, latest minus the reading about 3 hours before it */
+  changeHpa: number;
+  hours: number;
+}
+
+/** How the station's pressure has changed over about 3 hours, from its recent observations. */
+export async function getPressureTrend(stationId: string): Promise<PressureTrend | null> {
+  const start = new Date(Date.now() - 4 * 3_600_000).toISOString().replace(/\.\d{3}Z$/, 'Z');
+  const json = await getJson<{ features: { properties: any }[] }>(
+    `${API}/stations/${stationId}/observations?start=${start}`,
+  );
+  const rows = json.features
+    .map(({ properties: p }) => ({
+      t: Date.parse(p.timestamp),
+      station: (p.barometricPressure?.value ?? null) as number | null,
+      sea: (p.seaLevelPressure?.value ?? null) as number | null,
+    }))
+    .sort((a, b) => b.t - a.t);
+  // compare the same kind of pressure: station pressure if both have it, else sea level
+  for (const kind of ['station', 'sea'] as const) {
+    const have = rows.filter((r) => r[kind] != null);
+    const latest = have[0];
+    if (!latest) continue;
+    const target = latest.t - 3 * 3_600_000;
+    const before = have
+      .filter((r) => Math.abs(r.t - target) <= 45 * 60_000)
+      .sort((a, b) => Math.abs(a.t - target) - Math.abs(b.t - target))[0];
+    if (before) return { changeHpa: (latest[kind]! - before[kind]!) / 100, hours: (latest.t - before.t) / 3_600_000 };
+  }
+  return null;
 }
 
 // ── forecasts ──────────────────────────────────────────────────────────────

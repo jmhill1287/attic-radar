@@ -33,6 +33,27 @@ export function compass(degrees: number) {
   return COMPASS[Math.round((((degrees % 360) + 360) % 360) / 22.5) % 16];
 }
 
+/** Rain (liquid) in inches with °F, millimetres with °C. */
+export function rainAmount(mm: number, unit: TempUnit) {
+  if (unit === 'F') {
+    const inches = mm / 25.4;
+    return inches > 0 && inches < 0.01 ? 'Under 0.01 in' : `${inches.toFixed(2)} in`;
+  }
+  return mm > 0 && mm < 0.1 ? 'Under 0.1 mm' : `${mm < 10 ? mm.toFixed(1) : Math.round(mm)} mm`;
+}
+
+/** Snow depth in inches with °F, centimetres with °C. */
+export function snowAmount(cm: number, unit: TempUnit) {
+  const v = unit === 'F' ? cm / 2.54 : cm;
+  const label = unit === 'F' ? 'in' : 'cm';
+  return v > 0 && v < 0.1 ? `Under 0.1 ${label}` : `${v < 10 ? v.toFixed(1) : Math.round(v)} ${label}`;
+}
+
+/** Pressure in inches of mercury with °F, hectopascals with °C. */
+export function pressure(hpa: number, unit: TempUnit) {
+  return unit === 'F' ? `${(hpa / 33.86389).toFixed(2)} inHg` : `${Math.round(hpa)} hPa`;
+}
+
 // ── time ───────────────────────────────────────────────────────────────────
 
 export function clockTime(date: Date, timeZone?: string) {

@@ -122,3 +122,53 @@ export function RiskLadder({ days, error, now, timeZone, where }: Props) {
     </section>
   );
 }
+
+/** Today's SPC level at the place: -1 none, 0 thunderstorms, 1–5 Marginal to High. */
+export function todayLevel(days: DayRisk[] | undefined) {
+  return days?.find((d) => d.day === 1)?.category?.level ?? -1;
+}
+
+/**
+ * The severe storm risk in one line, for quiet days (nothing above general thunderstorms
+ * today). Marginal and up get the full risk ladder instead.
+ */
+export function SevereLine({ days, error, now, timeZone }: Omit<Props, 'where'>) {
+  const today = days?.find((d) => d.day === 1);
+  const later = days?.find((d) => d.day > 1 && d.category && d.category.level >= 1);
+  return (
+    <section className="severe-line" aria-labelledby="severe-line-h">
+      <h2 id="severe-line-h" className="section-title">Severe storms</h2>
+      {!today ? (
+        <p className={error ? 'problem' : 'fresh'}>{error ? `${error.message}. Trying again in 10 minutes.` : 'Loading SPC outlooks'}</p>
+      ) : (
+        <>
+          <p className="severe-line__text">
+            {today.category ? 'Thunderstorms possible today, not expected to be severe.' : 'No severe storms expected today.'}
+            {later?.category && (
+              <span className="severe-line__later">
+                <span
+                  className="risk__swatch"
+                  style={{ background: later.category.fill, borderColor: later.category.stroke }}
+                  aria-hidden="true"
+                />
+                {later.category.name} risk {weekday(later.valid, timeZone)}
+              </span>
+            )}
+          </p>
+          <p className="severe-line__more">
+            <a className="text-button" href="#/outlook">
+              See the outlook
+            </a>
+          </p>
+          <Freshness
+            at={today.issued}
+            now={now}
+            label={`SPC Day 1 outlook issued ${clockTime(today.issued, timeZone)},`}
+            staleAfter={8 * 60}
+            oldAfter={24 * 60}
+          />
+        </>
+      )}
+    </section>
+  );
+}

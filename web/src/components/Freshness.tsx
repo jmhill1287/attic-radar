@@ -8,17 +8,20 @@ interface Props {
   /** minutes until the stamp turns amber, then red */
   staleAfter: number;
   oldAfter: number;
+  /** inside a line of text instead of on its own */
+  inline?: boolean;
 }
 
 /** "Observed 12 min ago": every reading on screen shows its age. */
-export function Freshness({ at, now, label, staleAfter, oldAfter }: Props) {
+export function Freshness({ at, now, label, staleAfter, oldAfter, inline = false }: Props) {
   if (!at || Number.isNaN(at.getTime())) return null;
   const minutes = (now.getTime() - at.getTime()) / 60_000;
   const level = minutes >= oldAfter ? 'old' : minutes >= staleAfter ? 'stale' : 'ok';
+  const Tag = inline ? 'span' : 'p';
   return (
-    <p className={`fresh${level === 'ok' ? '' : ` fresh--${level}`}`}>
+    <Tag className={`fresh${level === 'ok' ? '' : ` fresh--${level}`}`}>
       {label} {age(at, now)}
       {level === 'old' && ', may be out of date'}
-    </p>
+    </Tag>
   );
 }

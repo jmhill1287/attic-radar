@@ -1,13 +1,25 @@
-import { useState } from 'react';
-import { Conditions } from '../components/Conditions';
+import { useMemo, useState } from 'react';
+import { Details } from '../components/Details';
 import { DailyList, HourlyStrip } from '../components/Forecasts';
 import { HomePicker } from '../components/HomePicker';
+import { NextHour } from '../components/NextHour';
+import { NowCard } from '../components/NowCard';
 import { OfficeText } from '../components/OfficeText';
 import { PlacesPanel } from '../components/Places';
 import { ReadyCard } from '../components/ReadyCard';
-import { RiskLadder } from '../components/RiskLadder';
+import { RiskLadder, SevereLine, todayLevel } from '../components/RiskLadder';
 import { StatusBand } from '../components/StatusBand';
-import { useAlerts, useForecast, useHourly, useObservation, useOfficeText, usePoint, useRisk } from '../data/queries';
+import { nextHour, summaryLine, totals } from '../data/forecast/everyday';
+import {
+  useAirQuality,
+  useAlerts,
+  useEveryday,
+  useObservation,
+  useOfficeText,
+  usePoint,
+  usePressureTrend,
+  useRisk,
+} from '../data/queries';
 import { clockTime } from '../lib/format';
 import { useNow } from '../lib/hooks';
 import { useHomeSevere } from '../lib/severe';
@@ -38,13 +50,29 @@ export function NowScreen() {
   const alerts = useAlerts(place);
   const risk = useRisk(place);
   const obs = useObservation(point.data);
-  const forecast = useForecast(point.data);
-  const hourly = useHourly(point.data);
+  const trend = usePressureTrend(obs.data?.stationId);
+  const air = useAirQuality(place);
+  const wx = useEveryday(place);
   const office = useOfficeText(point.data);
+
+  // the summary and next-hour chart only change with the data or the minute
+  const minute = Math.floor(now.getTime() / 60_000);
+  const { summary, next, next24 } = useMemo(() => {
+    const at = new Date(minute * 60_000);
+    const e = wx.data;
+    return {
+      summary: e ? summaryLine(e, at) : null,
+      next: e ? nextHour(wx.pirate ?? null, wx.best ?? null, e.hours, at) : null,
+      next24: e ? totals(e.hours, at) : { precipMm: null, snowCm: null },
+    };
+  }, [wx.data, wx.pirate, wx.best, minute]);
 
   if (!place) return ready ? <Welcome /> : <p className="fresh">Finding home</p>;
 
   const tz = point.data?.timeZone;
+  // severe storm risk: one line on quiet days, the ladder from Marginal, up under Now from Slight
+  const level = todayLevel(risk.data);
+  const ladder = <RiskLadder days={risk.data} error={risk.error as Error | null} now={now} timeZone={tz} where={where} />;
   const placeName = point.data ? `${point.data.city}, ${point.data.state}` : place.label;
   // points is a one-time lookup; if it fails, everything below it waits on it
   const pointError = point.error as Error | null;
@@ -83,14 +111,48 @@ export function NowScreen() {
         </p>
       )}
 
+      {/* On phones the two columns stack: now, next hour, hours, days, severe, details, notes. */}
       <div className="now__cols">
-        <div className="now__col">
-          <Conditions obs={obs.data} error={obs.error as Error | null} settings={settings} now={now} timeZone={tz} />
-          <RiskLadder days={risk.data} error={risk.error as Error | null} now={now} timeZone={tz} where={where} />
+        <div className="now__col now__col--main">
+          <NowCard
+            obs={obs.data}
+            obsError={obs.error as Error | null}
+            current={wx.best?.current}
+            currentFetched={wx.best?.fetched}
+            today={wx.data?.days[0]}
+            summary={summary}
+            settings={settings}
+            now={now}
+            timeZone={tz}
+          />
+          {level >= 2 && ladder}
+          {next && <NextHour next={next} now={now} timeZone={tz} />}
+          <HourlyStrip e={wx.data} updated={wx.nwsHourlyUpdated} error={wx.error} settings={settings} now={now} />
+          <DailyList
+            e={wx.data}
+            updated={wx.nwsDailyUpdated}
+            bestFetched={wx.best?.fetched}
+            currentC={obs.data?.tempC ?? wx.best?.current?.tempC}
+            error={wx.error}
+            settings={settings}
+            now={now}
+          />
         </div>
-        <div className="now__col">
-          <HourlyStrip forecast={hourly.data} error={hourly.error as Error | null} settings={settings} now={now} timeZone={tz} />
-          <DailyList forecast={forecast.data} error={forecast.error as Error | null} settings={settings} now={now} timeZone={tz} />
+        <div className="now__col now__col--side">
+          {level === 1 && ladder}
+          {level < 1 && <SevereLine days={risk.data} error={risk.error as Error | null} now={now} timeZone={tz} />}
+          <Details
+            obs={obs.data}
+            trend={trend.data}
+            current={wx.best?.current}
+            currentFetched={wx.best?.fetched}
+            days={wx.data?.days ?? []}
+            next24={next24}
+            air={air.data}
+            settings={settings}
+            now={now}
+            timeZone={tz}
+          />
           <OfficeText text={office.data} error={office.error as Error | null} now={now} timeZone={tz} />
         </div>
       </div>

@@ -1,7 +1,7 @@
 // Local dates and hours at the place, and forecast days built from hourly data. Every
 // source that only gives hours (Open-Meteo's models, NWS gridpoint amounts) goes through
 // `daysFromHours`, so their highs, lows and totals cover the same hours as everyone else's.
-import { summarize } from './conditions';
+import { isPrecipitating, summarize, type Condition } from './conditions';
 import { emptyDay, type DayWx, type HourWx } from './types';
 
 const formatters = new Map<string, Intl.DateTimeFormat>();
@@ -50,6 +50,14 @@ const values = (hours: HourWx[], pick: (h: HourWx) => number | null) =>
 const max = (xs: number[]) => (xs.length ? Math.max(...xs) : null);
 const min = (xs: number[]) => (xs.length ? Math.min(...xs) : null);
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+
+/**
+ * An hour's sky for the day's summary. A model's own run can show snow that its ensemble
+ * gives a 10% chance (seen on Open-Meteo's day 8), so an hour under NWS's lowest "slight
+ * chance" (20%) counts as cloudy rather than wet.
+ */
+const skyOf = (h: HourWx): Condition | null =>
+  isPrecipitating(h.condition) && h.precipChance != null && h.precipChance < 20 ? 'cloudy' : h.condition;
 
 // how many hours a window needs before its high, low or total means anything
 const HI_HOURS = 9; // of 12 (7 AM to 7 PM)
@@ -105,7 +113,7 @@ export function daysFromHours(hours: HourWx[], timeZone: string): DayWx[] {
     out.windKmh = max(values(d, (h) => h.windKmh));
     out.gustKmh = max(values(f, (h) => h.gustKmh));
     out.uvIndex = max(values(d, (h) => h.uvIndex));
-    out.condition = f.length >= CHANCE_HOURS ? summarize(f.map((h) => h.condition)) : null;
+    out.condition = f.length >= CHANCE_HOURS ? summarize(f.map(skyOf)) : null;
     if (out.hiC != null || out.loC != null || out.precipMm != null) result.push(out);
   }
   return result;

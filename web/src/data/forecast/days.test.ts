@@ -84,3 +84,19 @@ describe('daysFromHours', () => {
     expect(days[0].condition).toBe('clear');
   });
 });
+
+describe('a day\u2019s sky from its hours', () => {
+  it('doesn\u2019t call a day snowy when the hours give snow only a 10% chance', () => {
+    const start = Date.parse('2026-12-24T13:00:00Z'); // 7 AM Central
+    const hours = Array.from({ length: 24 }, (_, i) => ({
+      ...emptyHour(new Date(start + i * 3_600_000)),
+      tempC: -2,
+      precipMm: 1,
+      condition: (i < 9 ? 'heavy-snow' : 'cloudy') as HourWx['condition'],
+      precipChance: 10,
+    }));
+    expect(daysFromHours(hours, 'America/Chicago')[0].condition).toBe('cloudy');
+    const likely = hours.map((h) => ({ ...h, precipChance: 70 }));
+    expect(daysFromHours(likely, 'America/Chicago')[0].condition).toBe('heavy-snow');
+  });
+});
