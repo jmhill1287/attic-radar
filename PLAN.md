@@ -256,20 +256,18 @@ Part 2, Level 2 and real time:
 
 Not planned (decided 2026-12-05): full Level 2 volumes (every tilt), velocity dealiasing, storm-relative velocity, hydrometeor classification and hurricane-size memory work. They help someone reading storm structure; for getting ready at home, NWS warnings, storm tracks, tornado signatures and correlation coefficient already cover it. They're in the Phase 6 backlog. The classic radar is still served at `/classic/` for anything else; its link in the Radar panel was removed on Dec 17 at the owner's request.
 
-### Phase 4: Home Assistant alerts (mostly already in place)
-Already set up in Home Assistant (reviewed 2026-12-05):
+### Phase 4: Home Assistant alerts (done, except the optional morning summary)
+Set up in Home Assistant (reviewed 2026-12-05, changed 2026-12-17 with your OK):
 - [x] HACS NWS Alerts integration watching home by GPS
-- [x] "NWS TORNADO WARNING": critical phone push (sounds in Silent mode) for each new Tornado Warning, deduped by alert ID, queued
-- [x] "NWS Severe Weather Alert": normal push for Severe Thunderstorm and Flash Flood Warnings and Tornado, Severe Thunderstorm, Flash Flood and Flood Watches, deduped, queued
-- [x] Tapping either opens the HA weather dashboard
-
-Gaps worth closing (each needs your OK before anything in HA changes):
-- [ ] The "until" time uses `Expires`, which is when NWS reissues the product, not `Ends`, when the hazard ends. A Flood Watch running through Sunday evening reads "Expires 6:00 PM" today.
-- [ ] Make the worst non-tornado alerts critical too: Flash Flood Emergency, destructive Severe Thunderstorm Warnings, and Extreme Wind Warning (not watched at all today). The integration has no damage-threat fields, so these match on the warning text.
-- [ ] Title a Tornado Emergency or PDS warning as such, so the lock screen shows the difference
-- [ ] Tapping a notification opens this app's severe mode (`https://<app>/#/severe`) instead of the HA dashboard
-- [ ] Optional: morning summary when SPC has home at Slight or higher
-- **Done when:** the worst alerts all sound in Silent mode and say what they are at a glance.
+- [x] "NWS CRITICAL WARNING" (was "NWS TORNADO WARNING"; entity ID unchanged): critical phone push (sounds in Silent mode) for each new Tornado Warning, Extreme Wind Warning, Flash Flood Emergency and destructive Severe Thunderstorm Warning, deduped by alert ID, queued
+- [x] The title says which: Tornado Emergency, PDS Tornado Warning, Tornado Warning, Flash Flood Emergency, Extreme Wind Warning or Destructive Severe Thunderstorm Warning. With several at once, the title names the worst and the message lists each.
+- [x] Emergencies, PDS and destructive storms match NWS's wording ("TORNADO EMERGENCY", "PARTICULARLY DANGEROUS SITUATION", "FLASH FLOOD EMERGENCY", "DESTRUCTIVE STORM") in the headline and description, because the integration passes no damage-threat fields. The app itself reads the threat tags.
+- [x] "NWS Severe Weather Alert": normal push for Severe Thunderstorm and Flash Flood Warnings and Tornado, Severe Thunderstorm, Flash Flood and Flood Watches, deduped, queued. It leaves out the flash flood emergencies and destructive storms that now go critical, so one warning never sends two pushes. A PDS watch is labeled as one.
+- [x] "Until" is when the hazard ends (`Ends`, falling back to `Expires`), with the weekday when it isn't today: "Until Sun 6:00 PM"
+- [x] Tapping a critical push opens this app's severe mode (`#/severe`); a normal push opens the Now screen. Both open in Safari: an iPhone link can't open an installed web app.
+- [x] Checked only by rendering the templates in HA against sample alerts. No test notification was sent, and none should be: a critical alert would frighten the household.
+- [ ] Optional: morning summary when SPC has home at Slight or higher. Needs an SPC outlook sensor in HA first.
+- **Done when:** the worst alerts all sound in Silent mode and say what they are at a glance (done).
 
 ### Phase 5: Severe mode and resilience
 - [x] Severe mode (`#/severe`): opens by itself once per warning when home is in a Tornado Warning (any), a destructive Severe Thunderstorm Warning, an Extreme Wind Warning or a Flash Flood Emergency. Shows the warning in its NWS color, time left, the storm's arrival, NWS's "What to do", a shelter checklist (tornado, wind or flood) and other alerts for home. After it's closed, a bar in the warning's color stays on every screen.
