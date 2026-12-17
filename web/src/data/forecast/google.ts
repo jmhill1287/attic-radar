@@ -1,9 +1,9 @@
 // Google Weather API, as the home server gathers it with unitsSystem=METRIC: current
 // conditions, 48 hours and 10 days. Google's days run 7 AM to 7 AM, with a daytime
 // (7 AM–7 PM) and a nighttime (7 PM–7 AM) half, the same split as NWS's.
+// Checked against a live response on 2026-12-17.
 //
-// Google gives no separate snow amount (snow is inside the liquid total), so snowCm stays
-// empty rather than guessed.
+// `qpf` is all precipitation as liquid; `snowQpf` is the snow itself (depth, not melted).
 import { dayNightCondition, fromGoogleType } from './conditions';
 import { emptyDay, emptyHour, type CurrentWx, type DayWx, type HourWx, type SourceForecast } from './types';
 
@@ -22,6 +22,7 @@ interface Amount {
 interface Precipitation {
   probability?: { percent?: number; type?: string };
   qpf?: Amount;
+  snowQpf?: Amount;
 }
 interface Wind {
   direction?: { degrees?: number };
@@ -89,6 +90,10 @@ const mm = (a: { quantity?: number; thickness?: number; unit?: string } | undefi
   if (v == null) return null;
   return a!.unit === 'INCHES' ? v * 25.4 : v;
 };
+const cm = (a: Amount | undefined) => {
+  const v = mm(a);
+  return v == null ? null : v / 10;
+};
 const num = (v: number | undefined) => v ?? null;
 const date = (s: string | undefined) => (s ? new Date(s) : null);
 
@@ -100,6 +105,7 @@ function hourOf(x: Hour): HourWx {
   h.humidity = num(x.relativeHumidity);
   h.precipChance = num(x.precipitation?.probability?.percent);
   h.precipMm = mm(x.precipitation?.qpf);
+  h.snowCm = cm(x.precipitation?.snowQpf);
   h.iceMm = mm(x.iceThickness);
   h.windKmh = kmh(x.wind?.speed);
   h.gustKmh = kmh(x.wind?.gust);
@@ -129,6 +135,7 @@ function dayOf(x: Day): DayWx {
   d.loC = tempC(x.minTemperature);
   d.precipChance = maxOf(num(dt?.precipitation?.probability?.percent), num(nt?.precipitation?.probability?.percent));
   d.precipMm = sumOf(mm(dt?.precipitation?.qpf), mm(nt?.precipitation?.qpf));
+  d.snowCm = sumOf(cm(dt?.precipitation?.snowQpf), cm(nt?.precipitation?.snowQpf));
   d.iceMm = sumOf(mm(dt?.iceThickness), mm(nt?.iceThickness));
   d.windKmh = maxOf(kmh(dt?.wind?.speed), kmh(nt?.wind?.speed));
   d.gustKmh = maxOf(kmh(dt?.wind?.gust), kmh(nt?.wind?.gust));

@@ -16,9 +16,15 @@ describe('fromNwsIcon', () => {
     expect(fromNwsIcon('https://api.weather.gov/icons/land/day/bkn?size=medium')).toBe('mostly-cloudy');
     expect(fromNwsIcon('https://api.weather.gov/icons/land/day/rain_fzra,70?size=medium')).toBe('mix');
   });
-  it('takes the more serious half of a two-part icon', () => {
+  it('lets rain or snow in either half of a two-part icon win, the more serious if both', () => {
     expect(fromNwsIcon('https://api.weather.gov/icons/land/day/sct/tsra_sct,40?size=medium')).toBe('thunderstorms');
     expect(fromNwsIcon('https://api.weather.gov/icons/land/night/rain_showers,30/skc')).toBe('rain');
+    expect(fromNwsIcon('https://api.weather.gov/icons/land/night/rain_showers,70/snow,40?size=medium')).toBe('snow');
+  });
+  it('otherwise reads a two-part icon by how the period ends', () => {
+    // "Patchy fog then partly sunny" is a partly cloudy day, not a foggy one
+    expect(fromNwsIcon('https://api.weather.gov/icons/land/day/fog/sct?size=medium')).toBe('partly-cloudy');
+    expect(fromNwsIcon('https://api.weather.gov/icons/land/night/bkn/fog?size=medium')).toBe('fog');
   });
   it('gives null for anything it can’t read', () => {
     expect(fromNwsIcon('')).toBeNull();
@@ -52,6 +58,10 @@ describe('fromPirateIcon', () => {
     ['mostly-clear-day', 'clear'],
     ['possible-thunderstorm-day', 'thunderstorms'],
     ['light-sleet', 'mix'],
+    ['possible-freezing-rain-day', 'mix'],
+    ['light-rain', 'rain'],
+    ['possible-rain-day', 'rain'],
+    ['drizzle', 'drizzle'],
     ['flurries', 'snow'],
     ['heavy-snow', 'heavy-snow'],
     ['breezy', 'windy'],

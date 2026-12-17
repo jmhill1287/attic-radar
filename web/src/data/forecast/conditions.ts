@@ -173,17 +173,22 @@ const NWS_CODES: Record<string, Condition> = {
   tropical_storm: 'heavy-rain',
 };
 
-/** An NWS icon can show two conditions (before / after); the more serious one wins. */
+/**
+ * An NWS icon can show two conditions, how the period starts and how it ends. Rain or snow
+ * in either half wins (the more serious if both); otherwise it's how the period ends, so
+ * "fog/sct" (morning fog, then partly sunny) reads as partly cloudy.
+ */
 export function fromNwsIcon(url: string | null | undefined): Condition | null {
   if (!url) return null;
   const path = url.split('?')[0].match(/\/icons\/land\/(?:day|night)\/(.+)$/)?.[1];
   if (!path) return null;
-  let best: Condition | null = null;
-  for (const part of path.split('/')) {
-    const c = NWS_CODES[part.split(',')[0]];
-    if (c && (!best || SEVERITY[c] > SEVERITY[best])) best = c;
-  }
-  return best;
+  const parts = path
+    .split('/')
+    .map((part) => NWS_CODES[part.split(',')[0]])
+    .filter((c): c is Condition => c != null);
+  let wet: Condition | null = null;
+  for (const c of parts) if (isPrecipitating(c) && (!wet || SEVERITY[c] > SEVERITY[wet])) wet = c;
+  return wet ?? parts.at(-1) ?? null;
 }
 
 // ── Pirate Weather icons (with icon=pirate for the fuller set) ─────────────
@@ -192,7 +197,7 @@ export function fromPirateIcon(icon: string | null | undefined): Condition | nul
   if (!icon) return null;
   const name = icon.replace(/-(day|night)$/, '');
   if (/thunderstorm/.test(name)) return 'thunderstorms';
-  if (/sleet|mixed/.test(name)) return 'mix';
+  if (/sleet|mixed|freezing|ice/.test(name)) return 'mix';
   if (name === 'heavy-snow') return 'heavy-snow';
   if (/snow|flurries/.test(name)) return 'snow';
   if (name === 'heavy-rain') return 'heavy-rain';

@@ -392,17 +392,22 @@ HRRR is due to be replaced by RRFS, and IEM's layer names may change when it is.
 - [x] `.env.example` and `docker-compose.yml` have both keys (blank = off), with the Google key restriction, quota and budget-alert steps
 - [x] `consensus.ts`: for each hour and day, the median, low-to-high spread and number of sources; the condition is the most common one. Sources turned off, or more than 6 hours old, drop out, and the result says which and why. HRRR counts for its first 18 hours and not for days.
 - [x] `useForecastSources(place)` in `web/src/data/queries.ts` gathers every source for a place, ready for Phases 9 and 11. Nothing on screen uses it yet.
-- [x] Tests: `npm test` in `web/` (Vitest, 78 tests on saved NWS and Open-Meteo responses, hand-built Pirate Weather and Google ones, and the consensus math) and `npm test` in `server/` (12 tests on the cache, ceiling, errors and key handling). `npm run test:live` in `web/` checks the real NWS and Open-Meteo APIs.
+- [x] Tests: `npm test` in `web/` (Vitest, 86 tests on saved NWS and Open-Meteo responses, hand-built Pirate Weather and Google ones checked against live responses, and the consensus math) and `npm test` in `server/` (12 tests on the cache, ceiling, errors and key handling). `npm run test:live` in `web/` checks the real NWS and Open-Meteo APIs.
 - Call budget: Pirate Weather, one call every 15 minutes, about 2,900 a month of the 10,000. Google, 4 calls every 30 minutes, about 5,800 a month of the 10,000. NWS and Open-Meteo limits don't matter at this volume.
-- **Done when:** every configured source for home comes back in one shape (checked live for NWS and the Open-Meteo sources), and the app still works with no keys set (checked: the server reports no keyed sources and the app carries on).
+- **Done when:** every configured source for home comes back in one shape (checked live for all of them, Pirate Weather and Google with real keys on Dec 17), and the app still works with no keys set (checked: the server reports no keyed sources and the app carries on).
 
 Notes from building it:
 - Open-Meteo's `gfs_seamless` starts with HRRR's numbers, so GFS is `gfs_global`. Otherwise HRRR would be counted twice.
 - Each Open-Meteo model's rain chance comes from that model's own ensemble, except HRRR's, which is copied from NBM. HRRR's is dropped.
 - First live comparison (Norman, Dec 17): highs for the next 4 days within 2–4 °F across NWS and four models. Lows spread wider (up to 14 °F), as raw models often do on clear nights.
-- Google gives no separate snow amount (snow is inside the liquid total), so its snow total is left empty rather than guessed.
+- Google does give a snow amount: `snowQpf` is the snow itself (depth), while `qpf` is all precipitation as melted water. Its day halves and hours both have it.
 - Not built: MET Norway. In the US it's ECMWF, which is already here. It can be added the same way as Pirate Weather if wanted.
-- Still to check once you have keys: the Pirate Weather and Google adapters against real responses. Their test fixtures were built from the docs.
+- Checked with real keys for home (Dec 17): both came back in the expected shape, and their highs were within a few degrees of NWS and the models. Fixed along the way:
+  - Pirate Weather's hourly `liquidAccumulation` is rounded to 0.01 inch and lags; an hour's rain is now its rate (mm/h). The day totals match the rates added up.
+  - Pirate Weather icons like `drizzle` and `breezy` have no `-day`/`-night`, so those hours take day or night from the sun times. Freezing-rain icons read as a wintry mix.
+  - Pirate Weather's daily icon picks wind over light rain (a 64% rain day came back "breezy"), so its days now take their sky from their hours, like the models.
+  - NWS split icons like `fog/sct` ("patchy fog, then partly sunny") read as fog for the whole day. Now rain or snow in either half wins, and otherwise it's how the period ends.
+- The test fixtures for Pirate Weather and Google stay hand-built (matched to the live field names and units), since the live responses were for home.
 
 ### Phase 9: Everyday home screen (items 1 and 3)
 On a calm day, the Now screen shows, top to bottom:
@@ -424,6 +429,7 @@ The 10-day bars (item 3):
 
 Also:
 - [ ] A weather icon set (SVG) mapped from the shared condition list
+- [ ] Decide how to label a day with both rain and snow. The more serious condition wins today, so a 59° day of rain that turns to snow overnight reads "Snow" (seen in NWS and the models on Dec 23). Probably "Rain, then snow" or a rain-and-snow icon.
 - [ ] Use NWS's forecast where it has one (a forecaster checked it). Fill in UV, sunrise, amounts, and days 8–10 from Open-Meteo. Every section keeps its freshness stamp.
 - [ ] DESIGN.md: rule 2 becomes "state first when it matters"; remove "giant temperature first" from *Tried and rejected*; describe the screen modes (Phase 10)
 - **Done when:** on a calm day the first screenful answers "what's it like now, today, and this week?", and no severe feature has been lost.

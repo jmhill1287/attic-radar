@@ -1,5 +1,5 @@
 {
-  "_note": "Built by hand from Pirate Weather's documented fields (units=ca, version=2, icon=pirate), not a live response. Replace with a real one once a key is set.",
+  "_note": "Built by hand with Pirate Weather's field names and units (units=ca, version=2, icon=pirate). Checked field by field against a live response on 2026-12-17; the live one isn't saved because it was for home. As there, hourly liquidAccumulation is rounded to 0.01 inch, and icons like light-rain have no -day or -night.",
   "latitude": 35.22,
   "longitude": -97.44,
   "timezone": "America/Chicago",
@@ -54,7 +54,7 @@
         "icon": "light-rain",
         "precipIntensity": 1.5,
         "precipProbability": 0.62,
-        "liquidAccumulation": 0.15,
+        "liquidAccumulation": 0.1524,
         "snowAccumulation": 0,
         "iceAccumulation": 0,
         "temperature": 5.0,

@@ -1,4 +1,4 @@
-// Pirate Weather and Google, from fixtures built from their docs (no live keys yet).
+// Pirate Weather and Google, from hand-built fixtures checked against live responses.
 import { describe, expect, it } from 'vitest';
 import googleJson from './fixtures/google.json';
 import pirateJson from './fixtures/pirate.json';
@@ -16,8 +16,8 @@ describe('fromPirate', () => {
     expect(p.hourly[0].cloudCover).toBe(41);
   });
 
-  it('turns centimetres of rain and ice into millimetres, and keeps snow in cm', () => {
-    expect(p.hourly[1].precipMm).toBeCloseTo(1.5);
+  it('takes an hour’s rain from its rate, and a day’s from its total in cm', () => {
+    expect(p.hourly[1].precipMm).toBe(1.5); // not the 1.524 its rounded liquidAccumulation says
     expect(p.daily[0].precipMm).toBeCloseTo(4);
     expect(p.daily[0].snowCm).toBe(0);
   });
@@ -29,6 +29,22 @@ describe('fromPirate', () => {
     expect(p.hourly[0].isDay).toBe(true);
     expect(p.hourly[2].isDay).toBe(false);
     expect(p.hourly[1].condition).toBe('rain');
+  });
+
+  it('reads day or night from the sun times when the icon doesn’t say', () => {
+    // "light-rain" at 8 AM, after the 7:03 AM sunrise
+    expect(p.hourly[1].isDay).toBe(true);
+    const night = fromPirate({ ...pirateJson, hourly: { data: [{ ...pirateJson.hourly.data[1], time: 1797562800 }] } } as any, fetched);
+    expect(night.hourly[0].isDay).toBe(false); // 9 PM
+  });
+
+  it('builds a day’s sky from its hours when it has most of them, else uses the daily icon', () => {
+    expect(p.daily[0].condition).toBe('rain'); // three hours: the daily icon
+    // 24 hours of drizzle under a daily icon that says "breezy"
+    const hours = Array.from({ length: 24 }, (_, i) => ({ ...pirateJson.hourly.data[1], time: 1797512400 + i * 3600, icon: 'drizzle' }));
+    const daily = [{ ...pirateJson.daily.data[0], icon: 'breezy' }];
+    const drizzly = fromPirate({ ...pirateJson, hourly: { data: hours }, daily: { data: daily } } as any, fetched);
+    expect(drizzly.daily[0].condition).toBe('drizzle');
   });
 
   it('keeps the next hour of rain', () => {
@@ -46,7 +62,7 @@ describe('fromGoogle', () => {
     expect(g.hourly[1].precipMm).toBe(1.2);
     expect(g.hourly[1].precipChance).toBe(45);
     expect(g.hourly[1].condition).toBe('rain');
-    expect(g.hourly[0].snowCm).toBeNull(); // Google gives no separate snow amount
+    expect(g.hourly[0].snowCm).toBe(0);
   });
 
   it('joins the daytime and nighttime halves of a day', () => {
@@ -59,6 +75,13 @@ describe('fromGoogle', () => {
     expect(today.condition).toBe('rain'); // a sunny day with a rainy night
     expect(today.gustKmh).toBe(30);
     expect(today.sunrise).toEqual(new Date('2026-12-17T13:43:00Z'));
+  });
+
+  it('reads snow as depth: snowQpf is the snow itself, qpf its melted water', () => {
+    const tomorrow = g.daily[1];
+    expect(tomorrow.precipMm).toBe(1.8);
+    expect(tomorrow.snowCm).toBeCloseTo(0.95);
+    expect(tomorrow.condition).toBe('snow'); // a cloudy day with a snowy night
   });
 
   it('reads current conditions', () => {

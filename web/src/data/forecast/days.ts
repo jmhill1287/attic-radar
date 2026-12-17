@@ -31,6 +31,12 @@ export function localParts(at: Date, timeZone: string): { date: string; hour: nu
 
 export const localDate = (at: Date, timeZone: string) => localParts(at, timeZone).date;
 
+/** The forecast day an hour belongs to, when days run 7 AM to 7 AM: 3 AM Friday is Thursday's. */
+export function forecastDate(at: Date, timeZone: string) {
+  const { date, hour } = localParts(at, timeZone);
+  return hour >= 7 ? date : addDays(date, -1);
+}
+
 /** YYYY-MM-DD plus or minus whole days */
 export function addDays(date: string, days: number) {
   const d = new Date(`${date}T12:00:00Z`);
@@ -73,7 +79,7 @@ export function daysFromHours(hours: HourWx[], timeZone: string): DayWx[] {
     if (hour >= 7 && hour < 19) push(day, date, h);
     if (hour >= 19) push(night, date, h);
     if (hour < 8) push(night, addDays(date, -1), h);
-    push(full, hour >= 7 ? date : addDays(date, -1), h);
+    push(full, forecastDate(h.time, timeZone), h);
   }
 
   const dates = [...new Set([...day.keys(), ...night.keys()])].sort();
