@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { SourceId } from '../data/forecast/types';
+import type { Ahead, ColorChoice } from '../radar/forecast';
 
 export interface Home {
   lat: number;
@@ -22,12 +23,25 @@ export interface Settings {
   radarControls: 'full' | 'compact';
   /** forecast sources turned off in Settings: hidden from the comparison and left out of its middle value */
   forecastOff: SourceId[];
+  /** the radar's forecast loop: the next 6 hours in 15-minute steps, or 12 in hourly steps */
+  radarAhead: Ahead;
+  /** the forecast loop's colors: radar colors, rain and snow colors, or by season */
+  radarColors: ColorChoice;
 }
 
 const KEY = 'home-weather.settings.v1';
 const SERVER_KEY = 'home-weather.server-home.v1';
 const SOURCES_KEY = 'home-weather.server-sources.v1';
-const DEFAULTS: Settings = { home: null, temp: 'F', wind: 'mph', recent: [], radarControls: 'full', forecastOff: [] };
+const DEFAULTS: Settings = {
+  home: null,
+  temp: 'F',
+  wind: 'mph',
+  recent: [],
+  radarControls: 'full',
+  forecastOff: [],
+  radarAhead: 6,
+  radarColors: 'auto',
+};
 const MAX_RECENT = 5;
 
 function isHome(v: unknown): v is Home {
@@ -60,6 +74,8 @@ function loadSettings(): Settings {
     ...saved,
     recent: (saved.recent ?? []).filter(isHome),
     forecastOff: Array.isArray(saved.forecastOff) ? saved.forecastOff : [],
+    radarAhead: saved.radarAhead === 12 ? 12 : 6,
+    radarColors: saved.radarColors === 'REFD' || saved.radarColors === 'REFP' ? saved.radarColors : 'auto',
   };
 }
 

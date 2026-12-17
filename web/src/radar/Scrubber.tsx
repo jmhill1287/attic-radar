@@ -7,25 +7,48 @@ interface Props {
   index: number;
   onChange: (index: number) => void;
   label: string;
+  /** where the forecast frames start; they get their own stretch of the track after "Now" */
+  futureFrom?: number;
+}
+
+/** the share of the track for radar when a forecast follows it, and where the forecast starts */
+const PAST_END = 30;
+const FUTURE_START = 40;
+
+/** Each notch's place along the track, 0 to 100. Radar and forecast are each spaced by time. */
+export function notchPositions(times: Date[], futureFrom?: number): number[] {
+  const spread = (list: Date[], from: number, to: number) => {
+    if (list.length < 2) return list.map(() => to);
+    const t0 = list[0].getTime();
+    const span = Math.max(1, list[list.length - 1].getTime() - t0);
+    return list.map((t) => from + ((t.getTime() - t0) / span) * (to - from));
+  };
+  if (futureFrom == null || futureFrom >= times.length) return spread(times, 0, 100);
+  if (futureFrom <= 0) return spread(times, FUTURE_START, 100);
+  const past = spread(times.slice(0, futureFrom), 0, PAST_END);
+  const future = times.slice(futureFrom);
+  return [...past, ...(future.length < 2 ? future.map(() => FUTURE_START) : spread(future, FUTURE_START, 100))];
 }
 
 /**
  * Loop timeline. Each scan is a notch placed by its real time, so the gaps show when
- * the radar changes scan modes or a scan is missing. Drag, tap or use arrow keys.
+ * the radar changes scan modes or a scan is missing. Forecast frames follow on a dashed
+ * stretch after "Now", with hollow notches. Drag, tap or use arrow keys.
  */
-export function Scrubber({ times, liveIndex, index, onChange, label }: Props) {
+export function Scrubber({ times, liveIndex, index, onChange, label, futureFrom }: Props) {
   const track = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
-  const t0 = times[0]?.getTime() ?? 0;
-  const span = Math.max(1, (times[times.length - 1]?.getTime() ?? 0) - t0);
-  const pct = (t: Date) => (times.length < 2 ? 100 : ((t.getTime() - t0) / span) * 100);
+  const positions = notchPositions(times, futureFrom);
+  const hasFuture = futureFrom != null && futureFrom < times.length;
+  const hasPast = !hasFuture || futureFrom > 0;
 
   const pick = (clientX: number) => {
+    if (!times.length) return;
     const rect = track.current!.getBoundingClientRect();
-    const target = t0 + ((clientX - rect.left) / rect.width) * span;
+    const at = ((clientX - rect.left) / rect.width) * 100;
     let best = 0;
-    times.forEach((t, i) => {
-      if (Math.abs(t.getTime() - target) < Math.abs(times[best].getTime() - target)) best = i;
+    positions.forEach((p, i) => {
+      if (Math.abs(p - at) < Math.abs(positions[best] - at)) best = i;
     });
     if (best !== index) onChange(best);
   };
@@ -64,12 +87,24 @@ export function Scrubber({ times, liveIndex, index, onChange, label }: Props) {
       onPointerCancel={() => (dragging.current = false)}
       onKeyDown={onKeyDown}
     >
-      <span className="scrub__track" aria-hidden="true" />
+      {hasFuture ? (
+        <>
+          {hasPast && <span className="scrub__track" style={{ right: `${100 - PAST_END}%` }} aria-hidden="true" />}
+          <span className="scrub__now" style={{ left: `${(PAST_END + FUTURE_START) / 2}%` }} aria-hidden="true">
+            Now
+          </span>
+          <span className="scrub__track scrub__track--future" style={{ left: `${FUTURE_START}%` }} aria-hidden="true" />
+        </>
+      ) : (
+        <span className="scrub__track" aria-hidden="true" />
+      )}
       {times.map((t, i) => (
         <span
-          key={t.getTime()}
-          className={`scrub__tick${i === index ? ' scrub__tick--current' : ''}${i === liveIndex ? ' scrub__tick--live' : ''}`}
-          style={{ left: `${pct(t)}%` }}
+          key={`${i >= (futureFrom ?? Infinity) ? 'f' : 'p'}${t.getTime()}`}
+          className={`scrub__tick${i >= (futureFrom ?? Infinity) ? ' scrub__tick--future' : ''}${
+            i === index ? ' scrub__tick--current' : ''
+          }${i === liveIndex ? ' scrub__tick--live' : ''}`}
+          style={{ left: `${positions[i]}%` }}
           aria-hidden="true"
         />
       ))}

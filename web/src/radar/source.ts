@@ -183,3 +183,56 @@ export async function mosaicValid(): Promise<Date> {
   const json = await response.json();
   return new Date(json.meta.valid);
 }
+
+// ── forecast radar: the HRRR model's simulated radar ──────────────────────
+// Iowa State renders it every 15 minutes out to 18 hours, in the mosaic's tile style.
+// HRRR is due to be replaced by RRFS; if IEM renames these layers, only this section changes.
+
+const IEM = 'https://mesonet.agron.iastate.edu';
+/** the furthest frame IEM renders, in minutes after the run */
+export const HRRR_LAST_MINUTE = 1080;
+
+/** REFD: radar colors. REFP: rain, snow, freezing rain and sleet colors. */
+export type ForecastKind = 'REFD' | 'REFP';
+
+const pad4 = (n: number) => String(n).padStart(4, '0');
+
+function runStamp(run: Date) {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${run.getUTCFullYear()}${p(run.getUTCMonth() + 1)}${p(run.getUTCDate())}${p(run.getUTCHours())}${p(run.getUTCMinutes())}`;
+}
+
+/** Tiles for one forecast frame. The run time is spelled out, so a new run never mixes with an old one. */
+export function forecastTiles(kind: ForecastKind, run: Date, minute: number) {
+  return `${IEM}/cache/tile.py/1.0.0/hrrr::${kind}-F${pad4(minute)}-${runStamp(run)}/{z}/{x}/{y}.png`;
+}
+
+/** The run a rendered frame came from, or null if IEM didn't say. */
+async function runOf(minute: number): Promise<Date | null> {
+  let response: Response;
+  try {
+    response = await fetch(`${IEM}/data/gis/images/4326/hrrr/refd_${pad4(minute)}.json`, { cache: 'no-store' });
+  } catch {
+    return null;
+  }
+  if (!response.ok) return null;
+  try {
+    // IEM now and then serves an empty file while it rewrites one
+    const run = new Date((JSON.parse(await response.text()) as { model_init_utc: string }).model_init_utc);
+    return Number.isNaN(run.getTime()) ? null : run;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The newest HRRR run whose frames reach `hours` ahead of now. A run's frames come out
+ * over about an hour; until the furthest one needed is ready, this is the run before it.
+ */
+export async function forecastRun(hours: number, now = new Date()): Promise<Date> {
+  const newest = await runOf(0);
+  if (!newest) throw new Error('Could not reach the forecast radar');
+  const wanted = (now.getTime() - newest.getTime()) / 60_000 + hours * 60;
+  const far = await runOf(Math.min(HRRR_LAST_MINUTE, Math.ceil(wanted / 15) * 15));
+  return far && far.getTime() < newest.getTime() ? far : newest;
+}

@@ -483,14 +483,23 @@ Notes from building it:
 - On Dec 17 GEM ran 10° colder than every other forecast for the night (19° against 28–34°); its hourly curve showed the drop was the model's own, not a units or time zone mistake. Naming the forecasts at each end of a disagreement came from that.
 - The server counts keyed calls in memory, so the monthly count starts over when the server restarts. The cache times (15 and 30 minutes) keep a month well under the free tiers anyway; the ceiling is a backstop.
 
-### Phase 12: Forecast radar (item 5; touches only the Radar screen, so it can be built at any point)
-- [ ] `web/src/radar/source.ts`: read the newest HRRR run time from IEM's `refd_0000.json`, and build tile URLs with that explicit run time. Skip frames that are already in the past.
-- [ ] The loop timeline continues past "now" into the forecast. Forecast notches and that part of the track look clearly different from radar. A Past / Future switch next to Play, so a loop plays one or the other. Default: the next 6 hours in 15-minute steps. Option: the next 12 hours in hourly steps.
-- [ ] Future frames always show the HRRR composite, even from a single-site product. A label stays on the map: "Forecast from the HRRR model, run 4:00 AM. Shows where storms could be, not radar." The run's age turns amber after 3 hours and red after 6.
-- [ ] Rain / snow colors (the `REFP` layer) for winter, with a legend
-- [ ] Load only the frames near the playhead. 24 frames loaded at once is heavy on a phone. Reuse `MosaicLayer`'s one-layer-per-frame approach.
-- [ ] Optional: a "next 2 hours" mini-loop on the Now screen's radar card (Phase 10)
-- **Done when:** on a rainy day you can scrub from 30 minutes ago to 6 hours ahead in one timeline, and it's always clear which frames are a forecast.
+### Phase 12: Forecast radar (item 5) (done)
+- [x] `web/src/radar/source.ts`: `forecastRun` reads the newest HRRR run time from IEM's `refd_0000.json`, and `forecastTiles` builds tile URLs with that explicit run time. Frames that are already past are left off (`forecastFrames` in `radar/forecast.ts`).
+- [x] The loop timeline continues past "now" into the forecast. Forecast notches are hollow on a dashed stretch after a "Now" mark. A Radar / Forecast switch next to Play, so a loop plays one or the other. Default: the next 6 hours in 15-minute steps. Option: the next 12 hours in hourly steps.
+- [x] Forecast frames always show the HRRR composite, even from a single-site product. A label stays on the map: "Forecast from the HRRR model, run 10:00 AM. Shows where storms could be, not radar." The run's age turns amber after 4 hours and red after 6.
+- [x] Rain / snow colors (the `REFP` layer) with a legend: rain, snow, freezing rain, sleet. The default from November through March.
+- [x] Load only the frames near the playhead (`radar/ForecastLayer.tsx`), one raster layer per frame like `MosaicLayer`.
+- [ ] Optional: a "next 2 hours" mini-loop on the Now screen's radar card. Not done; the card stays a still picture.
+- **Done when:** on a rainy day you can scrub from 30 minutes ago to 6 hours ahead in one timeline, and it's always clear which frames are a forecast. (Checked Dec 17 with rain and snow over the Southern Appalachians: one timeline from the radar scan at 11:34 AM to the forecast for 6:30 PM, and crossing Now brings up the forecast label and the run's age.)
+
+Notes from building it:
+- The switch reads Radar / Forecast, not Past / Future: it says what each one is.
+- The run-age colors moved from 3 and 6 hours to 4 and 6. IEM's newest run is normally 2 to 3½ hours old (16Z at 18:20Z on Dec 17), so amber at 3 hours would show most of the time.
+- A run's frames come out over about an hour, and a frame not made yet is a 503. So `forecastRun` also reads the run of the furthest frame it needs, and uses the run before while the newest is still coming out.
+- IEM now and then serves an empty `refd_*.json` while rewriting it; that counts as "don't know", not an error.
+- About 24 tiles a frame on a laptop screen. Keeping 3 to 8 frames on the map instead of 24 is about 70 to 190 tiles instead of 580.
+- The map credits on wide screens now stay right of the radar panel; with the forecast credit added they had run under it.
+- Colors for the `REFP` legend are from pyIEM's `radar_ptype`.
 
 ### Order
 8 → 9 → 10 → 11, since each builds on the one before. Phase 12 doesn't depend on any of them.

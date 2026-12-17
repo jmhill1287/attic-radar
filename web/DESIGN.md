@@ -71,6 +71,11 @@ Weather colors live with their data: SPC categories in `src/data/spc.ts`, NWS ha
 - The map is the screen. Controls float: radar site and scan age at the top, product / loop / color scale in a panel at the bottom (bottom-left on desktop). The panel's handle (tap, or swipe down / up) folds it to just the loop, the scan time and the product name, and each device remembers the choice.
 - Radar palettes are weather conventions, so they're allowed a full spectrum: the NWS reflectivity ramp, and velocity with inbound green and outbound red. Everything around them stays gray-blue.
 - The loop timeline places each scan by its real time, so gaps in the radar's schedule are visible.
+- **Forecast radar** (`radar/ForecastLayer.tsx`, `radar/forecast.ts`): the HRRR model's simulated radar follows the radar on the same timeline. Radar gets the first 30% of the track, then a "Now" mark, then the forecast on a dashed track with hollow notches, so a forecast frame can't pass for a scan. Radar | Forecast next to Play picks which part the loop plays; scrubbing across Now flips it.
+  - Whenever a forecast frame shows, a dashed-edge label stays on the map: "Forecast from the HRRR model, run 10:00 AM. Shows where storms could be, not radar." The top-right chip gives the run's age instead of the scan's. It turns amber after 4 hours and red after 6; IEM's newest run is normally 2 to 3½ hours old, so amber means a run was missed.
+  - The forecast is always the model's national composite, whichever product the radar shows, so the product row, tilts, range rings and storm tracks step aside while it shows.
+  - Next 6 hours in 15-minute steps, or next 12 in hourly steps. Colors: radar colors, or rain and snow (IEM's green rain, blue snow, red freezing rain, purple sleet, with a legend). Rain and snow is the default from November through March. Both choices are remembered on the device.
+  - Only the frame on screen, the one before it and the next two (four while playing, plus the first two for when the loop starts over) are on the map; playback waits up to 4 seconds for the next frame's tiles.
 - Velocity is shown in the person's wind unit and described in words ("12 mph away from the radar").
 
 ## Severe mode (`screens/SevereScreen.tsx`)

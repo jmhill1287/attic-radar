@@ -25,6 +25,9 @@
 .shell--bars .radar__sites {
   top: 70px;
 }
+.shell--bars .radar__forecast {
+  top: 76px;
+}
 .radar__map {
   position: absolute;
   inset: 0;
@@ -34,6 +37,12 @@
   /* lift the map attribution above the floating panel */
   .radar .maplibregl-ctrl-bottom-right {
     bottom: calc(var(--panel-h, 0px) + 12px);
+  }
+}
+@media (min-width: 900px) {
+  /* keep the map attribution to the right of the panel (16px + 440px + a gap); it wraps */
+  .radar .maplibregl-ctrl-bottom-right {
+    max-width: calc(100% - 472px);
   }
 }
 
@@ -206,11 +215,31 @@
   font-size: var(--t-14);
 }
 
+/* Play, Radar | Forecast and the time on one row; the timeline gets the full width under them */
 .radar__loop {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
+  grid-template-columns: 44px auto minmax(0, 1fr);
+  grid-template-areas:
+    'play span time'
+    'scrub scrub scrub';
   align-items: center;
-  gap: 12px;
+  gap: 4px 12px;
+}
+.radar__loop .radar__play {
+  grid-area: play;
+}
+.radar__span {
+  grid-area: span;
+}
+.radar__loop .radar__time {
+  grid-area: time;
+}
+.radar__loop .scrub {
+  grid-area: scrub;
+}
+.radar__span .choice__option span {
+  min-height: 36px;
+  padding: 0 12px;
 }
 .radar__play {
   display: grid;
@@ -275,6 +304,27 @@
   border-radius: 2px;
   background: var(--mist);
 }
+.scrub__track--future {
+  background: repeating-linear-gradient(to right, var(--mist) 0 5px, transparent 5px 9px);
+}
+.scrub__now {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--mist);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+/* forecast notches are hollow, so they never pass for radar scans */
+.scrub__tick--future {
+  width: 5px;
+  height: 12px;
+  margin: -6px 0 0 -2.5px;
+  border: 1px solid var(--mist);
+  background: var(--overcast);
+}
 .scrub__tick--current {
   width: 6px;
   height: 26px;
@@ -313,6 +363,62 @@
 .radar__note {
   color: var(--mist);
   font-size: var(--t-14);
+}
+
+/* ── forecast radar ─────────────────────────────────────────────────────── */
+/* stays on the map whenever a forecast frame shows */
+.radar__forecast {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 76px);
+  left: 10px;
+  max-width: min(25rem, calc(100% - 70px));
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px dashed var(--mist);
+  border-radius: 10px;
+  background: rgba(33, 42, 52, 0.94);
+  color: var(--daylight);
+  font-size: var(--t-14);
+  line-height: 1.35;
+  pointer-events: none;
+}
+.radar__run {
+  border: 0;
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+.radar__ago--forecast {
+  color: var(--daylight);
+}
+.radar__fcopts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px;
+}
+.radar__fcopts .choice__option span {
+  min-height: 34px;
+}
+.ptype {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
+}
+.ptype__title {
+  grid-column: 1 / -1;
+}
+.ptype__item {
+  display: grid;
+  gap: 3px;
+  font-size: 12px;
+}
+.ptype__name {
+  color: var(--daylight);
+  font-weight: 600;
+}
+.ptype__ramp {
+  height: 8px;
+  border-radius: 3px;
 }
 .radar__classic {
   justify-self: start;

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Segmented } from '../components/Segmented';
 import { usePoint, useWarnings, useWatches } from '../data/queries';
@@ -11,12 +11,15 @@ import { GeoLayer, type FeatureCollection } from '../map/GeoLayer';
 import { WarningLayer, WatchLayer } from '../map/layers';
 import { WxMap } from '../map/WxMap';
 import { colorAt, CORRELATION, cssGradient, DIFFERENTIAL, PHASE, REFLECTIVITY, VELOCITY, type Palette } from '../radar/colormaps';
+import { forecastFrames, forecastKind, fromNow, PRECIP_TYPES, rampGradient, runAge } from '../radar/forecast';
+import { ForecastLayer } from '../radar/ForecastLayer';
 import { MosaicLayer } from '../radar/MosaicLayer';
 import { RadarLayer } from '../radar/RadarLayer';
 import { Scrubber } from '../radar/Scrubber';
 import { RADAR_SITES } from '../radar/sites';
 import {
   availableTilts,
+  forecastRun,
   hasLive,
   listScans,
   loadLive,
@@ -25,6 +28,7 @@ import {
   MOSAIC_MINUTES,
   mosaicValid,
   productCode,
+  type ForecastKind,
   type ProductLetter,
   type Scan,
   type ScanRef,
@@ -47,6 +51,12 @@ const MODES: [Mode, string][] = [
 ];
 const LOOP_LENGTH = 8;
 const MIN = 60_000;
+type Span = 'radar' | 'forecast';
+const SPANS: [Span, string][] = [
+  ['radar', 'Radar'],
+  ['forecast', 'Forecast'],
+];
+const AGE_CLASS = { fresh: '', stale: ' radar__age--stale', old: ' radar__age--old' };
 
 /** Load scans in the background, newest first, and hand back the ones that are ready (oldest first). */
 function useScans(refs: ScanRef[] | undefined) {
@@ -177,40 +187,99 @@ export default function RadarScreen() {
   // ── mosaic
   const valid = useQuery({ queryKey: ['mosaic-valid'], queryFn: mosaicValid, enabled: !siteMode, refetchInterval: MIN });
 
-  // ── loop state
-  const times = siteMode
+  // ── forecast radar: the HRRR model's, the same whichever product the radar shows
+  const ahead = settings.radarAhead;
+  const kind = forecastKind(settings.radarColors, now);
+  const run = useQuery({
+    queryKey: ['forecast-run', ahead],
+    queryFn: () => forecastRun(ahead),
+    refetchInterval: 5 * MIN,
+  });
+  const minute = Math.floor(now.getTime() / MIN);
+  const frames = useMemo(
+    () => (run.data ? forecastFrames(run.data, new Date(minute * MIN), ahead) : []),
+    [run.data, minute, ahead],
+  );
+  // which forecast frames have loaded, so playback can wait for the next one
+  const loadedFrames = useRef(new Set<number>());
+  const onFramesLoaded = useCallback((m: Set<number>) => (loadedFrames.current = m), []);
+
+  // ── loop state: radar first, then the forecast
+  const pastTimes = siteMode
     ? scans.map((s) => s.l3.time)
     : valid.data
       ? MOSAIC_MINUTES.map((m) => new Date(valid.data.getTime() - m * MIN))
       : [];
-  const [index, setIndex] = useState(-1);
+  const pastCount = pastTimes.length;
+  const pastLast = pastCount - 1;
+  const times = [...pastTimes, ...frames.map((f) => f.time)];
+  /** the radar scan on screen; -1 follows the newest */
+  const [pastIndex, setPastIndex] = useState(-1);
+  /** the forecast frame on screen, or null while showing radar */
+  const [future, setFuture] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
-  const last = times.length - 1;
-  const current = index < 0 || index > last ? last : index;
+  const pastCurrent = pastIndex < 0 || pastIndex > pastLast ? pastLast : pastIndex;
+  const futureIndex = future != null && frames.length ? Math.min(future, frames.length - 1) : null;
+  const inFuture = futureIndex != null;
+  /** Forecast is picked but its frames haven't come yet */
+  const awaitingForecast = future != null && !inFuture;
+  const current = inFuture ? pastCount + futureIndex : pastCurrent;
+  const span: Span = future != null ? 'forecast' : 'radar';
 
   // follow the newest scan unless the person has scrubbed back
   useEffect(() => {
-    if (!playing) setIndex(-1);
+    if (!playing) setPastIndex(-1);
   }, [site, code, mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // play the loop, holding on the newest scan for a moment before starting over
+  // play radar or forecast, holding on the last frame for a moment before starting over
   const hold = useRef(0);
+  const wait = useRef(0);
+  const framesRef = useRef(frames);
+  framesRef.current = frames;
   useEffect(() => {
-    if (!playing || times.length < 2) return;
+    if (!playing || (inFuture ? frames.length : pastCount) < 2) return;
     const id = setInterval(() => {
-      setIndex((i) => {
-        const at = i < 0 ? last : i;
-        if (at < last) return at + 1;
-        if (hold.current++ < 2) return at;
-        hold.current = 0;
-        return 0;
-      });
+      if (inFuture) {
+        setFuture((f) => {
+          const list = framesRef.current;
+          const at = Math.min(f ?? 0, list.length - 1);
+          if (at < list.length - 1) {
+            // wait up to 4 seconds for the next frame's tiles, then go on anyway
+            if (!loadedFrames.current.has(list[at + 1].minute) && wait.current++ < 6) return at;
+            wait.current = 0;
+            return at + 1;
+          }
+          if (hold.current++ < 2) return at;
+          hold.current = 0;
+          return 0;
+        });
+      } else {
+        setPastIndex((i) => {
+          const at = i < 0 ? pastLast : i;
+          if (at < pastLast) return at + 1;
+          if (hold.current++ < 2) return at;
+          hold.current = 0;
+          return 0;
+        });
+      }
     }, 650);
     return () => clearInterval(id);
-  }, [playing, last, times.length]);
+  }, [playing, inFuture, pastLast, pastCount, frames.length]);
+
+  const chooseSpan = (s: Span) => {
+    hold.current = 0;
+    wait.current = 0;
+    if (s === 'forecast') setFuture(0);
+    else {
+      setFuture(null);
+      setPastIndex(-1);
+    }
+  };
 
   const shownTime = times[current];
-  const latestTime = times[last];
+  const pastTime = pastTimes[pastCurrent];
+  const latestTime = pastTimes[pastLast];
+  const runClass = run.data ? AGE_CLASS[runAge(run.data, now)] : '';
   const minutesOld = latestTime ? (now.getTime() - latestTime.getTime()) / MIN : 0;
   const ageClass = minutesOld >= 20 ? ' radar__age--old' : minutesOld >= 10 ? ' radar__age--stale' : '';
 
@@ -221,13 +290,13 @@ export default function RadarScreen() {
 
   const warnings = useWarnings();
   const watches = useWatches();
-  const scan = siteMode ? (scans[current] ?? null) : null;
+  const scan = siteMode ? (scans[pastCurrent] ?? null) : null;
   const ringData = useMemo(() => (siteInfo ? rings(siteInfo.lat, siteInfo.lon) : null), [siteInfo]);
 
   // storm tracks, TVS and mesocyclones matched to the scan on screen
-  const tracks = useStormAt(site, 'NST', shownTime, siteMode, fast);
-  const tvs = useStormAt(site, 'NTV', shownTime, siteMode, fast);
-  const meso = useStormAt(site, 'NMD', shownTime, siteMode, fast);
+  const tracks = useStormAt(site, 'NST', pastTime, siteMode, fast);
+  const tvs = useStormAt(site, 'NTV', pastTime, siteMode, fast);
+  const meso = useStormAt(site, 'NMD', pastTime, siteMode, fast);
 
   const elevation = scan ? `${scan.l3.elevation.toFixed(1)}°` : '';
   const showingLive = !!scan && scan === liveScan;
@@ -306,21 +375,48 @@ export default function RadarScreen() {
     : siteMode
       ? ((refs.error as Error | null)?.message ?? scanError)
       : (valid.error as Error | null)?.message;
+  const forecastProblem = future != null && run.error && !run.data ? (run.error as Error).message : null;
+  const timeLabel = shownTime
+    ? `${clockTime(shownTime, tz)}${inFuture ? `, forecast ${fromNow(shownTime, now)}` : ''}`
+    : 'loading';
 
   return (
     <div className="radar" style={{ '--panel-h': `${panelHeight}px` } as CSSProperties}>
       <WxMap className="radar__map" home={home} place={place} homeZoom={7} label="Radar map">
-        <MosaicLayer valid={valid.data} frame={current} visible={!siteMode} />
-        <RadarLayer scan={scan} loopKeys={scans.map((s) => s.key)} palette={palette} visible={siteMode} describe={describe} />
+        <MosaicLayer valid={valid.data} frame={inFuture ? -1 : current} visible={!siteMode} />
+        <RadarLayer
+          scan={scan}
+          loopKeys={scans.map((s) => s.key)}
+          palette={palette}
+          visible={siteMode && !inFuture}
+          describe={describe}
+        />
+        <ForecastLayer
+          run={run.data}
+          kind={kind}
+          frames={frames}
+          current={futureIndex}
+          playing={playing}
+          onLoaded={onFramesLoaded}
+        />
         <GeoLayer
           id="range-rings"
-          data={siteMode ? ringData : null}
+          data={siteMode && !inFuture ? ringData : null}
           below="labels"
           line={{ 'line-color': 'rgba(151,165,179,0.45)', 'line-width': 1, 'line-dasharray': [3, 3] }}
         />
         <WatchLayer products={watches.data} visible now={now} timeZone={tz} />
         <WarningLayer alerts={warnings.data?.alerts} now={now} timeZone={tz} />
-        <StormLayer tracks={tracks} tvs={tvs} meso={meso} place={place} where={where} wind={settings.wind} timeZone={tz} visible={siteMode} />
+        <StormLayer
+          tracks={tracks}
+          tvs={tvs}
+          meso={meso}
+          place={place}
+          where={where}
+          wind={settings.wind}
+          timeZone={tz}
+          visible={siteMode && !inFuture}
+        />
       </WxMap>
 
       <div className="radar__top">
@@ -335,8 +431,20 @@ export default function RadarScreen() {
             <span className="radar__site-name">National mosaic</span>
           </span>
         )}
-        {latestTime && <span className={`radar__age${ageClass}`}>Latest {age(latestTime, now)}</span>}
+        {inFuture && run.data ? (
+          <span className={`radar__age${runClass}`}>Model run {age(run.data, now)}</span>
+        ) : (
+          latestTime && <span className={`radar__age${ageClass}`}>Latest {age(latestTime, now)}</span>
+        )}
       </div>
+
+      {inFuture && run.data && (
+        <p className="radar__forecast" role="status">
+          <strong>Forecast</strong> from the HRRR model,{' '}
+          <span className={`radar__run${runClass}`}>run {clockTime(run.data, tz)}</span>. Shows where storms could be, not
+          radar.
+        </p>
+      )}
 
       {picking && siteMode && (
         <div className="radar__sites" role="dialog" aria-label="Choose a radar">
@@ -364,11 +472,12 @@ export default function RadarScreen() {
 
       <section ref={panelRef} className={`radar__panel${compact ? ' radar__panel--compact' : ''}`} aria-label="Radar controls">
         {fold}
-        {!compact && (
+        {/* the product picks what the radar shows; the forecast is always the model's composite */}
+        {!compact && span === 'radar' && (
           <Segmented<Mode> legend="Radar product" hideLegend name="radar-mode" value={mode} options={MODES} onChange={setMode} />
         )}
 
-        {!compact && siteMode && tilts.data && tilts.data.length > 1 && (
+        {!compact && siteMode && !inFuture && tilts.data && tilts.data.length > 1 && (
           <div className="radar__tilts">
             <Segmented<string>
               legend="Elevation"
@@ -385,8 +494,8 @@ export default function RadarScreen() {
           <button
             className="radar__play"
             onClick={() => setPlaying(!playing)}
-            disabled={times.length < 2}
-            aria-label={playing ? 'Pause the loop' : 'Play the loop'}
+            disabled={(inFuture ? frames.length : pastCount) < 2}
+            aria-label={playing ? 'Pause the loop' : inFuture ? 'Play the forecast' : 'Play the loop'}
           >
             {playing ? (
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -399,27 +508,93 @@ export default function RadarScreen() {
               </svg>
             )}
           </button>
+          <div className="radar__span">
+            <Segmented<Span> legend="Show" hideLegend name="radar-span" value={span} options={SPANS} onChange={chooseSpan} />
+          </div>
+          <span className="radar__time">
+            {awaitingForecast
+              ? forecastProblem
+                ? 'No forecast'
+                : 'Loading'
+              : shownTime
+                ? clockTime(shownTime, tz)
+                : loading
+                  ? 'Loading'
+                  : ''}
+            {inFuture ? (
+              <span className="radar__ago radar__ago--forecast">{compact ? 'Forecast' : fromNow(shownTime, now)}</span>
+            ) : compact ? (
+              <span className="radar__ago">{siteMode ? info.name : 'Mosaic'}</span>
+            ) : (
+              shownTime && current !== pastLast && !awaitingForecast && <span className="radar__ago">{age(shownTime, now)}</span>
+            )}
+          </span>
           <Scrubber
             times={times}
-            liveIndex={liveScan ? times.length - 1 : undefined}
+            futureFrom={frames.length ? pastCount : undefined}
+            liveIndex={liveScan ? pastLast : undefined}
             index={current}
             onChange={(i) => {
               setPlaying(false);
-              setIndex(i === last ? -1 : i);
+              if (i >= pastCount) setFuture(i - pastCount);
+              else {
+                setFuture(null);
+                setPastIndex(i === pastLast ? -1 : i);
+              }
             }}
-            label={shownTime ? clockTime(shownTime, tz) : 'loading'}
+            label={timeLabel}
           />
-          <span className="radar__time">
-            {shownTime ? clockTime(shownTime, tz) : loading ? 'Loading' : ''}
-            {compact ? (
-              <span className="radar__ago">{siteMode ? info.name : 'Mosaic'}</span>
-            ) : (
-              shownTime && current !== last && <span className="radar__ago">{age(shownTime, now)}</span>
-            )}
-          </span>
         </div>
 
-        {compact ? null : siteMode ? (
+        {compact ? null : future != null ? (
+          <>
+            <div className="radar__fcopts">
+              <Segmented<'6' | '12'>
+                legend="How far ahead"
+                hideLegend
+                name="radar-ahead"
+                value={String(ahead) as '6' | '12'}
+                options={[
+                  ['6', 'Next 6 hours'],
+                  ['12', 'Next 12 hours'],
+                ]}
+                onChange={(v) => {
+                  // the frames are a different set, so start from the first
+                  setFuture(0);
+                  updateSettings({ radarAhead: v === '12' ? 12 : 6 });
+                }}
+              />
+              <Segmented<ForecastKind>
+                legend="Colors"
+                hideLegend
+                name="radar-colors"
+                value={kind}
+                options={[
+                  ['REFD', 'Radar colors'],
+                  ['REFP', 'Rain and snow'],
+                ]}
+                onChange={(v) => updateSettings({ radarColors: v })}
+              />
+            </div>
+            {kind === 'REFP' ? (
+              <div className="ptype" role="group" aria-labelledby="ptype-h">
+                <span id="ptype-h" className="colorbar__title ptype__title">
+                  What’s falling, light to heavy
+                </span>
+                {PRECIP_TYPES.map((t) => (
+                  <span key={t.name} className="ptype__item">
+                    <span className="ptype__name">{t.name}</span>
+                    <span className="ptype__ramp" style={{ background: rampGradient(t.colors) }} aria-hidden="true" />
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="radar__note">
+                The model’s simulated radar, in radar colors. Frames are {ahead === 6 ? '15 minutes' : 'an hour'} apart.
+              </p>
+            )}
+          </>
+        ) : siteMode ? (
           <div className="colorbar">
             <span className="colorbar__title">
               {info.name}
@@ -446,7 +621,8 @@ export default function RadarScreen() {
           </p>
         )}
 
-        {problem && <p className="problem">{problem}. Trying again every minute.</p>}
+        {problem && !inFuture && <p className="problem">{problem}. Trying again every minute.</p>}
+        {forecastProblem && <p className="problem">{forecastProblem}. Trying again every 5 minutes.</p>}
         {!compact && (
           <a className="radar__classic" href="/classic/">
             Classic radar
