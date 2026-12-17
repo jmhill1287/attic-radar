@@ -8,17 +8,20 @@ interface Props {
   valid: Date | undefined;
   frame: number;
   visible: boolean;
+  /** load only the newest frame (a still picture, not a loop) */
+  latestOnly?: boolean;
 }
 
-export function MosaicLayer({ valid, frame, visible }: Props) {
+export function MosaicLayer({ valid, frame, visible, latestOnly = false }: Props) {
   const ctx = useWxMap();
   const validKey = valid?.getTime();
+  const minutesList = latestOnly ? [0] : MOSAIC_MINUTES;
 
   useEffect(() => {
     if (!ctx || !valid || !visible) return;
     const { map } = ctx;
-    const ids = MOSAIC_MINUTES.map((m) => `mosaic-${m}`);
-    MOSAIC_MINUTES.forEach((minutes, i) => {
+    const ids = minutesList.map((m) => `mosaic-${m}`);
+    minutesList.forEach((minutes, i) => {
       map.addSource(ids[i], {
         type: 'raster',
         tiles: [mosaicTiles(minutes, valid)],
@@ -49,15 +52,16 @@ export function MosaicLayer({ valid, frame, visible }: Props) {
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ctx, validKey, visible]);
+  }, [ctx, validKey, visible, latestOnly]);
 
   useEffect(() => {
     if (!ctx || !visible) return;
-    MOSAIC_MINUTES.forEach((m, i) => {
+    minutesList.forEach((m, i) => {
       const id = `mosaic-${m}`;
       if (ctx.map.getLayer(id)) ctx.map.setPaintProperty(id, 'raster-opacity', i === frame ? 0.85 : 0);
     });
-  }, [ctx, frame, visible, validKey]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ctx, frame, visible, validKey, latestOnly]);
 
   return null;
 }

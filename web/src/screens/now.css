@@ -114,6 +114,11 @@
 .status__sender {
   font-weight: 400;
 }
+.status__storm {
+  margin-top: 8px;
+  font-size: var(--t-18);
+  line-height: 1.4;
+}
 .status__tags {
   display: flex;
   flex-wrap: wrap;
@@ -163,6 +168,85 @@
   content: '·';
   margin-right: 10px;
   color: var(--mist);
+}
+
+/* ── during a severe event ──────────────────────────────────────────── */
+
+.now__switch .choice {
+  margin: 0;
+}
+.now__switch .choice__option span {
+  min-width: 0;
+}
+
+/* after an event: the screen went back by itself, and says so */
+.now__ended {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--shelf);
+}
+
+/* the way into severe mode, edged in the warning's color */
+.now__open-severe {
+  display: grid;
+  gap: 4px;
+  padding: 16px 20px;
+  border: 3px solid;
+  border-radius: 12px;
+  background: var(--shelf);
+  text-decoration: none;
+}
+.now__open-severe:hover {
+  background: var(--shaft);
+}
+.now__open-severe-title {
+  font-family: var(--font-figure);
+  font-size: var(--t-36);
+  font-weight: 800;
+  line-height: 1;
+}
+.now__open-severe-sub {
+  color: var(--mist);
+}
+
+.radarcard__map {
+  cursor: pointer;
+}
+.radarcard__map .wxmap {
+  height: 240px;
+}
+/* a picture of the map: taps go to the card, not the map */
+.radarcard__map .wxmap__canvas {
+  pointer-events: none;
+}
+/* credited in text under the map instead */
+.radarcard__map .maplibregl-ctrl-attrib {
+  display: none;
+}
+.radarcard__credits {
+  margin-top: 8px;
+}
+.radarcard__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 10px;
+}
+
+.now__more {
+  align-self: flex-start;
+}
+
+@media (min-width: 900px) {
+  .radarcard__map .wxmap {
+    height: 320px;
+  }
 }
 
 /* watch mode: get ready while there's time, edged in the watch's or SPC risk's color */
@@ -236,6 +320,13 @@
 }
 .nowcard__feels {
   color: var(--mist);
+}
+/* the severe layout's smaller version */
+.nowcard--compact .nowcard__temp {
+  font-size: var(--t-60);
+}
+.nowcard--compact .nowcard__sky {
+  font-size: var(--t-18);
 }
 .nowcard__summary {
   max-width: 46ch;

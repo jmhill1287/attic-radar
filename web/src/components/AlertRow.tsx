@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
-import type { AlertView } from '../data/alerts';
+import { alertEnd, type AlertView } from '../data/alerts';
 import { untilTime } from '../lib/format';
+
+export { alertEnd };
 
 /** The issued NWS text, with "What to do" first. Shown as issued, never rewritten. */
 export function AlertText({ view }: { view: AlertView }) {
@@ -22,10 +24,6 @@ export function AlertText({ view }: { view: AlertView }) {
       </p>
     </div>
   );
-}
-
-export function alertEnd(v: AlertView) {
-  return v.alert.ends ?? v.alert.expires;
 }
 
 interface RowProps {

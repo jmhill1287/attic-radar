@@ -2,8 +2,11 @@ import { useState } from 'react';
 import { rankAlerts } from '../data/alerts';
 import type { Alerts } from '../data/nws';
 import { untilTime } from '../lib/format';
+import { timeLeft } from '../lib/severe';
+import type { Home } from '../lib/settings';
 import { AlertRow, AlertText, alertEnd } from './AlertRow';
 import { Freshness } from './Freshness';
+import { useArrival } from './StormEta';
 
 interface Props {
   data: Alerts | undefined;
@@ -13,14 +16,17 @@ interface Props {
   timeZone?: string;
   /** "home", or the short name of another place being looked at */
   where: string;
+  /** the severe layout: add the time left and when the warned storm reaches home */
+  severe?: { home: Home };
 }
 
 /** The first thing on screen: is anything in effect for home right now? */
-export function StatusBand({ data, error, checkedAt, now, timeZone, where }: Props) {
+export function StatusBand({ data, error, checkedAt, now, timeZone, where, severe }: Props) {
   const [open, setOpen] = useState<string | null>(null);
   const views = data ? rankAlerts(data.alerts) : [];
   const lead = views[0];
   const others = views.slice(1);
+  const arrival = useArrival(severe ? lead : null, severe?.home ?? null, now, timeZone);
 
   if (!data) {
     // unknown alert state stays big: it matters as much as an alert would
@@ -58,9 +64,20 @@ export function StatusBand({ data, error, checkedAt, now, timeZone, where }: Pro
       <div className="status status--alert" style={{ background: lead.color, color: lead.ink }}>
         <p className="status__title">{lead.title}</p>
         <p className="status__until">
-          Until {untilTime(alertEnd(lead), now, timeZone)}
+          {severe ? (
+            <span>
+              {timeLeft(alertEnd(lead), now)}, until {untilTime(alertEnd(lead), now, timeZone)}
+            </span>
+          ) : (
+            <span>Until {untilTime(alertEnd(lead), now, timeZone)}</span>
+          )}
           <span className="status__sender">{lead.alert.sender}</span>
         </p>
+        {arrival && (
+          <p className="status__storm">
+            <strong>{arrival.headline}.</strong> {arrival.sub.replace(/\.$/, '')}.
+          </p>
+        )}
         {lead.tags.length > 0 && (
           <ul className="status__tags">
             {lead.tags.map((t) => (

@@ -4,55 +4,16 @@ import { useState } from 'react';
 import { AlertRow, alertEnd } from '../components/AlertRow';
 import { Checklist } from '../components/Checklist';
 import { Freshness } from '../components/Freshness';
+import { StormEta } from '../components/StormEta';
 import type { AlertView } from '../data/alerts';
 import { endPractice } from '../data/practice';
 import { usePoint } from '../data/queries';
 import { SHELTER_STEPS } from '../lib/checklist';
-import { clockTime, kmhToUnit, untilTime, WIND_LABEL } from '../lib/format';
+import { untilTime } from '../lib/format';
 import { useNow } from '../lib/hooks';
 import { timeLeft, useHomeSevere, useWakeLock } from '../lib/severe';
-import { backHome, usePlace, useSettings, type Home } from '../lib/settings';
-import { approachHome, compassWord, parseMotion } from '../lib/stormMotion';
+import { backHome, usePlace } from '../lib/settings';
 import './severe.css';
-
-function StormEta({ view, home, now, timeZone }: { view: AlertView; home: Home; now: Date; timeZone?: string }) {
-  const settings = useSettings();
-  const motion = parseMotion(view.alert.parameters.eventMotionDescription?.[0]);
-  const approach = motion && approachHome(motion, home);
-  if (!motion || !approach) return null;
-
-  const minutes = Math.round((approach.at.getTime() - now.getTime()) / 60_000);
-  const at = clockTime(approach.at, timeZone);
-  const when = minutes <= 1 ? 'any minute now' : `in about ${minutes} min`;
-  const miles = Math.round(approach.miles);
-  let headline: string;
-  let sub: string;
-  if (minutes < -2) {
-    headline = 'Projected to be past home';
-    sub = `Its closest point to home was around ${at}. Stay sheltered until the warning ends.`;
-  } else if (approach.side == null) {
-    headline = `Reaches home around ${at}`;
-    sub = when[0].toUpperCase() + when.slice(1);
-  } else {
-    headline = `Closest to home around ${at}`;
-    sub = `About ${miles} mile${miles === 1 ? '' : 's'} to the ${approach.side}, ${when}`;
-  }
-  const speed = Math.round(kmhToUnit(motion.kmh, settings.wind));
-
-  return (
-    <section className="severe__eta" aria-labelledby="eta-h">
-      <h2 id="eta-h" className="section-title">
-        The storm
-      </h2>
-      <p className="severe__eta-headline">{headline}</p>
-      <p className="severe__eta-sub">{sub}</p>
-      <p className="fresh severe__eta-how">
-        Moving {compassWord(motion.bearing)} at {speed} {WIND_LABEL[settings.wind]}. An estimate from where NWS placed
-        the storm at {clockTime(motion.time, timeZone)}, if it keeps the same speed and direction.
-      </p>
-    </section>
-  );
-}
 
 function WarningText({ view }: { view: AlertView }) {
   const [open, setOpen] = useState(false);

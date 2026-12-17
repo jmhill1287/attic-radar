@@ -81,13 +81,16 @@ interface HourlyProps {
   error: Error | null;
   settings: Settings;
   now: Date;
+  /** how many hours, counting the one under way */
+  count?: number;
+  title?: string;
 }
 
-export function HourlyStrip({ e, updated, error, settings, now }: HourlyProps) {
-  const hours = e ? hoursFrom(e.hours, now, 48) : [];
+export function HourlyStrip({ e, updated, error, settings, now, count = 48, title = 'Hourly' }: HourlyProps) {
+  const hours = e ? hoursFrom(e.hours, now, count) : [];
   return (
     <section className="hourly" aria-labelledby="hourly-h">
-      <h2 id="hourly-h" className="section-title">Hourly</h2>
+      <h2 id="hourly-h" className="section-title">{title}</h2>
       {!e || !hours.length ? (
         <Loading error={error} what="the hourly forecast" />
       ) : (

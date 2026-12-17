@@ -1,5 +1,6 @@
 // Ranking and presentation of NWS alerts: which one leads, what color it is, and
 // the impact tags NWS puts in the CAP parameters.
+import { distanceToKm } from '../lib/geo';
 import { ALERT_COLORS } from './alertColors';
 import type { Alert } from './nws';
 
@@ -124,4 +125,22 @@ export function viewAlert(a: Alert): AlertView {
 
 export function rankAlerts(alerts: Alert[]): AlertView[] {
   return alerts.map(viewAlert).sort((x, y) => x.rank - y.rank || y.alert.sent.getTime() - x.alert.sent.getTime());
+}
+
+/** When an alert stops being in effect: the event's end, else when the message expires. */
+export function alertEnd(v: AlertView) {
+  return v.alert.ends ?? v.alert.expires;
+}
+
+const KM_PER_MILE = 1.609344;
+
+/** Miles from a place to the nearest edge of an alert's area (0 inside it), or Infinity when it has no outline. */
+export function milesFrom(v: AlertView, place: { lat: number; lon: number }) {
+  return v.alert.geometry ? distanceToKm(v.alert.geometry, place.lon, place.lat) / KM_PER_MILE : Infinity;
+}
+
+/** "Davidson, TN; Cheatham, TN; …" → the first three, and how many more */
+export function shortArea(areaDesc: string) {
+  const parts = areaDesc.split(';').map((s) => s.trim());
+  return parts.length > 3 ? `${parts.slice(0, 3).join(', ')} and ${parts.length - 3} more` : parts.join(', ');
 }

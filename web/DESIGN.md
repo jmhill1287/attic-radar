@@ -5,7 +5,7 @@ The app is read in a hurry, sometimes half-awake at 2 AM with a storm coming. Ev
 ## Rules
 
 1. **Hue means hazard.** The interface is gray-blue and white. Every color on screen is a weather convention: SPC risk categories, NWS hazard colors, the EPA's air quality colors. If something is colorful, the weather made it so. Don't add brand or decorative color. One exception: the 10-day bars use the weather-map temperature ramp (violet and blue for cold, through green and yellow, to red for hot), `src/lib/tempColor.ts`. Temperature colors are a weather convention too, and only those bars use them.
-2. **State first when it matters.** The alert line is always the first thing under the place name. When nothing is in effect it's one quiet line ("No alerts for home · checked just now") and the weather leads with a big temperature. A warning fills the band with its NWS color. (Phase 10 adds the severe layout that takes over the whole screen.)
+2. **State first when it matters.** The alert line is always the first thing under the place name. When nothing is in effect it's one quiet line ("No alerts for home · checked just now") and the weather leads with a big temperature. A warning fills the band with its NWS color. During a watch or warning for severe storms, the whole Now screen turns to the severe layout (below).
 3. **Every reading has an age.** Each section shows when its data was made or checked, turning amber and then red as it gets old (`Freshness`).
 4. **Calm stays calm.** No motion except in response to a tap.
 5. **Use NWS words.** Alert text is shown as issued; the app only highlights it ("What to do" first).
@@ -39,6 +39,17 @@ Weather colors live with their data: SPC categories in `src/data/spc.ts`, NWS ha
 - The 10-day bars: the whole bar is the coldest low to the warmest high of the 10 days, and the bright part is that day's low to high, colored by temperature. A white dot on today's bar is the temperature now. One caption under the heading says so.
 - Severe storms: one line on quiet days, linked to the Outlook. The risk ladder appears from Marginal, and moves up under right now from Slight.
 - The next-hour chart is minute by minute from Pirate Weather (home only), or 15-minute steps for 2 hours from Open-Meteo. Bars are on a log scale with NWS's light / moderate / heavy rain rates marked.
+
+## Now screen modes (`lib/homeMode.ts`)
+
+- **Calm:** nothing in effect. The everyday layout, with the one quiet alert line.
+- **Heads-up:** an advisory, a watch or warning that isn't for severe storms (Wind Advisory, Winter Storm Warning, Flood Watch), or SPC Marginal+ today. The everyday layout, with the alert in its NWS color or the "Be ready" card on top.
+- **Severe:** a Tornado, Severe Thunderstorm, Flash Flood or Extreme Wind warning, or a Tornado or Severe Thunderstorm watch, for home. Practice warnings count. An Enhanced or High risk day with no watch is still a heads-up.
+- The severe layout, top to bottom on phones: the band (with time left and when the warned storm reaches home), the layout switch, "Open severe mode" when there's a warning to shelter from (or "Be ready" during a watch), a radar card, the risk ladder, warnings within 50 miles, the forecasters' notes, then right now and the next 12 hours, with 10 days and details folded. On wide screens radar, risk and nearby warnings are the left column.
+- The radar card is a still picture of the newest mosaic with warnings and watches; tapping it opens Radar. Its credits sit under it, since they'd cover a third of a map that small. It loads MapLibre only when the severe layout shows.
+- The switch ("Severe weather" / "Everyday weather") shows only during a severe event. The choice lasts until the event ends; a new watch or warning brings the severe layout back.
+- When the last watch or warning ends, the screen goes back to everyday weather by itself and says so ("Tornado Watch ended at 9:00 PM."), for 3 hours or until OK.
+- The severe layout is only for home. Another place always gets the everyday layout; home's warning stays in the bar above it (rule 6).
 
 ## Maps (`src/map/`)
 

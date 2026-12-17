@@ -19,10 +19,12 @@ interface Props {
   settings: Settings;
   now: Date;
   timeZone?: string;
+  /** smaller, for the severe layout */
+  compact?: boolean;
 }
 
 /** The top of a calm day: how warm it is, the sky, today's high and low, and what's next. */
-export function NowCard({ obs, obsError, current, currentFetched, today, summary, settings, now, timeZone }: Props) {
+export function NowCard({ obs, obsError, current, currentFetched, today, summary, settings, now, timeZone, compact = false }: Props) {
   const t = (c: number | null | undefined) => (c == null ? null : cToUnit(c, settings.temp));
   const measured = obs?.tempC != null;
   const tempC = measured ? obs!.tempC : current?.tempC;
@@ -42,8 +44,10 @@ export function NowCard({ obs, obsError, current, currentFetched, today, summary
   const feels = measured ? (obs!.feelsLikeC ?? obs!.tempC) : current?.feelsLikeC;
 
   return (
-    <section className="nowcard" aria-labelledby="nowcard-h">
-      <h2 id="nowcard-h" className="sr-only">Right now</h2>
+    <section className={`nowcard${compact ? ' nowcard--compact' : ''}`} aria-labelledby="nowcard-h">
+      <h2 id="nowcard-h" className={compact ? 'section-title' : 'sr-only'}>
+        Right now
+      </h2>
       <div className="nowcard__main">
         <p className="nowcard__temp">{temp(t(tempC))}</p>
         <div className="nowcard__side">

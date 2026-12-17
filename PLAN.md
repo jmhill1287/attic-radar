@@ -441,24 +441,28 @@ Notes from building it:
 - NWS's forecast covers 7 days, so days 8–10 are always Open-Meteo's, and the stamp under the list says so.
 - The 12-hour strip's wind column is gone; wind is in the details tiles and in each day's text.
 
-### Phase 10: The home screen follows the weather (item 2)
-- [ ] `web/src/lib/homeMode.ts` turns `useHomeSevere()` into one of three modes, with the reason:
+### Phase 10: The home screen follows the weather (item 2) (done)
+- [x] `web/src/lib/homeMode.ts` turns home's alerts and today's SPC risk into one of three modes:
   - **calm:** nothing in effect
   - **heads-up:** an advisory, or a watch or warning that isn't for severe storms (Wind Advisory, Winter Storm Warning, Heat Advisory, Flood Watch), or SPC Marginal+ today. Everyday layout, with the alert card in its NWS color, or the "Be ready" card, on top.
-  - **severe:** as chosen in decision 1
-- [ ] Severe layout on Now:
-  1. The status band in the warning's color, with time left and the storm's arrival (from severe mode)
-  2. "Open severe mode"
-  3. A small radar card: the latest mosaic and warnings around home. Tapping it opens Radar.
+  - **severe:** as chosen in decision 1. Alerts NWS still lists after their end time don't count.
+- [x] Severe layout on Now:
+  1. The status band in the warning's color, with time left and the storm's arrival (shared with severe mode, `components/StormEta.tsx`)
+  2. "Open severe mode", edged in the warning's color, when there's a warning to shelter from. During a watch, the "Be ready" card instead.
+  3. A small radar card (`components/RadarCard.tsx`): the newest mosaic, with warnings and watches around home. Tapping it opens Radar. It loads on its own, so calm days don't load MapLibre.
   4. The risk ladder
-  5. Warnings within 50 miles
-  6. The HWO
-  7. A compact weather strip (now and the next 12 hours), with the rest folded below
-- [ ] A switch at the top of either layout ("Show everyday weather" / "Show severe weather"), remembered until the event ends
-- [ ] When the last watch or warning ends, switch back by itself and say so ("Tornado Watch ended at 9:00 PM")
-- [ ] No changes to: severe mode (`#/severe`), the warning bar on every screen, Wake Lock, faster polling, Home Assistant links
-- [ ] Check it with Settings > Practice and with `#/?demo=alerts`
-- **Done when:** a practice warning switches Now to the severe layout without a tap, and it returns to everyday weather by itself when practice ends.
+  5. Warnings within 50 miles (`components/NearbyWarnings.tsx`)
+  6. The HWO (or the AFD where the office doesn't publish one)
+  7. A compact weather strip (now and the next 12 hours), with 10 days and details folded below
+- [x] A switch under the band ("Severe weather" / "Everyday weather"), remembered until the event ends. A new watch or warning for home brings the severe layout back.
+- [x] When the last watch or warning ends, switch back by itself and say so ("Tornado Watch ended at 9:00 PM.", or "Practice ended at …"). The note stays 3 hours, or until OK.
+- [x] No changes to: severe mode (`#/severe`), the warning bar on every screen, Wake Lock, faster polling, Home Assistant links
+- [x] Check it with Settings > Practice and with `#/?demo=alerts`
+- **Done when:** a practice warning switches Now to the severe layout without a tap, and it returns to everyday weather by itself when practice ends. (Checked on phone and desktop sizes: practice switched the layout, the band showed "Reaches home around 11:51 AM. In about 7 min.", the radar card showed the practice warning around home, and ending practice brought back everyday weather with "Practice ended at 11:45 AM.")
+
+Notes from building it:
+- The severe layout is only for home. Another place always gets the everyday layout, with home's warning in the bar above it.
+- The demo alerts' storm track is from 2023, so their arrival line says "past home". Practice moves the track to now.
 
 ### Phase 11: Compare forecasts (item 4)
 - [ ] A "Forecasts compared" card on Now:

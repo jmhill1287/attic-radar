@@ -94,9 +94,22 @@ interface Props {
   attribution?: 'bottom-right' | 'top-right';
   /** the map shares a scrolling page; on narrow screens a one-finger drag scrolls the page instead of the map */
   pageScroll?: boolean;
+  /** false for a picture of the map that can't be moved or tapped (the Now screen's radar card) */
+  interactive?: boolean;
 }
 
-export function WxMap({ home, place = home, homeZoom = 5.2, className, label, children, focus, attribution = 'bottom-right', pageScroll = false }: Props) {
+export function WxMap({
+  home,
+  place = home,
+  homeZoom = 5.2,
+  className,
+  label,
+  children,
+  focus,
+  attribution = 'bottom-right',
+  pageScroll = false,
+  interactive = true,
+}: Props) {
   const container = useRef<HTMLDivElement>(null);
   const [ctx, setCtx] = useState<MapContextValue | null>(null);
   const registry = useRef(new Map<string, Registered>());
@@ -109,6 +122,7 @@ export function WxMap({ home, place = home, homeZoom = 5.2, className, label, ch
       center: place ? ([place.lon, place.lat] as LngLatLike) : undefined,
       zoom: place ? homeZoom : undefined,
       maxPitch: 0,
+      interactive,
       dragRotate: false,
       touchPitch: false,
       // on phones the map sits inside a scrolling page: one finger scrolls the page, two move the map

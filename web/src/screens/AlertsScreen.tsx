@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { AlertRow } from '../components/AlertRow';
 import { Freshness } from '../components/Freshness';
-import { rankAlerts, type AlertView } from '../data/alerts';
+import { milesFrom, rankAlerts, shortArea, type AlertView } from '../data/alerts';
 import { useAlerts, usePoint, useStateAlerts, useWarnings, useWatches } from '../data/queries';
-import { bounds, distanceToKm } from '../lib/geo';
+import { bounds } from '../lib/geo';
 import { useNow } from '../lib/hooks';
 import { usePlace } from '../lib/settings';
 import { WarningLayer, WatchLayer } from '../map/layers';
@@ -11,7 +11,6 @@ import { WxMap } from '../map/WxMap';
 import './outlook.css';
 
 const NEAR_MILES = 100;
-const KM_PER_MILE = 1.609344;
 
 const STATE_NAMES: Record<string, string> = {
   AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut',
@@ -23,11 +22,6 @@ const STATE_NAMES: Record<string, string> = {
   SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington',
   WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming', PR: 'Puerto Rico',
 };
-
-function shortArea(areaDesc: string) {
-  const parts = areaDesc.split(';').map((s) => s.trim());
-  return parts.length > 3 ? `${parts.slice(0, 3).join(', ')} and ${parts.length - 3} more` : parts.join(', ');
-}
 
 export default function AlertsScreen() {
   const { home, place, where } = usePlace();
@@ -47,8 +41,7 @@ export default function AlertsScreen() {
   const forHome = rankAlerts(homeAlerts.data?.alerts ?? []);
   const homeIds = new Set(forHome.map((v) => v.alert.id));
 
-  const milesFromHome = (v: AlertView) =>
-    place && v.alert.geometry ? distanceToKm(v.alert.geometry, place.lon, place.lat) / KM_PER_MILE : Infinity;
+  const milesFromHome = (v: AlertView) => (place ? milesFrom(v, place) : Infinity);
   const near = rankAlerts((warnings.data?.alerts ?? []).filter((a) => !homeIds.has(a.id))).filter(
     (v) => milesFromHome(v) <= NEAR_MILES,
   );
