@@ -33,12 +33,20 @@ Weather colors live with their data: SPC categories in `src/data/spc.ts`, NWS ha
 
 ## Now screen, calm days (`screens/NowScreen.tsx`)
 
-- Top to bottom on phones: the alert line, right now (temperature, sky, today's high and low, feels-like, a one-line summary), the next hour when rain or snow is due within 2 hours, 48 hours, 10 days, severe storms, details, the forecaster's notes. On wide screens the forecast is the left column and severe storms, details and notes the right.
+- Top to bottom on phones: the alert line, right now (temperature, sky, today's high and low, feels-like, a one-line summary), the next hour when rain or snow is due within 2 hours, 48 hours, 10 days, severe storms, details, forecasts compared, the forecaster's notes. On wide screens the forecast is the left column and severe storms, details, the comparison and notes the right.
 - The forecast is NWS's where it has one (a forecaster checked it), filled in from Open-Meteo for UV, sunrise and sunset and days 8–10 (`data/forecast/everyday.ts`). Each section's stamp names its source.
 - Weather icons are one-color line icons (Lucide, `components/WxIcon.tsx`) in the text color. A day's icon only shows rain or snow when the source gives it at least a 20% chance. Rain and snow on the same day show as a wintry mix.
 - The 10-day bars: the whole bar is the coldest low to the warmest high of the 10 days, and the bright part is that day's low to high, colored by temperature. A white dot on today's bar is the temperature now. One caption under the heading says so.
 - Severe storms: one line on quiet days, linked to the Outlook. The risk ladder appears from Marginal, and moves up under right now from Slight.
 - The next-hour chart is minute by minute from Pirate Weather (home only), or 15-minute steps for 2 hours from Open-Meteo. Bars are on a log scale with NWS's light / moderate / heavy rain rates marked.
+
+## Forecasts compared (`components/CompareCard.tsx`, `screens/ForecastsScreen.tsx`)
+
+- The card gives today's and tomorrow's high, low and rain chance as the middle value (median) of the counted forecasts, big, with their range small under it. One sentence says how far apart they are; when they're more than 5 °F (3 °C) apart it names the forecasts at each end ("19° (GEM) to 34° (ICON)"), so one forecast off on its own is easy to see.
+- Counting follows decision 3: each underlying model once. NBM and Open-Meteo's blend are shown, marked "not counted". HRRR counts for its first 18 hours, so it sits out whole days.
+- For today, rain chance and amounts count only the hours still ahead; a wet morning shouldn't make a dry afternoon read 100%.
+- The 48-hour chart has no colored lines (rule 1): every forecast is a thin gray line, the counted range is shaded, the middle value is the bold white line. A crosshair (pointer, tap, or the arrow keys) lists every forecast's value at that hour, highest first, and buttons under the chart pick out one forecast's line. The day table is the chart's table view.
+- Attribution sits at the foot of the compare screen: NWS, Open-Meteo (CC BY 4.0) for the models, "Powered by Pirate Weather" and "Includes weather data from Google" when those are shown.
 
 ## Now screen modes (`lib/homeMode.ts`)
 

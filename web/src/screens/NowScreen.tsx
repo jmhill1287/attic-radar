@@ -1,4 +1,5 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
+import { CompareCard } from '../components/CompareCard';
 import { Details } from '../components/Details';
 import { DailyList, HourlyStrip } from '../components/Forecasts';
 import { HomePicker } from '../components/HomePicker';
@@ -15,6 +16,7 @@ import { nextHour, summaryLine, totals } from '../data/forecast/everyday';
 import {
   useAirQuality,
   useAlerts,
+  useComparison,
   useEveryday,
   useObservation,
   useOfficeText,
@@ -60,6 +62,7 @@ export function NowScreen() {
   const trend = usePressureTrend(obs.data?.stationId);
   const air = useAirQuality(place);
   const wx = useEveryday(place);
+  const cmp = useComparison(place);
   const office = useOfficeText(point.data);
 
   // the summary and next-hour chart only change with the data or the minute
@@ -269,6 +272,7 @@ export function NowScreen() {
               now={now}
               timeZone={tz}
             />
+            <CompareCard cmp={cmp} settings={settings} now={now} timeZone={tz} />
             <OfficeText text={office.data} error={office.error as Error | null} now={now} timeZone={tz} />
           </div>
         </div>

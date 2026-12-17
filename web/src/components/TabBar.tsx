@@ -7,7 +7,7 @@ const svg = (children: ReactNode) => (
   </svg>
 );
 
-type TabRoute = Exclude<Route, 'severe'>;
+type TabRoute = Exclude<Route, 'severe' | 'forecasts'>;
 
 const icon: Record<TabRoute, ReactNode> = {
   now: svg(

@@ -786,3 +786,50 @@
   color: var(--mist);
   font-size: var(--t-14);
 }
+
+/* ── forecasts compared ────────────────────────────────────────────── */
+
+.compare__table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 12px;
+}
+.compare__table th,
+.compare__table td {
+  padding: 8px 8px 8px 0;
+  text-align: left;
+  vertical-align: baseline;
+}
+.compare__table thead th {
+  color: var(--mist);
+  font-weight: 400;
+}
+.compare__table tbody th {
+  font-weight: 700;
+}
+.compare__table tbody tr + tr > * {
+  border-top: 1px solid var(--shaft);
+}
+.compare__mid {
+  font-family: var(--font-figure);
+  font-size: var(--t-36);
+  font-weight: 700;
+  line-height: 1;
+}
+.compare__range {
+  display: block;
+  color: var(--mist);
+  font-size: var(--t-14);
+}
+.compare__cell--rain {
+  font-size: var(--t-18);
+  font-weight: 600;
+}
+.compare__agree {
+  margin-bottom: 6px;
+  font-size: var(--t-18);
+  font-weight: 600;
+}
+.compare__open {
+  margin-top: 14px;
+}

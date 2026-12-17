@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import type { SourceId } from '../data/forecast/types';
 
 export interface Home {
   lat: number;
@@ -19,12 +20,14 @@ export interface Settings {
   recent: Home[];
   /** the radar's control panel: everything, or just the loop so more map shows */
   radarControls: 'full' | 'compact';
+  /** forecast sources turned off in Settings: hidden from the comparison and left out of its middle value */
+  forecastOff: SourceId[];
 }
 
 const KEY = 'home-weather.settings.v1';
 const SERVER_KEY = 'home-weather.server-home.v1';
 const SOURCES_KEY = 'home-weather.server-sources.v1';
-const DEFAULTS: Settings = { home: null, temp: 'F', wind: 'mph', recent: [], radarControls: 'full' };
+const DEFAULTS: Settings = { home: null, temp: 'F', wind: 'mph', recent: [], radarControls: 'full', forecastOff: [] };
 const MAX_RECENT = 5;
 
 function isHome(v: unknown): v is Home {
@@ -52,7 +55,12 @@ function write(key: string, value: unknown) {
 
 function loadSettings(): Settings {
   const saved = read<Partial<Settings>>(KEY) ?? {};
-  return { ...DEFAULTS, ...saved, recent: (saved.recent ?? []).filter(isHome) };
+  return {
+    ...DEFAULTS,
+    ...saved,
+    recent: (saved.recent ?? []).filter(isHome),
+    forecastOff: Array.isArray(saved.forecastOff) ? saved.forecastOff : [],
+  };
 }
 
 interface Store {

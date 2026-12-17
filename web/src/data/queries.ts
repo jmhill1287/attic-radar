@@ -1,9 +1,11 @@
 // One hook per data source, each with its own refresh rate.
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { roundCoord, usePlace, useServerSources, type Home } from '../lib/settings';
+import { roundCoord, usePlace, useServerSources, useSettings, type Home } from '../lib/settings';
 import { getAirQuality } from './airQuality';
 import { rankAlerts } from './alerts';
+import { withRestOfToday } from './forecast/compare';
+import { consensus, type Consensus } from './forecast/consensus';
 import { everyday, type Everyday } from './forecast/everyday';
 import { getKeyedForecast, KEYED_SOURCES, type KeyedSource } from './forecast/keyed';
 import { fromNws } from './forecast/nws';
@@ -379,4 +381,33 @@ export function useForecastSources(place: Home | null): ForecastSources {
   for (const s of KEYED_SOURCES) track(s, keyed[s]);
 
   return { forecasts, waiting, failed };
+}
+
+export interface Comparison extends ForecastSources {
+  /** the middle value of the counted sources, with their spread */
+  consensus: Consensus;
+  /** the sources shown: everything that answered, less those turned off in Settings; today's rain is from now on */
+  shown: SourceForecast[];
+  off: SourceId[];
+}
+
+/** Every forecast for a place, and what they say together (PLAN.md Phase 11). */
+export function useComparison(place: Home | null): Comparison {
+  const sources = useForecastSources(place);
+  const { forecastOff } = useSettings();
+  // sources drop out of the middle value after 6 hours; checking every 10 minutes is plenty
+  const bucket = Math.floor(Date.now() / 600_000);
+  const offKey = forecastOff.join(',');
+  const value = useMemo(() => {
+    const off = new Set(forecastOff);
+    const at = new Date(bucket * 600_000);
+    // today's rain counts only the hours still ahead
+    const forecasts = withRestOfToday(sources.forecasts, at);
+    return {
+      consensus: consensus(forecasts, at, { off }),
+      shown: forecasts.filter((f) => !off.has(f.source)),
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sources.forecasts, offKey, bucket]);
+  return { ...sources, ...value, off: forecastOff };
 }

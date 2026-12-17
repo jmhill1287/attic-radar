@@ -16,6 +16,7 @@ import { SevereScreen } from './screens/SevereScreen';
 const OutlookScreen = lazy(() => import('./screens/OutlookScreen'));
 const AlertsScreen = lazy(() => import('./screens/AlertsScreen'));
 const RadarScreen = lazy(() => import('./screens/RadarScreen'));
+const ForecastsScreen = lazy(() => import('./screens/ForecastsScreen'));
 
 export function App() {
   const route = useRoute();
@@ -66,10 +67,12 @@ export function App() {
           {route === 'radio' && <RadioScreen />}
           {route === 'settings' && <SettingsScreen />}
           {route === 'severe' && <SevereScreen />}
+          {route === 'forecasts' && <ForecastsScreen key={placeKey} />}
         </Suspense>
       </main>
       <PlayerBar />
-      <TabBar current={route} alertBadge={badge} />
+      {/* the comparison opens from Now, so Now stays lit */}
+      <TabBar current={route === 'forecasts' ? 'now' : route} alertBadge={badge} />
     </div>
   );
 }

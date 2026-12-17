@@ -10,9 +10,12 @@ export function useNow(everyMs = 15_000) {
   return now;
 }
 
-/** `severe` has no tab: it opens itself during a warning, and from a Home Assistant notification */
-export type Route = 'now' | 'radar' | 'outlook' | 'alerts' | 'radio' | 'settings' | 'severe';
-const ROUTES: Route[] = ['now', 'radar', 'outlook', 'alerts', 'radio', 'settings', 'severe'];
+/**
+ * `severe` has no tab: it opens itself during a warning, and from a Home Assistant notification.
+ * `forecasts` has none either: the Now screen's "Forecasts compared" card opens it.
+ */
+export type Route = 'now' | 'radar' | 'outlook' | 'alerts' | 'radio' | 'settings' | 'severe' | 'forecasts';
+const ROUTES: Route[] = ['now', 'radar', 'outlook', 'alerts', 'radio', 'settings', 'severe', 'forecasts'];
 
 function readRoute(): Route {
   const path = location.hash.replace(/^#\/?/, '').split('?')[0];

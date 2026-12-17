@@ -464,19 +464,24 @@ Notes from building it:
 - The severe layout is only for home. Another place always gets the everyday layout, with home's warning in the bar above it.
 - The demo alerts' storm track is from 2023, so their arrival line says "past home". Practice moves the track to now.
 
-### Phase 11: Compare forecasts (item 4)
-- [ ] A "Forecasts compared" card on Now:
-  - The consensus high and low for today and tomorrow
-  - The spread: "Sources agree within 3°", or "Sources disagree by 11°: 52° to 63°"
+### Phase 11: Compare forecasts (item 4) (done)
+- [x] A "Forecasts compared" card on Now (`components/CompareCard.tsx`), in the everyday layout after the details:
+  - The consensus high and low for today and tomorrow, with each range under it
+  - The spread: "Sources agree within 3° on the highs and lows", or "Sources disagree by 15° on tonight’s low: 19° (GEM) to 34° (ICON)"
   - The range of rain chances
-  - How many sources answered
-- [ ] A compare screen (`#/forecasts`, opened from the card):
-  - A table for each day: every source's high, low, rain chance, amount, and icon, with the consensus row
-  - An hourly temperature chart with one line per source and the spread shaded
-  - When each source was issued
-- [ ] Settings > Forecast sources: turn each source on or off. It also shows which keyed sources the server has, and how many of their free calls have been used this month.
-- [ ] Attribution: "Includes weather data from Google", MET Norway (CC BY 4.0), Open-Meteo, Pirate Weather
-- **Done when:** the card shows today's spread from at least four sources, and turning a source off changes it.
+  - How many forecasts are behind the numbers, and which are loading or didn't answer
+- [x] A compare screen (`#/forecasts`, opened from the card):
+  - A table for each of the next 10 days: every forecast's sky, high, low, rain chance and amount, with the middle value on top
+  - A 48-hour temperature chart (`components/TempChart.tsx`): one gray line per forecast, the counted range shaded, the middle value bold, and a crosshair that names each forecast's value
+  - When each forecast was issued (or fetched, where the source doesn't say)
+- [x] Settings > Forecast sources (`components/SourceSettings.tsx`): turn each one on or off. It also shows which keyed sources the server has, and how many of their free calls it has used this month.
+- [x] Attribution: NWS, Open-Meteo (CC BY 4.0), "Powered by Pirate Weather", "Includes weather data from Google" (each only where its data is shown). MET Norway stays off (decision 3), so it isn't credited.
+- **Done when:** the card shows today's spread from at least four sources, and turning a source off changes it. (Checked with home's live data: the card showed 7 counted forecasts. Turning GEM off in Settings made it 6 and changed tonight's low range from 19–34° to 28–34°.)
+
+Notes from building it:
+- Today's rain chance and amount count only the hours still ahead (`withRestOfToday` in `compare.ts`). Without that, models that had light rain at 7 AM read 100% at noon on a dry afternoon.
+- On Dec 17 GEM ran 10° colder than every other forecast for the night (19° against 28–34°); its hourly curve showed the drop was the model's own, not a units or time zone mistake. Naming the forecasts at each end of a disagreement came from that.
+- The server counts keyed calls in memory, so the monthly count starts over when the server restarts. The cache times (15 and 30 minutes) keep a month well under the free tiers anyway; the ceiling is a backstop.
 
 ### Phase 12: Forecast radar (item 5; touches only the Radar screen, so it can be built at any point)
 - [ ] `web/src/radar/source.ts`: read the newest HRRR run time from IEM's `refd_0000.json`, and build tile URLs with that explicit run time. Skip frames that are already in the past.

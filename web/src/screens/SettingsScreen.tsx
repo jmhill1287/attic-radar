@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { HomePicker } from '../components/HomePicker';
+import { SourceSettings } from '../components/SourceSettings';
 import { endPractice, startPractice, usePractice } from '../data/practice';
 import { updateSettings, usePlace, useSettings, type TempUnit, type WindUnit } from '../lib/settings';
 import './settings.css';
@@ -123,6 +124,8 @@ export function SettingsScreen() {
         </section>
       )}
 
+      <SourceSettings />
+
       <section className="settings__section" aria-labelledby="sources-h">
         <h2 id="sources-h" className="section-title">Where the data comes from</h2>
         <ul className="settings__sources">
@@ -133,8 +136,14 @@ export function SettingsScreen() {
             Severe storm risk: <a href="https://www.spc.noaa.gov/products/outlook/">Storm Prediction Center</a> convective outlooks
           </li>
           <li>
-            Place search: <a href="https://open-meteo.com/en/docs/geocoding-api">Open-Meteo</a>
+            Everyday details, air quality, place search and the weather models in the comparison (ECMWF, NOAA, DWD,
+            Environment Canada): <a href="https://open-meteo.com">Open-Meteo</a>, CC BY 4.0
           </li>
+          <li>
+            Next-hour rain and a forecast to compare, when the home server has its key:{' '}
+            <a href="https://pirateweather.net">Pirate Weather</a>
+          </li>
+          <li>A forecast to compare, when the home server has its key: includes weather data from Google</li>
         </ul>
         <p className="settings__note">
           This app adds to official warnings; it doesn’t replace them. Keep emergency alerts on and your weather radio

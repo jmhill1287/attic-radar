@@ -40,7 +40,7 @@ describe('spread', () => {
 describe('consensus', () => {
   it('counts each model once and leaves blends out', () => {
     const c = consensus([source('nws', 10), source('gfs', 12), source('ecmwf', 20), source('nbm', 100), source('openmeteo', 100)], NOW);
-    expect(c.daily[0].hi).toEqual({ median: 12, min: 10, max: 20, n: 3 });
+    expect(c.daily[0].hi).toEqual({ median: 12, min: 10, max: 20, n: 3, minFrom: 'nws', maxFrom: 'ecmwf' });
     expect(c.sources).toEqual(['nws', 'gfs', 'ecmwf']);
     expect(c.left).toEqual([
       { source: 'nbm', reason: 'not counted' },

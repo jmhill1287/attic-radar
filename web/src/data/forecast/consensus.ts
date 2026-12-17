@@ -11,6 +11,9 @@ export interface Spread {
   max: number;
   /** how many sources gave a value */
   n: number;
+  /** which sources gave the lowest and highest values, where known */
+  minFrom?: SourceId;
+  maxFrom?: SourceId;
 }
 
 export interface HourConsensus {
@@ -49,6 +52,14 @@ export function spread(values: (number | null | undefined)[]): Spread | null {
   const mid = Math.floor(xs.length / 2);
   const median = xs.length % 2 ? xs[mid] : (xs[mid - 1] + xs[mid]) / 2;
   return { median, min: xs[0], max: xs[xs.length - 1], n: xs.length };
+}
+
+/** A spread that also says which source is at each end. */
+export function spreadBy(values: { source: SourceId; v: number | null | undefined }[]): Spread | null {
+  const s = spread(values.map((x) => x.v));
+  if (!s) return null;
+  const at = (target: number) => values.find((x) => x.v === target)?.source;
+  return { ...s, minFrom: at(s.min), maxFrom: at(s.max) };
 }
 
 interface Options {
@@ -111,8 +122,8 @@ export function consensus(forecasts: SourceForecast[], now: Date, { off, maxAgeH
     .map(
       ([date, list]): DayConsensus => ({
         date,
-        hi: spread(list.map((x) => x.d.hiC)),
-        lo: spread(list.map((x) => x.d.loC)),
+        hi: spreadBy(list.map((x) => ({ source: x.source, v: x.d.hiC }))),
+        lo: spreadBy(list.map((x) => ({ source: x.source, v: x.d.loC }))),
         precipChance: spread(list.map((x) => x.d.precipChance)),
         precipMm: spread(list.map((x) => x.d.precipMm)),
         snowCm: spread(list.map((x) => x.d.snowCm)),
