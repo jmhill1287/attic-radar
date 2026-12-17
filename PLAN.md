@@ -254,7 +254,7 @@ Part 2, Level 2 and real time:
 - [x] Real-time lowest tilt from the chunks bucket (`live.ts`, in the worker): newest volume with the 999 → 1 wrap, fetches only new chunks, stops once the lowest reflectivity and velocity sweeps are complete (~1.2 MB per volume). Appears as the newest loop notch (a ring) when it's newer than Level 3, tagged "Live, Level 2".
 - [ ] Watch the live notch appear in the browser between a new volume starting and its Level 3 file arriving (pipeline tested in Node against the live feed; not yet seen on screen)
 
-Not planned (decided 2026-12-05): full Level 2 volumes (every tilt), velocity dealiasing, storm-relative velocity, hydrometeor classification and hurricane-size memory work. They help someone reading storm structure; for getting ready at home, NWS warnings, storm tracks, tornado signatures and correlation coefficient already cover it. They're in the Phase 6 backlog. The classic radar stays linked for anything else.
+Not planned (decided 2026-12-05): full Level 2 volumes (every tilt), velocity dealiasing, storm-relative velocity, hydrometeor classification and hurricane-size memory work. They help someone reading storm structure; for getting ready at home, NWS warnings, storm tracks, tornado signatures and correlation coefficient already cover it. They're in the Phase 6 backlog. The classic radar is still served at `/classic/` for anything else; its link in the Radar panel was removed on Dec 17 at the owner's request.
 
 ### Phase 4: Home Assistant alerts (mostly already in place)
 Already set up in Home Assistant (reviewed 2026-12-05):

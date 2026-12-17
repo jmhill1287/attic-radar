@@ -623,11 +623,6 @@ export default function RadarScreen() {
 
         {problem && !inFuture && <p className="problem">{problem}. Trying again every minute.</p>}
         {forecastProblem && <p className="problem">{forecastProblem}. Trying again every 5 minutes.</p>}
-        {!compact && (
-          <a className="radar__classic" href="/classic/">
-            Classic radar
-          </a>
-        )}
       </section>
     </div>
   );
