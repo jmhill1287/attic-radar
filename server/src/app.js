@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { createForecasts } from './forecasts.js';
 import { proxyHandler, proxyPreflight } from './proxy.js';
 
 /**
@@ -17,11 +18,20 @@ export function homeFromEnv(env) {
 }
 
 // Routes shared by every runtime (Node in Docker now, Cloudflare Workers later).
-export function createApp({ home = null } = {}) {
+export function createApp({ home = null, forecastKeys = {} } = {}) {
     const app = new Hono();
+    const forecasts = createForecasts({ home, keys: forecastKeys });
+    const noStore = { 'Cache-Control': 'no-store' };
 
     app.get('/healthz', (c) => c.json({ ok: true }));
-    app.get('/config.json', (c) => c.json({ home }));
+    // forecastSources: the keyed forecasts this server can look up for home
+    app.get('/config.json', (c) => c.json({ home, forecastSources: forecasts.configured() }));
+
+    app.get('/api/forecast', (c) => c.json(forecasts.status(), 200, noStore));
+    app.get('/api/forecast/:source', async (c) => {
+        const { status, body } = await forecasts.lookup(c.req.param('source'));
+        return c.json(body, status, noStore);
+    });
 
     app.options('/proxy', () => proxyPreflight());
     app.get('/proxy', proxyHandler);

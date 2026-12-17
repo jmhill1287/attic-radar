@@ -1,7 +1,12 @@
 // One hook per data source, each with its own refresh rate.
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { roundCoord, usePlace, type Home } from '../lib/settings';
+import { roundCoord, usePlace, useServerSources, type Home } from '../lib/settings';
 import { rankAlerts } from './alerts';
+import { getKeyedForecast, KEYED_SOURCES, type KeyedSource } from './forecast/keyed';
+import { fromNws } from './forecast/nws';
+import { getOpenMeteo, getOpenMeteoModels, OPEN_METEO_MODELS } from './forecast/openMeteo';
+import type { SourceForecast, SourceId } from './forecast/types';
 import { practiceAlerts, usePractice } from './practice';
 import { getCoverage, getStreams } from './nwr';
 import { getReports } from './reports';
@@ -9,6 +14,7 @@ import { getDiscussions, getProductText, getWatches } from './spcActive';
 import {
   getAlerts,
   getForecast,
+  getGrid,
   getStateAlerts,
   getWarnings,
   getObservation,
@@ -201,4 +207,107 @@ export function useRadioCoverage() {
 /** Streams online now. */
 export function useRadioStreams() {
   return useQuery({ queryKey: ['nwr-streams'], queryFn: getStreams, refetchInterval: 5 * MIN });
+}
+
+// ── forecast sources, for the everyday screen and the comparison ───────────
+
+/** NWS gridpoint layers: rain, snow and ice amounts, gusts, sky cover. */
+export function useGrid(point: PointInfo | undefined) {
+  return useQuery({
+    queryKey: ['grid', point?.gridUrl],
+    queryFn: () => getGrid(point!.gridUrl),
+    enabled: !!point?.gridUrl,
+    refetchInterval: 30 * MIN,
+  });
+}
+
+/** Open-Meteo's own blend: current conditions, UV, sunrise and sunset, 15-minute rain. */
+export function useOpenMeteo(place: Home | null) {
+  return useQuery({
+    queryKey: ['open-meteo', place?.lat, place?.lon],
+    queryFn: () => getOpenMeteo(place!.lat, place!.lon),
+    enabled: place != null,
+    refetchInterval: 15 * MIN,
+  });
+}
+
+/** Six weather models side by side (ECMWF, GFS, ICON, GEM, HRRR, NBM). */
+export function useOpenMeteoModels(place: Home | null) {
+  return useQuery({
+    queryKey: ['open-meteo-models', place?.lat, place?.lon],
+    queryFn: () => getOpenMeteoModels(place!.lat, place!.lon),
+    enabled: place != null,
+    refetchInterval: 30 * MIN,
+  });
+}
+
+/** Pirate Weather or Google, through the home server (which caches them for every device). */
+export function useKeyedForecast(source: KeyedSource, enabled: boolean) {
+  return useQuery({
+    queryKey: ['keyed-forecast', source],
+    queryFn: () => getKeyedForecast(source),
+    enabled,
+    refetchInterval: 15 * MIN,
+    retry: 1,
+  });
+}
+
+export interface ForecastSources {
+  /** every source that has answered, in one shape */
+  forecasts: SourceForecast[];
+  /** sources still loading their first answer */
+  waiting: SourceId[];
+  /** sources whose latest request failed (an earlier answer may still be in `forecasts`) */
+  failed: { source: SourceId; error: Error }[];
+}
+
+/**
+ * Every forecast for a place. Pirate Weather and Google are looked up for home only, and
+ * only when the home server has their keys (PLAN.md §7, decision 4).
+ */
+export function useForecastSources(place: Home | null): ForecastSources {
+  const { home } = usePlace();
+  const serverSources = useServerSources();
+  const isHome = !!place && !!home && place.lat === home.lat && place.lon === home.lon;
+  const point = usePoint(place);
+  const daily = useForecast(point.data);
+  const hourly = useHourly(point.data);
+  const grid = useGrid(point.data);
+  const best = useOpenMeteo(place);
+  const models = useOpenMeteoModels(place);
+  const pirate = useKeyedForecast('pirate', isHome && serverSources.includes('pirate'));
+  const google = useKeyedForecast('google', isHome && serverSources.includes('google'));
+  const keyed: Record<KeyedSource, typeof pirate> = { pirate, google };
+
+  const timeZone = point.data?.timeZone;
+  const nwsFetched = Math.max(daily.dataUpdatedAt, hourly.dataUpdatedAt);
+  const forecasts = useMemo(() => {
+    const list: SourceForecast[] = [];
+    const nws =
+      timeZone &&
+      fromNws({ daily: daily.data, hourly: hourly.data, grid: grid.data, timeZone, fetched: new Date(nwsFetched) });
+    if (nws) list.push(nws);
+    if (best.data) list.push(best.data);
+    if (models.data) list.push(...models.data);
+    for (const s of KEYED_SOURCES) {
+      const data = keyed[s].data;
+      if (data) list.push(data);
+    }
+    return list;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timeZone, daily.data, hourly.data, grid.data, nwsFetched, best.data, models.data, pirate.data, google.data]);
+
+  const waiting: SourceId[] = [];
+  const failed: ForecastSources['failed'] = [];
+  const track = (source: SourceId, q: { isLoading: boolean; error: unknown }) => {
+    if (q.isLoading) waiting.push(source);
+    if (q.error) failed.push({ source, error: q.error as Error });
+  };
+  track('nws', { isLoading: daily.isLoading || hourly.isLoading, error: daily.error ?? hourly.error });
+  track('openmeteo', best);
+  // the six models come in one call, so they wait and fail together
+  for (const s of Object.values(OPEN_METEO_MODELS)) track(s, models);
+  for (const s of KEYED_SOURCES) track(s, keyed[s]);
+
+  return { forecasts, waiting, failed };
 }

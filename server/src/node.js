@@ -2,18 +2,21 @@
 //   /           the new app (web/dist, built with `npm run build` in web/)
 //   /classic/   the classic AtticRadar app (repo root)
 //   /proxy      feed proxy (see proxy.js)
+//   /api/forecast/<source>   keyed forecasts for home (see forecasts.js)
 import { fileURLToPath } from 'node:url';
 import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { createApp, homeFromEnv } from './app.js';
+import { forecastKeysFromEnv, PROVIDERS } from './forecasts.js';
 
 const PORT = Number(process.env.PORT || 3333);
 const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const CLASSIC_ROOT = process.env.STATIC_ROOT || REPO_ROOT;
 const WEB_ROOT = process.env.WEB_ROOT || fileURLToPath(new URL('../../web/dist/', import.meta.url));
 const HOME = homeFromEnv(process.env);
+const FORECAST_KEYS = forecastKeysFromEnv(process.env);
 
-const app = createApp({ home: HOME });
+const app = createApp({ home: HOME, forecastKeys: FORECAST_KEYS });
 
 // Never serve dotfiles (.git, .env, ...), dependencies, or the server and web source trees.
 app.use('*', async (c, next) => {
@@ -45,6 +48,10 @@ const server = serve({ fetch: app.fetch, port: PORT }, (info) => {
     console.log(`  new app      ${WEB_ROOT}`);
     console.log(`  classic app  ${CLASSIC_ROOT} at /classic/`);
     console.log(`  home         ${HOME ? HOME.label : 'not set, so each device picks its own'}`);
+    const keyed = Object.entries(PROVIDERS)
+        .map(([id, p]) => `${p.name} ${FORECAST_KEYS[id] ? (HOME ? 'on' : 'off (needs home)') : 'off'}`)
+        .join(', ');
+    console.log(`  forecasts    ${keyed}`);
 });
 
 // Docker sends SIGTERM on stop; exit promptly instead of waiting to be killed.

@@ -6,7 +6,8 @@
   "type": "module",
   "main": "src/node.js",
   "scripts": {
-    "start": "node src/node.js"
+    "start": "node src/node.js",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=20"

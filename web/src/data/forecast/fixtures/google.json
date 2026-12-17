@@ -1,0 +1,111 @@
+{
+  "_note": "Built by hand from Google Weather API's documented fields (unitsSystem=METRIC), in the shape the home server sends (current, hours, days, timeZone). Not a live response. Replace with a real one once a key is set.",
+  "timeZone": "America/Chicago",
+  "current": {
+    "currentTime": "2026-12-17T13:00:00Z",
+    "timeZone": { "id": "America/Chicago" },
+    "isDaytime": true,
+    "weatherCondition": { "type": "MOSTLY_CLEAR", "description": { "text": "Mostly sunny", "languageCode": "en" } },
+    "temperature": { "degrees": 3.9, "unit": "CELSIUS" },
+    "feelsLikeTemperature": { "degrees": 0.6, "unit": "CELSIUS" },
+    "dewPoint": { "degrees": -2.8, "unit": "CELSIUS" },
+    "relativeHumidity": 61,
+    "uvIndex": 1,
+    "precipitation": { "probability": { "percent": 0, "type": "RAIN" }, "qpf": { "quantity": 0, "unit": "MILLIMETERS" } },
+    "airPressure": { "meanSeaLevelMillibars": 1021.5 },
+    "wind": {
+      "direction": { "degrees": 310, "cardinal": "NORTHWEST" },
+      "speed": { "value": 13, "unit": "KILOMETERS_PER_HOUR" },
+      "gust": { "value": 24, "unit": "KILOMETERS_PER_HOUR" }
+    },
+    "visibility": { "distance": 16, "unit": "KILOMETERS" },
+    "cloudCover": 20
+  },
+  "hours": [
+    {
+      "interval": { "startTime": "2026-12-17T13:00:00Z", "endTime": "2026-12-17T14:00:00Z" },
+      "displayDateTime": { "year": 2026, "month": 12, "day": 17, "hours": 7, "utcOffset": "-21600s" },
+      "isDaytime": true,
+      "weatherCondition": { "type": "MOSTLY_CLEAR", "description": { "text": "Mostly sunny" } },
+      "temperature": { "degrees": 3.9, "unit": "CELSIUS" },
+      "feelsLikeTemperature": { "degrees": 0.6, "unit": "CELSIUS" },
+      "dewPoint": { "degrees": -2.8, "unit": "CELSIUS" },
+      "relativeHumidity": 61,
+      "uvIndex": 1,
+      "precipitation": { "probability": { "percent": 0, "type": "RAIN" }, "qpf": { "quantity": 0, "unit": "MILLIMETERS" } },
+      "thunderstormProbability": 0,
+      "airPressure": { "meanSeaLevelMillibars": 1021.5 },
+      "wind": {
+        "direction": { "degrees": 310, "cardinal": "NORTHWEST" },
+        "speed": { "value": 13, "unit": "KILOMETERS_PER_HOUR" },
+        "gust": { "value": 24, "unit": "KILOMETERS_PER_HOUR" }
+      },
+      "visibility": { "distance": 16, "unit": "KILOMETERS" },
+      "cloudCover": 20
+    },
+    {
+      "interval": { "startTime": "2026-12-17T14:00:00Z", "endTime": "2026-12-17T15:00:00Z" },
+      "displayDateTime": { "year": 2026, "month": 12, "day": 17, "hours": 8, "utcOffset": "-21600s" },
+      "isDaytime": true,
+      "weatherCondition": { "type": "LIGHT_RAIN", "description": { "text": "Light rain" } },
+      "temperature": { "degrees": 5.1, "unit": "CELSIUS" },
+      "feelsLikeTemperature": { "degrees": 2.4, "unit": "CELSIUS" },
+      "dewPoint": { "degrees": -1.0, "unit": "CELSIUS" },
+      "relativeHumidity": 66,
+      "uvIndex": 1,
+      "precipitation": { "probability": { "percent": 45, "type": "RAIN" }, "qpf": { "quantity": 1.2, "unit": "MILLIMETERS" } },
+      "thunderstormProbability": 0,
+      "airPressure": { "meanSeaLevelMillibars": 1020.9 },
+      "wind": {
+        "direction": { "degrees": 300, "cardinal": "WEST_NORTHWEST" },
+        "speed": { "value": 15, "unit": "KILOMETERS_PER_HOUR" },
+        "gust": { "value": 28, "unit": "KILOMETERS_PER_HOUR" }
+      },
+      "visibility": { "distance": 12, "unit": "KILOMETERS" },
+      "iceThickness": { "thickness": 0, "unit": "MILLIMETERS" },
+      "cloudCover": 85
+    }
+  ],
+  "days": [
+    {
+      "interval": { "startTime": "2026-12-17T13:00:00Z", "endTime": "2026-12-18T13:00:00Z" },
+      "displayDate": { "year": 2026, "month": 12, "day": 17 },
+      "daytimeForecast": {
+        "weatherCondition": { "type": "CLEAR", "description": { "text": "Sunny" } },
+        "precipitation": { "probability": { "percent": 20, "type": "RAIN" }, "qpf": { "quantity": 0.5, "unit": "MILLIMETERS" } },
+        "wind": { "speed": { "value": 14, "unit": "KILOMETERS_PER_HOUR" }, "gust": { "value": 30, "unit": "KILOMETERS_PER_HOUR" } },
+        "uvIndex": 3,
+        "iceThickness": { "thickness": 0, "unit": "MILLIMETERS" }
+      },
+      "nighttimeForecast": {
+        "weatherCondition": { "type": "RAIN", "description": { "text": "Rain" } },
+        "precipitation": { "probability": { "percent": 60, "type": "RAIN" }, "qpf": { "quantity": 3.0, "unit": "MILLIMETERS" } },
+        "wind": { "speed": { "value": 10, "unit": "KILOMETERS_PER_HOUR" }, "gust": { "value": 20, "unit": "KILOMETERS_PER_HOUR" } },
+        "uvIndex": 0,
+        "iceThickness": { "thickness": 0, "unit": "MILLIMETERS" }
+      },
+      "maxTemperature": { "degrees": 11.2, "unit": "CELSIUS" },
+      "minTemperature": { "degrees": 0.4, "unit": "CELSIUS" },
+      "sunEvents": { "sunriseTime": "2026-12-17T13:43:00Z", "sunsetTime": "2026-12-17T23:26:00Z" }
+    },
+    {
+      "interval": { "startTime": "2026-12-18T13:00:00Z", "endTime": "2026-12-19T13:00:00Z" },
+      "displayDate": { "year": 2026, "month": 12, "day": 18 },
+      "daytimeForecast": {
+        "weatherCondition": { "type": "PARTLY_CLOUDY", "description": { "text": "Partly sunny" } },
+        "precipitation": { "probability": { "percent": 5, "type": "RAIN" }, "qpf": { "quantity": 0, "unit": "MILLIMETERS" } },
+        "wind": { "speed": { "value": 9, "unit": "KILOMETERS_PER_HOUR" }, "gust": { "value": 17, "unit": "KILOMETERS_PER_HOUR" } },
+        "uvIndex": 3
+      },
+      "nighttimeForecast": {
+        "weatherCondition": { "type": "CLOUDY", "description": { "text": "Cloudy" } },
+        "precipitation": { "probability": { "percent": 10, "type": "RAIN" }, "qpf": { "quantity": 0, "unit": "MILLIMETERS" } },
+        "wind": { "speed": { "value": 8, "unit": "KILOMETERS_PER_HOUR" }, "gust": { "value": 15, "unit": "KILOMETERS_PER_HOUR" } },
+        "uvIndex": 0
+      },
+      "maxTemperature": { "degrees": 10.1, "unit": "CELSIUS" },
+      "minTemperature": { "degrees": -0.6, "unit": "CELSIUS" },
+      "sunEvents": { "sunriseTime": "2026-12-18T13:43:30Z", "sunsetTime": "2026-12-18T23:26:30Z" }
+    }
+  ]
+}

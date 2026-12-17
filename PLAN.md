@@ -4,11 +4,13 @@ A personal, mobile-first weather app for home monitoring and severe-weather prep
 
 Written 2026-12-05. Every data source below was checked live that day.
 
+**Update 2026-12-17:** the home screen becomes an everyday weather app and switches to severe weather during an event. Several forecasts are compared, and the radar gets a forecast loop. See §7 (Phases 8–12).
+
 ## Decisions (2026-12-05)
 
 | Topic | Decision |
 |---|---|
-| Hosting | **Docker on a home machine**, reached over HTTPS through a Cloudflare Tunnel (set up outside this repo). Cloudflare hosting comes later (Phase 7). The server code is written so it can move there without a rewrite. |
+| Hosting | **Docker on an Ubuntu home server**, reached over HTTPS through a Cloudflare Tunnel (set up outside this repo). Cloudflare hosting comes later (Phase 7). The server code is written so it can move there without a rewrite. |
 | Severe alerts to phone | **Home Assistant critical notifications** |
 | Places | **Home only** |
 | Personal weather station | None. Use the nearest NWS observation station. |
@@ -312,3 +314,165 @@ Gaps worth closing (each needs your OK before anything in HA changes):
 - Every panel shows data age. Stale data that looks current is the main way a personal weather app can mislead you.
 - Put the router, modem, and the home server (and the HA host) on a small UPS. Most home-internet outages during storms are power-related.
 - Use the NWS's own text for warnings. The app only highlights it; it never rewrites it.
+- Forecasts from other providers (§7) are for everyday weather only. Warnings, watches, and severe mode still come only from the NWS and SPC.
+
+---
+
+## 7. Update: everyday weather first (planned 2026-12-17)
+
+The home screen becomes an everyday weather app, like Apple Weather or Carrot: right now, today, the next hours, and the next 10 days. When severe weather is happening at home, it switches back to severe weather information on its own. Several forecast providers are compared side by side, and the radar gets a forecast loop for the next several hours. All severe features stay: severe mode, watch mode, the risk ladder, the Outlook, Alerts, and Radio tabs, practice mode, and the Home Assistant links.
+
+| You asked for | Where it's planned |
+|---|---|
+| 1. An everyday weather home screen | Phase 9 (built on Phase 8) |
+| 2. Severe weather layout during an event | Phase 10 |
+| 3. The unexplained bars under the forecast | Phase 9, "The 10-day bars" |
+| 4. Compare forecasts from several free providers | Phase 8 (data) and Phase 11 (screens) |
+| 5. Forecast radar for the next several hours | Phase 12 |
+
+### What the review found
+
+- **The Now screen is built around severe weather.** Top to bottom it shows the alert band, the "Be ready" card, conditions and the SPC risk ladder, then a 12-hour strip, 7 days, and the forecast office text. That follows `web/DESIGN.md` rule 2 ("state first, numbers second"), which lists "giant temperature as the first thing on screen" under *Tried and rejected*. This update reverses that choice on calm days only.
+- **The bars are temperature range bars** (`daily__bar` in `web/src/components/Forecasts.tsx`). Each full bar spans the week's coldest low to its warmest high. The bright part is that day's low to high. Nothing on screen says so. Below 420 px wide (most phones) the bar drops to its own line under the forecast text, so it looks like an underline.
+- **All forecast data comes from NWS.** There are no weather icons, UV, sunrise or sunset times, rain or snow amounts, or days past 7, and the hourly strip covers 12 hours.
+- **Severe logic is already in one place.** `useHomeSevere()` (`web/src/lib/severe.ts`) returns `shelter` (a warning that opens severe mode) and `ready` (a watch, or SPC Enhanced+ / 10%+ tornado). The home screen's layout can be driven by the same hook.
+- **The radar loop only covers the past.** The mosaic is IEM tiles for the last 30 minutes, and the scrubber has no notion of future frames.
+- **The server holds no secrets yet.** `/proxy` is an allowlist for feeds without CORS. `.env` holds only the home location.
+
+### Forecast providers (checked 2026-12-17)
+
+| Provider | Cost and limit | Key | Called from | What it adds | Plan |
+|---|---|---|---|---|---|
+| NWS (api.weather.gov) | Free | None | Browser (CORS ok) | Forecaster-edited forecast. Gridpoint data adds rain and snow amounts, sky cover, and thunder chance. | Keep. Add gridpoint data. |
+| [Open-Meteo](https://open-meteo.com) | Free for non-commercial use, under 10,000 calls/day | None | Browser (CORS ok) | Several raw models in one call (checked: NBM, HRRR, GFS, ECMWF, ICON, GEM). Also 15-minute precipitation, UV, sunrise and sunset, 16 days, and air quality. | Main source for everyday details and for the comparison |
+| [Pirate Weather](https://pirateweather.net) | 10,000 calls/month free (more with a donation) | Free key | Server (the key must not reach the browser) | Its own blend, minute-by-minute rain for the next hour | Add |
+| [Google Weather API](https://developers.google.com/maps/documentation/weather/overview) | 10,000 calls/month free for current, hourly (up to 240 h), daily (up to 10 days), and alerts. The minute forecast and map tiles are a separate "Pro" SKU with 5,000 free. Billing must be enabled on the Cloud project. | Key | Server | An independent forecast, not built from the same US models | Add, with a quota cap on the key so it can never bill |
+| [MET Norway](https://api.met.no) | Free, CC BY 4.0. Requires an identifying User-Agent and honoring `Expires`. | None | Server | In the US it's ECMWF-based, so it mostly repeats Open-Meteo's ECMWF | Optional, off by default |
+
+Not included: Apple WeatherKit (needs the $99/year developer program), OpenWeatherMap One Call 3.0 (1,000 free calls/day, but a card on file is required), and Tomorrow.io (500 free calls/day; possible later).
+
+**Providers are not independent.** NWS starts from NBM. MET Norway is ECMWF in the US. Pirate Weather blends GFS, HRRR, NBM, and ECMWF. A plain average of providers would count the same model several times, so the comparison counts each underlying model once (decision 3).
+
+### Forecast radar sources (checked 2026-12-17)
+
+| Source | Result |
+|---|---|
+| **IEM HRRR simulated reflectivity tiles** (`hrrr::REFD-F{minute}-{run}`; `REFP` adds rain, snow, and ice colors) | **Use.** Free, no key, CORS ok, 15-minute frames out to 18 hours, same tile style as the current mosaic. On Dec 17 at 7:14 AM Central, IEM's newest run was from 4:00 AM, so the useful range was about the next 14 hours. |
+| RainViewer nowcast | Gone. Removed from the free API on Jan 1, 2026; its `nowcast` list comes back empty. |
+| Google weather map tiles | No. Pro SKU, and each tile is a billable call. A 6-hour loop on a phone loads a few hundred tiles, so the free 5,000 would last about a dozen loops a month. |
+| Tomorrow.io map tiles | No. Each tile counts against 500 calls/day. |
+
+HRRR is due to be replaced by RRFS, and IEM's layer names may change when it is. Keep the tile URL logic in one function in `web/src/radar/source.ts`.
+
+### Decisions (made 2026-12-17: the recommended option for all five)
+
+| # | Question | Decided | Not chosen |
+|---|---|---|---|
+| 1 | What switches the home screen to the severe layout? | A Tornado, Severe Thunderstorm, Flash Flood, or Extreme Wind **warning**, or a Tornado or Severe Thunderstorm **watch**, for home. A practice warning counts too. SPC Enhanced+ days with no watch keep the everyday layout, with the "Be ready" card on top. | Also switch on SPC Enhanced+ days, or for warnings within 25 miles of home |
+| 2 | Colors on the 10-day bars | A temperature color ramp, stated in DESIGN.md as an exception to rule 1 (temperature colors are a weather convention too) | Stay gray and add a labeled scale |
+| 3 | What counts in the comparison | One vote each: NWS, Google, Pirate Weather, and Open-Meteo's ECMWF, GFS, ICON, GEM. HRRR counts for its first 18 hours. NBM is shown but not counted, since NWS starts from it. MET Norway is off. | Count every provider equally |
+| 4 | Keyed providers when looking at another place | Home only (cached on the server). Other places use NWS and Open-Meteo. | Every place, which uses more of the free calls |
+| 5 | Weather icons | One-color line icons in the app's gray and white (rule 1) | Colored icons, like Apple's |
+
+### Phase 8: Forecast sources (foundation for 9 and 11) (done)
+- [x] `web/src/data/forecast/types.ts`: one shape for every source (current, hourly, daily, next-hour rain) in SI units. `conditions.ts` maps NWS icon codes, WMO codes (Open-Meteo), Pirate Weather icons and Google condition types onto one list of 15 conditions; hours carry day or night.
+- [x] Days mean the same thing from every source: the high is 7 AM–7 PM, the low is the night *after* (NWS's "high today, low tonight"), and chances and totals run 7 AM to 7 AM. Sources that only give hours go through `daysFromHours` (`days.ts`). Google's days already run 7 AM to 7 AM; Pirate Weather's `temperatureHigh` / `temperatureLow` use 6–6, which is close enough.
+- [x] Adapters:
+  - `nws.ts`: days from the 12-hour forecast (with NWS's text), hours from the hourly forecast, and rain, snow and ice amounts, gusts and sky cover from the gridpoint layers
+  - `openMeteo.ts`: one call for six models (ECMWF, GFS, ICON, GEM, HRRR, NBM), and one for Open-Meteo's blend (current conditions, UV, sunrise and sunset, 15-minute rain, 16 days)
+  - `pirate.ts` and `google.ts`: through the home server (`keyed.ts`)
+- [x] Server: `GET /api/forecast/<source>` in `server/src/forecasts.js`. Built for Cloudflare Workers too (web-standard APIs only).
+  - Looks up home only (from `.env`), so the URL takes no coordinates and can't be used for anywhere else. Coordinates are rounded to 2 decimals.
+  - Keys come from `.env` (`PIRATE_WEATHER_KEY`, `GOOGLE_WEATHER_KEY`) and never reach the browser or the logs
+  - One cache for every device: Pirate Weather 15 minutes, Google 30 minutes. Requests that arrive together share one upstream call.
+  - On a failed refresh it serves the last forecast marked `stale` and waits 5 minutes before trying again (an hour after a rejected key)
+  - Monthly ceiling of 9,000 calls per source, under the 10,000 free. At normal refresh rates it can't be reached; it guards against a failure loop.
+  - `GET /api/forecast` reports each source's calls this month, for Settings (Phase 11)
+- [x] `/config.json` lists the keyed sources that are set up (`forecastSources`); each device remembers the list for offline use
+- [x] `.env.example` and `docker-compose.yml` have both keys (blank = off), with the Google key restriction, quota and budget-alert steps
+- [x] `consensus.ts`: for each hour and day, the median, low-to-high spread and number of sources; the condition is the most common one. Sources turned off, or more than 6 hours old, drop out, and the result says which and why. HRRR counts for its first 18 hours and not for days.
+- [x] `useForecastSources(place)` in `web/src/data/queries.ts` gathers every source for a place, ready for Phases 9 and 11. Nothing on screen uses it yet.
+- [x] Tests: `npm test` in `web/` (Vitest, 78 tests on saved NWS and Open-Meteo responses, hand-built Pirate Weather and Google ones, and the consensus math) and `npm test` in `server/` (12 tests on the cache, ceiling, errors and key handling). `npm run test:live` in `web/` checks the real NWS and Open-Meteo APIs.
+- Call budget: Pirate Weather, one call every 15 minutes, about 2,900 a month of the 10,000. Google, 4 calls every 30 minutes, about 5,800 a month of the 10,000. NWS and Open-Meteo limits don't matter at this volume.
+- **Done when:** every configured source for home comes back in one shape (checked live for NWS and the Open-Meteo sources), and the app still works with no keys set (checked: the server reports no keyed sources and the app carries on).
+
+Notes from building it:
+- Open-Meteo's `gfs_seamless` starts with HRRR's numbers, so GFS is `gfs_global`. Otherwise HRRR would be counted twice.
+- Each Open-Meteo model's rain chance comes from that model's own ensemble, except HRRR's, which is copied from NBM. HRRR's is dropped.
+- First live comparison (Norman, Dec 17): highs for the next 4 days within 2–4 °F across NWS and four models. Lows spread wider (up to 14 °F), as raw models often do on clear nights.
+- Google gives no separate snow amount (snow is inside the liquid total), so its snow total is left empty rather than guessed.
+- Not built: MET Norway. In the US it's ECMWF, which is already here. It can be added the same way as Pirate Weather if wanted.
+- Still to check once you have keys: the Pirate Weather and Google adapters against real responses. Their test fixtures were built from the docs.
+
+### Phase 9: Everyday home screen (items 1 and 3)
+On a calm day, the Now screen shows, top to bottom:
+1. Place, clock, and a slim alert line ("No alerts for home · checked 1 min ago"). The alert state is still the first thing on screen; it's just small when nothing is wrong.
+2. **Now:** a big temperature, the sky, today's high and low, feels-like, and a one-line summary written from the hourly data ("Rain likely after 3 PM. Colder tomorrow.")
+3. **Next hour:** shown only when rain or snow is due within 2 hours. A minute-by-minute intensity chart from Pirate Weather, or Open-Meteo's 15-minute data.
+4. **Hourly:** 24 hours (scrolls to 48) with an icon, temperature, rain chance, and sunrise and sunset markers
+5. **10 days:** icon, rain chance, low, range bar, high. Tapping a day shows NWS's text and that day's hours.
+6. **Severe storms:** one line on quiet days ("No severe storms expected today", linked to Outlook). It grows into the risk ladder at Marginal+, and moves up under Now at Slight+.
+7. **Details:** tiles for wind and gusts, UV, humidity and dew point, sunrise and sunset, pressure with its trend, visibility, rain and snow totals for the next 24 hours, and air quality
+8. **Forecasts compared** (filled in by Phase 11)
+9. **Forecaster's notes** (HWO or AFD), folded to the first paragraph
+
+The 10-day bars (item 3):
+- [ ] Keep the low, bar, and high on one line at every width. The sky text moves into the icon's label.
+- [ ] Add a dot for the current temperature on today's bar
+- [ ] Color the bright part by temperature (decision 2)
+- [ ] Caption the list once: "Bars show each day's low to high, on the scale of the whole week"
+
+Also:
+- [ ] A weather icon set (SVG) mapped from the shared condition list
+- [ ] Use NWS's forecast where it has one (a forecaster checked it). Fill in UV, sunrise, amounts, and days 8–10 from Open-Meteo. Every section keeps its freshness stamp.
+- [ ] DESIGN.md: rule 2 becomes "state first when it matters"; remove "giant temperature first" from *Tried and rejected*; describe the screen modes (Phase 10)
+- **Done when:** on a calm day the first screenful answers "what's it like now, today, and this week?", and no severe feature has been lost.
+
+### Phase 10: The home screen follows the weather (item 2)
+- [ ] `web/src/lib/homeMode.ts` turns `useHomeSevere()` into one of three modes, with the reason:
+  - **calm:** nothing in effect
+  - **heads-up:** an advisory, or a watch or warning that isn't for severe storms (Wind Advisory, Winter Storm Warning, Heat Advisory, Flood Watch), or SPC Marginal+ today. Everyday layout, with the alert card in its NWS color, or the "Be ready" card, on top.
+  - **severe:** as chosen in decision 1
+- [ ] Severe layout on Now:
+  1. The status band in the warning's color, with time left and the storm's arrival (from severe mode)
+  2. "Open severe mode"
+  3. A small radar card: the latest mosaic and warnings around home. Tapping it opens Radar.
+  4. The risk ladder
+  5. Warnings within 50 miles
+  6. The HWO
+  7. A compact weather strip (now and the next 12 hours), with the rest folded below
+- [ ] A switch at the top of either layout ("Show everyday weather" / "Show severe weather"), remembered until the event ends
+- [ ] When the last watch or warning ends, switch back by itself and say so ("Tornado Watch ended at 9:00 PM")
+- [ ] No changes to: severe mode (`#/severe`), the warning bar on every screen, Wake Lock, faster polling, Home Assistant links
+- [ ] Check it with Settings > Practice and with `#/?demo=alerts`
+- **Done when:** a practice warning switches Now to the severe layout without a tap, and it returns to everyday weather by itself when practice ends.
+
+### Phase 11: Compare forecasts (item 4)
+- [ ] A "Forecasts compared" card on Now:
+  - The consensus high and low for today and tomorrow
+  - The spread: "Sources agree within 3°", or "Sources disagree by 11°: 52° to 63°"
+  - The range of rain chances
+  - How many sources answered
+- [ ] A compare screen (`#/forecasts`, opened from the card):
+  - A table for each day: every source's high, low, rain chance, amount, and icon, with the consensus row
+  - An hourly temperature chart with one line per source and the spread shaded
+  - When each source was issued
+- [ ] Settings > Forecast sources: turn each source on or off. It also shows which keyed sources the server has, and how many of their free calls have been used this month.
+- [ ] Attribution: "Includes weather data from Google", MET Norway (CC BY 4.0), Open-Meteo, Pirate Weather
+- **Done when:** the card shows today's spread from at least four sources, and turning a source off changes it.
+
+### Phase 12: Forecast radar (item 5; touches only the Radar screen, so it can be built at any point)
+- [ ] `web/src/radar/source.ts`: read the newest HRRR run time from IEM's `refd_0000.json`, and build tile URLs with that explicit run time. Skip frames that are already in the past.
+- [ ] The loop timeline continues past "now" into the forecast. Forecast notches and that part of the track look clearly different from radar. A Past / Future switch next to Play, so a loop plays one or the other. Default: the next 6 hours in 15-minute steps. Option: the next 12 hours in hourly steps.
+- [ ] Future frames always show the HRRR composite, even from a single-site product. A label stays on the map: "Forecast from the HRRR model, run 4:00 AM. Shows where storms could be, not radar." The run's age turns amber after 3 hours and red after 6.
+- [ ] Rain / snow colors (the `REFP` layer) for winter, with a legend
+- [ ] Load only the frames near the playhead. 24 frames loaded at once is heavy on a phone. Reuse `MosaicLayer`'s one-layer-per-frame approach.
+- [ ] Optional: a "next 2 hours" mini-loop on the Now screen's radar card (Phase 10)
+- **Done when:** on a rainy day you can scrub from 30 minutes ago to 6 hours ahead in one timeline, and it's always clear which frames are a forecast.
+
+### Order
+8 → 9 → 10 → 11, since each builds on the one before. Phase 12 doesn't depend on any of them.
+
+Added to the Phase 6 backlog:
+- An extrapolated nowcast: move the real radar's echoes forward for the next hour, as RainViewer used to. For the first hour it beats a model, but it's a project of its own.
+- Tomorrow.io as another forecast source

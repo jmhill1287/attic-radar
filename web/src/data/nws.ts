@@ -1,5 +1,6 @@
 // api.weather.gov client. Every endpoint used here allows CORS, so the browser calls it directly.
 import type { Geometry } from '../lib/geo';
+import { gridHours } from './forecast/days';
 import { getJson } from './http';
 
 const API = 'https://api.weather.gov';
@@ -13,6 +14,8 @@ export interface PointInfo {
   wfo: string;
   forecastUrl: string;
   hourlyUrl: string;
+  /** raw gridpoint layers: rain and snow amounts, gusts, sky cover */
+  gridUrl: string;
   stationsUrl: string;
   forecastZone: string;
   countyZone: string;
@@ -28,6 +31,7 @@ export async function getPoint(lat: number, lon: number): Promise<PointInfo> {
     wfo: p.gridId,
     forecastUrl: p.forecast,
     hourlyUrl: p.forecastHourly,
+    gridUrl: p.forecastGridData,
     stationsUrl: p.observationStations,
     forecastZone: tail(p.forecastZone),
     countyZone: tail(p.county),
@@ -102,13 +106,20 @@ export interface Period {
   name: string;
   start: Date;
   end: Date;
+  /** the start's date at the place (NWS times carry the local offset), YYYY-MM-DD */
+  localDate: string;
   isDaytime: boolean;
   tempF: number;
   precipChance: number | null;
   wind: string;
   windDirection: string;
+  /** NWS icon URL; it encodes the condition, e.g. …/day/tsra_sct,40 */
+  icon: string;
   short: string;
   detailed: string;
+  /** hourly periods only */
+  dewpointC: number | null;
+  humidity: number | null;
 }
 
 export interface Forecast {
@@ -116,8 +127,8 @@ export interface Forecast {
   periods: Period[];
 }
 
-export async function getForecast(url: string): Promise<Forecast> {
-  const { properties: p } = await getJson<{ properties: any }>(url);
+export function parseForecast(json: { properties: any }): Forecast {
+  const p = json.properties;
   return {
     updated: new Date(p.updateTime ?? p.generatedAt),
     periods: p.periods.map(
@@ -125,16 +136,55 @@ export async function getForecast(url: string): Promise<Forecast> {
         name: x.name,
         start: new Date(x.startTime),
         end: new Date(x.endTime),
+        localDate: String(x.startTime).slice(0, 10),
         isDaytime: x.isDaytime,
         tempF: x.temperature,
         precipChance: x.probabilityOfPrecipitation?.value ?? null,
         wind: x.windSpeed ?? '',
         windDirection: x.windDirection ?? '',
+        icon: x.icon ?? '',
         short: x.shortForecast ?? '',
         detailed: x.detailedForecast ?? '',
+        dewpointC: x.dewpoint?.value ?? null,
+        humidity: x.relativeHumidity?.value ?? null,
       }),
     ),
   };
+}
+
+export async function getForecast(url: string): Promise<Forecast> {
+  return parseForecast(await getJson<{ properties: any }>(url));
+}
+
+// ── gridpoint layers (amounts the text forecasts don't give) ──────────────
+
+export interface GridData {
+  updated: Date;
+  /** keyed by the start of each hour (ms) */
+  precipMm: Map<number, number>;
+  snowCm: Map<number, number>;
+  iceMm: Map<number, number>;
+  feelsLikeC: Map<number, number>;
+  gustKmh: Map<number, number>;
+  skyCover: Map<number, number>;
+}
+
+export function parseGrid(json: { properties: any }): GridData {
+  const p = json.properties;
+  return {
+    updated: new Date(p.updateTime),
+    precipMm: gridHours(p.quantitativePrecipitation?.values, 'split'),
+    // NWS gives snowfall in mm of snow
+    snowCm: new Map([...gridHours(p.snowfallAmount?.values, 'split')].map(([t, mm]) => [t, mm / 10])),
+    iceMm: gridHours(p.iceAccumulation?.values, 'split'),
+    feelsLikeC: gridHours(p.apparentTemperature?.values, 'hold'),
+    gustKmh: gridHours(p.windGust?.values, 'hold'),
+    skyCover: gridHours(p.skyCover?.values, 'hold'),
+  };
+}
+
+export async function getGrid(url: string): Promise<GridData> {
+  return parseGrid(await getJson<{ properties: any }>(url));
 }
 
 // ── alerts ─────────────────────────────────────────────────────────────────

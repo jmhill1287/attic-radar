@@ -10,4 +10,7 @@ services:
       HOME_LAT: ${HOME_LAT:-}
       HOME_LON: ${HOME_LON:-}
       HOME_NAME: ${HOME_NAME:-}
+      # Keyed forecasts (Pirate Weather, Google); blank leaves a source out. See .env.example.
+      PIRATE_WEATHER_KEY: ${PIRATE_WEATHER_KEY:-}
+      GOOGLE_WEATHER_KEY: ${GOOGLE_WEATHER_KEY:-}
     restart: unless-stopped

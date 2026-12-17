@@ -23,6 +23,7 @@ export interface Settings {
 
 const KEY = 'home-weather.settings.v1';
 const SERVER_KEY = 'home-weather.server-home.v1';
+const SOURCES_KEY = 'home-weather.server-sources.v1';
 const DEFAULTS: Settings = { home: null, temp: 'F', wind: 'mph', recent: [], radarControls: 'full' };
 const MAX_RECENT = 5;
 
@@ -58,6 +59,8 @@ interface Store {
   settings: Settings;
   /** home from the server, remembered so the app opens on it offline */
   serverHome: Home | null;
+  /** keyed forecasts the server looks up for home (e.g. "pirate", "google"), remembered for offline */
+  serverSources: string[];
   /** whether the server has answered (or failed to) since the app opened */
   serverChecked: boolean;
   /** another place being looked at; not saved, so the app always reopens on home */
@@ -65,9 +68,12 @@ interface Store {
 }
 
 const cachedServerHome = read<Home>(SERVER_KEY);
+const cachedSources = read<unknown>(SOURCES_KEY);
+const isStringList = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string');
 let store: Store = {
   settings: loadSettings(),
   serverHome: isHome(cachedServerHome) ? cachedServerHome : null,
+  serverSources: isStringList(cachedSources) ? cachedSources : [],
   serverChecked: false,
   viewing: null,
 };
@@ -98,10 +104,12 @@ export async function loadServerHome() {
   try {
     const response = await fetch('/config.json', { cache: 'no-store' });
     if (!response.ok) throw new Error(String(response.status));
-    const body = (await response.json()) as { home?: unknown };
+    const body = (await response.json()) as { home?: unknown; forecastSources?: unknown };
     const serverHome = isHome(body.home) ? body.home : null;
+    const serverSources = isStringList(body.forecastSources) ? body.forecastSources : [];
     write(SERVER_KEY, serverHome);
-    set({ serverHome, serverChecked: true });
+    write(SOURCES_KEY, serverSources);
+    set({ serverHome, serverSources, serverChecked: true });
   } catch {
     // offline, or no home server (plain `vite` without the proxy): keep the remembered home
     set({ serverChecked: true });
@@ -159,6 +167,11 @@ export function usePlace(): PlaceState {
     ready: s.serverChecked || home != null,
     recent: s.settings.recent,
   };
+}
+
+/** Keyed forecasts the home server looks up for home ("pirate", "google"); empty without a server. */
+export function useServerSources(): string[] {
+  return useSyncExternalStore(subscribe, () => store.serverSources);
 }
 
 /** Coordinates rounded the way api.weather.gov wants them (max 4 decimals). */
