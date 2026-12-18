@@ -80,9 +80,9 @@ Sun over home: a white house with the sun coming up behind the roof, on sky blue
 ## Now screen modes (`lib/homeMode.ts`)
 
 - **Calm:** nothing in effect. The everyday layout, with the one quiet alert line.
-- **Heads-up:** an advisory, a watch or warning that isn't for severe storms (Wind Advisory, Winter Storm Warning, Flood Watch), or SPC Marginal+ today. The everyday layout, with the alert in its NWS color or the "Be ready" card on top.
+- **Heads-up:** an advisory, a watch or warning that isn't for severe storms (Wind Advisory, Winter Storm Warning, Flood Watch), or SPC Marginal+ today. The everyday layout, with the alert in its NWS color on top.
 - **Severe:** a Tornado, Severe Thunderstorm, Flash Flood or Extreme Wind warning, or a Tornado or Severe Thunderstorm watch, for home. Practice warnings count. An Enhanced or High risk day with no watch is still a heads-up.
-- The severe layout, top to bottom on phones: the band (with time left and when the warned storm reaches home), the layout switch, "Open severe mode" when there's a warning to shelter from (or "Be ready" during a watch), a radar card, the risk ladder, warnings within 50 miles, the forecasters' notes, then right now and the next 12 hours, with 10 days and details folded. On wide screens radar, risk and nearby warnings are the left column.
+- The severe layout, top to bottom on phones: the band (with time left and when the warned storm reaches home), the layout switch, "Open severe mode" when there's a warning to shelter from, the radar picture, the risk ladder, warnings within 50 miles, the forecasters' notes, then right now and the next 12 hours, with 10 days and details folded. On wide screens radar, risk and nearby warnings are the left column.
 - The radar picture is the same one as on calm days, moved to the top.
 - The switch ("Severe weather" / "Everyday weather") shows only during a severe event. The choice lasts until the event ends; a new watch or warning brings the severe layout back.
 - When the last watch or warning ends, the screen goes back to everyday weather by itself and says so ("Tornado Watch ended at 9:00 PM."), for 3 hours or until OK.
@@ -110,10 +110,9 @@ Sun over home: a white house with the sun coming up behind the roof, on sky blue
 ## Severe mode (`screens/SevereScreen.tsx`)
 
 - A warning to shelter from opens it once; after that, a bar in the warning's NWS color sits above every screen until the warning ends. It takes over by being first and biggest, never by flashing (rule 4 holds here too).
-- Order follows what to do next: the warning and time left, when the storm reaches home, the radar, NWS's "What to do" (verbatim), then the checklist.
+- Order follows what to do next: the warning and time left, when the storm reaches home, the radar, then NWS's "What to do" (verbatim). There are no checklists, here or during a watch: they were tried and dropped.
 - The storm's arrival is always labeled an estimate and names the NWS position time it came from.
 - Practice is marked with a dashed white outline and "Practice:" in every title. Dashes, not a color, because color is reserved for hazards (rule 1).
-- Watch mode's "Be ready" card is edged in the watch's NWS color or the SPC category's fill.
 
 ## Weather radio (`screens/RadioScreen.tsx`)
 

@@ -1,7 +1,7 @@
 // Which layout the Now screen shows for home, from home's alerts and today's SPC risk:
 //   calm:     nothing in effect
 //   heads-up: an advisory, a watch or warning that isn't for severe storms, or SPC Marginal+
-//             today. Everyday layout, with the alert in its NWS color (or "Be ready") on top.
+//             today. Everyday layout, with the alert in its NWS color on top.
 //   severe:   a watch or warning for severe storms (decision 1). The severe layout.
 // During a severe event the person can switch layouts; the choice lasts until the event
 // ends, or until a new watch or warning arrives. When the event ends the screen goes back

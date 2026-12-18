@@ -15,7 +15,7 @@ export interface AlertView {
   tags: string[];
   /** warnings that take over the screen (severe mode), by what to shelter from */
   shelter: Shelter | null;
-  /** watches that put the Now screen in "get ready" mode */
+  /** watches that bring up the severe layout on the Now screen */
   watch: boolean;
   /** the made-up warning from Settings > Practice */
   practice: boolean;

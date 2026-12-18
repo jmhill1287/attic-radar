@@ -9,7 +9,6 @@ import { NowCard } from '../components/NowCard';
 import { OfficeText } from '../components/OfficeText';
 import { PlacesPanel } from '../components/Places';
 import { RadarSnapshot } from '../components/RadarSnapshot';
-import { ReadyCard } from '../components/ReadyCard';
 import { RiskLadder, SevereLine, todayLevel } from '../components/RiskLadder';
 import { Segmented } from '../components/Segmented';
 import { StatusBand } from '../components/StatusBand';
@@ -144,11 +143,9 @@ export function NowScreen() {
       {severeLayout && severe.shelter && (
         <a className="now__open-severe" href="#/severe" style={{ borderColor: severe.shelter.color }}>
           <span className="now__open-severe-title">Open severe mode</span>
-          <span className="now__open-severe-sub">Shelter checklist and storm arrival</span>
+          <span className="now__open-severe-sub">Storm arrival and what to do</span>
         </a>
       )}
-
-      {!away && !severe.shelter && severe.ready && <ReadyCard reason={severe.ready} now={now} timeZone={tz} />}
 
       {pointError && (
         <p className="problem now__point-error">

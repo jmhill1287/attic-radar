@@ -2,13 +2,11 @@
 // destructive storm, extreme wind or flash flood emergency), on one screen.
 import { useState } from 'react';
 import { AlertRow, alertEnd } from '../components/AlertRow';
-import { Checklist } from '../components/Checklist';
 import { Freshness } from '../components/Freshness';
 import { StormEta } from '../components/StormEta';
 import type { AlertView } from '../data/alerts';
 import { endPractice } from '../data/practice';
 import { usePoint } from '../data/queries';
-import { SHELTER_STEPS } from '../lib/checklist';
 import { untilTime } from '../lib/format';
 import { useNow } from '../lib/hooks';
 import { timeLeft, useHomeSevere, useWakeLock } from '../lib/severe';
@@ -55,7 +53,7 @@ function ScreenStatus({ on }: { on: boolean }) {
 }
 
 function NoWarning() {
-  const { ready, views, alerts } = useHomeSevere();
+  const { views, alerts } = useHomeSevere();
   const now = useNow();
   if (!alerts.data) {
     return (
@@ -69,11 +67,9 @@ function NoWarning() {
     <div className="severe severe--calm">
       <h1 className="screen-title">No warning for home</h1>
       <p className="severe__calm-lede">
-        {ready
-          ? 'Nothing to take shelter from right now, but stay ready.'
-          : views.length
-            ? 'Nothing to take shelter from right now. Other alerts for home are on the Now screen.'
-            : 'Nothing is in effect for home right now.'}
+        {views.length
+          ? 'Nothing to take shelter from right now. Other alerts for home are on the Now screen.'
+          : 'Nothing is in effect for home right now.'}
       </p>
       <Freshness at={new Date(alerts.dataUpdatedAt)} now={now} label="Checked" staleAfter={5} oldAfter={15} />
       <a className="button severe__back" href="#/">
@@ -138,7 +134,9 @@ export function SevereScreen() {
               Weather radio
             </a>
           </div>
+        </div>
 
+        <div className="severe__col">
           {instruction && (
             <section className="severe__section" aria-labelledby="do-h">
               <h2 id="do-h" className="section-title">
@@ -148,15 +146,6 @@ export function SevereScreen() {
             </section>
           )}
           <WarningText view={shelter} />
-        </div>
-
-        <div className="severe__col">
-          <section className="severe__section" aria-labelledby="list-h">
-            <h2 id="list-h" className="section-title">
-              Your checklist
-            </h2>
-            <Checklist id={shelter.key} steps={SHELTER_STEPS[shelter.shelter!]} label="Shelter checklist" />
-          </section>
 
           {others.length > 0 && (
             <section className="severe__section" aria-labelledby="others-h">

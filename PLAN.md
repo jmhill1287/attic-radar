@@ -503,6 +503,7 @@ Notes from building it:
 - [x] Source names and "updated … ago" stamps are silent while data is current; an amber stamp appears once it's old. This replaces "every section keeps its freshness stamp and names its source" (Phase 9), including the 10-day bars' caption.
 - [x] Explanations cut from the Now, Radar, Alerts, Radio, severe mode and Settings screens. How forecasts are counted is behind "About these forecasts" on the compare screen; every source is credited in Settings.
 - [x] No red text: very old data is bold amber. Red stays for NWS and SPC colors (DESIGN.md rule 8).
+- [x] The checklists are gone: the shelter checklist in severe mode, and the "Be ready" card during a watch or on an Enhanced+ day (Phase 5's watch mode). Severe mode itself, NWS's "What to do", the severe layout and the risk ladder stay.
 - [x] The national mosaic as a still picture under the hourly forecast (`components/RadarSnapshot.tsx`), at the Radar screen's opening zoom, with its time under it. Tapping it opens Radar. This brings the map code to the Now screen on calm days too; it loads after everything else, and a failure leaves a link in its place.
 
 ### Order
