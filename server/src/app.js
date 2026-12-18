@@ -1,6 +1,5 @@
 import { Hono } from 'hono';
 import { createForecasts } from './forecasts.js';
-import { proxyHandler, proxyPreflight } from './proxy.js';
 
 /**
  * Home location from HOME_LAT / HOME_LON / HOME_NAME, so every device opens on it.
@@ -32,9 +31,6 @@ export function createApp({ home = null, forecastKeys = {} } = {}) {
         const { status, body } = await forecasts.lookup(c.req.param('source'));
         return c.json(body, status, noStore);
     });
-
-    app.options('/proxy', () => proxyPreflight());
-    app.get('/proxy', proxyHandler);
 
     return app;
 }

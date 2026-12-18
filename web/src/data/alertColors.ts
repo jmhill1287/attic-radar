@@ -1,5 +1,5 @@
 // NWS hazard colors and display priority (1 = most important), from the NWS
-// hazard map legend. Copied from the classic app: app/alerts/colors/noaa_colors.js
+// hazard map legend. The table comes from AtticRadar (see README.md, "Credits").
 export const ALERT_COLORS: Record<string, { priority: number; color: string }> = {
   "Tsunami Warning": { priority: 1, color: "#FD6347" },
   "Tornado Warning": { priority: 2, color: "#FF0000" },

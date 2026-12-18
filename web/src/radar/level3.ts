@@ -8,8 +8,8 @@
 //
 // Layout (NWS ICD 2620001): optional WMO header lines, an 18-byte message header,
 // a 102-byte product description block, then the symbology block, which is
-// bzip2-compressed for the radial products. Ported in spirit from the classic app's
-// MetPy-derived parser, trimmed to what the radar screen draws.
+// bzip2-compressed for the radial products. Ported in spirit from AtticRadar's
+// MetPy-derived parser, trimmed to what the radar screen draws (see README.md, "Credits").
 //
 // Pure functions only, so the same code runs in the worker and in tests under Node.
 

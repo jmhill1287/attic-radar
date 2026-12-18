@@ -6,6 +6,8 @@ Written 2026-12-05. Every data source below was checked live that day.
 
 **Update 2026-12-17:** the home screen becomes an everyday weather app and switches to severe weather during an event. Several forecasts are compared, and the radar gets a forecast loop. See §7 (Phases 8–12).
 
+**Update 2026-12-18:** the classic radar (AtticRadar) is gone; see Phase 15. Sections 1 and 5 describe it as it was, and the files they name are in git history up to `accb8e5`.
+
 ## Decisions (2026-12-05)
 
 | Topic | Decision |
@@ -18,7 +20,7 @@ Written 2026-12-05. Every data source below was checked live that day.
 
 ---
 
-## 1. Where the current app stands
+## 1. Where the app started (2026-12-05)
 
 This repo is a fork of [SteepAtticStairs/AtticRadar](https://github.com/SteepAtticStairs/AtticRadar), plus your Dec 5 commits: Mapbox → MapLibre/OpenFreeMap (`patch.js`) and a `Dockerfile`.
 
@@ -101,13 +103,13 @@ Mobile-first: bottom tab bar on phones, side rail on tablet and desktop, dark th
  │ MapLibre GL + radar engine   │──── direct (CORS ok) ───▶ api.weather.gov, spc.noaa.gov,
  │ service worker (offline)     │                           NEXRAD S3, IEM, Open-Meteo
  └──────────────┬───────────────┘
-                │ HTTPS via Tailscale
+                │ HTTPS via Cloudflare Tunnel
                 ▼
  Home machine (Docker Compose)
  ┌──────────────────────────────┐
- │ app server (Hono on Node)    │──── allowlisted proxy ──▶ tgftp, aviationweather,
- │  - serves the built PWA      │     + short cache          NHC, lightning
- │  - /proxy for no-CORS feeds  │
+ │ app server (Hono on Node)    │──── keyed forecasts ────▶ Pirate Weather, Google
+ │  - serves the built PWA      │     + cache
+ │  - /config.json: home        │
  └──────────────────────────────┘
 
  Home Assistant (already running)
@@ -117,12 +119,12 @@ Mobile-first: bottom tab bar on phones, side rail on tablet and desktop, dark th
  └──────────────────────────────┘
 ```
 
-**Main rule: the app keeps working if the home server is unreachable.** Most sources allow CORS, so the browser calls them directly. Once the PWA is installed, its service worker caches the app itself. During a home power or internet outage, a phone on cellular can still open the app and load radar (Level 3 and Level 2 straight from S3), alerts, outlooks, and forecasts. Only the proxied extras drop out: METARs, lightning, NHC, and latest-from-tgftp. This is also why Phase 7 (Cloudflare) is worth doing.
+**Main rule: the app keeps working if the home server is unreachable.** Most sources allow CORS, so the browser calls them directly. Once the PWA is installed, its service worker caches the app itself. During a home power or internet outage, a phone on cellular can still open the app and load radar (Level 3 and Level 2 straight from S3), alerts, outlooks, and forecasts. Only the keyed forecasts drop out. This is also why Phase 7 (Cloudflare) is worth doing.
 
 **Home server**
 - One Docker Compose service, replacing `http-server` in the current `Dockerfile`.
-- Built on **[Hono](https://hono.dev)**, which runs on both Node and Cloudflare Workers. The proxy and API code written for Docker now can move to a Worker in Phase 7 without a rewrite.
-- `/proxy?url=…` accepts **only** an allowlist of hosts (tgftp.nws.noaa.gov, aviationweather.gov, nhc.noaa.gov, the lightning source). This keeps it from being an open proxy. It caches responses for 15–60 s and sends a proper `User-Agent`.
+- Built on **[Hono](https://hono.dev)**, which runs on both Node and Cloudflare Workers. The API code written for Docker now can move to a Worker in Phase 7 without a rewrite.
+- There was a `/proxy` for feeds without CORS headers, limited to an allowlist. Only the classic radar used it, so it went too (Phase 15). METARs, hurricanes, lightning and tgftp would need one again.
 
 **HTTPS is required, not optional.** Service workers (offline support and home-screen install), the Wake Lock API, and geolocation only work over HTTPS. A phone opening `http://192.168.x.x:3333` gets none of them. Done with a **Cloudflare Tunnel** pointed at the server's port: a real certificate, the same address on Wi-Fi and cellular, and no open router ports. If the tunnel's hostname is public, put Cloudflare Access in front of it, since `/config.json` hands out the home location. `localhost` on the PC counts as secure, so desktop development needs no setup.
 
@@ -143,16 +145,16 @@ Mobile-first: bottom tab bar on phones, side rail on tablet and desktop, dark th
 - `vite-plugin-pwa` (Workbox) for install and offline support. The last-known data goes to IndexedDB.
 - Radar engine ported from `app/radar/` into a TypeScript module that decodes in a Web Worker and renders through a MapLibre custom WebGL layer. The parsers are mostly self-contained. The coupling to jQuery and globals (`$('#dataDiv').data(...)`, `window.atticData`) gets replaced with plain function inputs and outputs.
 
-**Repo layout (proposed)**
+**Repo layout**
 ```
-attic-radar/
-  (legacy app stays at the root until the new radar reaches parity, then is retired)
-  web/                 new PWA
-    src/features/{now,radar,outlooks,alerts,radio,severe}/
-    src/radar-engine/  ported libnexrad + WebGL layer
-    src/data/          one typed client per source (nws, spc, iem, nexrad, ...)
-  server/              Hono app: static hosting + /proxy (Node now, Workers later)
-  ha/                  Home Assistant automation YAML, kept under version control
+home-weather/
+  web/                 the PWA (its design rules are in web/DESIGN.md)
+    src/screens/       one file per screen
+    src/components/    the cards and charts on them
+    src/data/          one typed client per source (nws, spc, iem, forecast/, ...)
+    src/radar/         NEXRAD decoders, worker, WebGL layer, forecast radar
+    src/map/           the shared MapLibre map
+  server/              Hono app: static hosting, /config.json, /api/forecast (Node now, Workers later)
   docker-compose.yml
   PLAN.md
 ```
@@ -308,7 +310,7 @@ Set up in Home Assistant (reviewed 2026-12-05, changed 2026-12-17 with your OK):
 ## 6. Safety and resilience notes
 
 - This app adds to official warnings; it does not replace them. Keep **Wireless Emergency Alerts** on. Your **battery NOAA Weather Radio** is the backup that works when the power and internet are both out; the app and Home Assistant cannot.
-- While everything is hosted at home, a home power outage takes down HA's critical alerts and the proxy. The installed PWA on cellular still covers radar, alerts, and outlooks (see §3).
+- While everything is hosted at home, a home power outage takes down HA's critical alerts and the app server. The installed PWA on cellular still covers radar, alerts, and outlooks (see §3).
 - Every panel says so when its data is old, and stays quiet while it's current. Stale data that looks current is the main way a personal weather app can mislead you.
 - Put the router, modem, and the home server (and the HA host) on a small UPS. Most home-internet outages during storms are power-related.
 - Use the NWS's own text for warnings. The app only highlights it; it never rewrites it.
@@ -508,6 +510,12 @@ Notes from building it:
 
 ### Phase 14: The hourly chart (2026-12-18) (done)
 - [x] The scrolling hourly strip on the Now screen is now a chart of the next 24 hours (12 in the severe layout): a bead an hour, colored and placed by temperature, under a rail with the sky's icons, with chance of rain or snow at the foot and night shaded. Chosen from three drafts (a curve, beads, a landscape) with the sky added to the beads. It replaces Phase 9's 48-hour strip; later hours are still in the 10-day rows. See DESIGN.md, "Now screen".
+
+### Phase 15: The classic radar is gone (2026-12-18) (done)
+- [x] AtticRadar removed: its code, test recordings, icons, Electron and Browserify setup, and `/classic/`. The Radar tab covers everyday and severe use. Lost with it: full Level 2 volumes from a file, dealiased and storm-relative velocity, METAR plots, lightning, hurricane tracks, tides and surface fronts.
+- [x] `/proxy` removed, since nothing else used it
+- [x] The image now holds only the server and the built app
+- [x] README rewritten for this app, with credit to AtticRadar for what came from it
 
 ### Order
 8 → 9 → 10 → 11, since each builds on the one before. Phase 12 doesn't depend on any of them.

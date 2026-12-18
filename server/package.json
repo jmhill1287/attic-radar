@@ -2,7 +2,7 @@
   "name": "home-weather-server",
   "version": "0.1.0",
   "private": true,
-  "description": "Serves the weather app and proxies the weather feeds that lack CORS headers.",
+  "description": "Serves the weather app, the home location, and the forecasts that need a key.",
   "type": "module",
   "main": "src/node.js",
   "scripts": {

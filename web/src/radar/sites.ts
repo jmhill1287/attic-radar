@@ -1,4 +1,4 @@
-// WSR-88D radar sites (from api.weather.gov/radar/stations, via the classic app).
+// WSR-88D radar sites (from api.weather.gov/radar/stations, via AtticRadar).
 // Fixed data, kept in the bundle so the radar works without another request.
 export interface RadarSite {
   id: string;

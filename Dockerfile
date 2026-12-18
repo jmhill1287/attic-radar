@@ -1,4 +1,4 @@
-# ── Build stage: the new app (web/) ───────────────────────────────────────────
+# ── Build the app (web/) ──────────────────────────────────────────────────────
 FROM node:24-alpine AS web
 
 WORKDIR /app/web
@@ -7,20 +7,6 @@ RUN npm ci
 COPY web/ ./
 RUN npm run build
 
-# ── Build stage: bundle the classic radar app ─────────────────────────────────
-FROM node:24-alpine AS builder
-
-WORKDIR /app
-
-# build tools are regular dependencies; --omit=dev skips Electron and ESLint
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
-
-COPY . .
-RUN npx browserify -t brfs app/core/entry/entry.js -p [ glslify-require ] -o dist/bundle.js && \
-    npx uglifyjs dist/bundle.js -m -o dist/bundle.js && \
-    rm -rf node_modules web
-
 # ── Server dependencies ───────────────────────────────────────────────────────
 FROM node:24-alpine AS server-deps
 
@@ -28,18 +14,18 @@ WORKDIR /app/server
 COPY server/package.json server/package-lock.json ./
 RUN npm ci --omit=dev
 
-# ── Runtime: new app at /, classic radar at /classic/, proxy at /proxy ────────
+# ── Runtime: the app at /, home at /config.json, keyed forecasts at /api ──────
 FROM node:24-alpine
 
 ENV NODE_ENV=production \
     PORT=3333 \
-    STATIC_ROOT=/app \
     WEB_ROOT=/app/web/dist
 
 WORKDIR /app
-COPY --from=builder /app ./
-COPY --from=web /app/web/dist ./web/dist
+COPY server/package.json ./server/
+COPY server/src ./server/src
 COPY --from=server-deps /app/server/node_modules ./server/node_modules
+COPY --from=web /app/web/dist ./web/dist
 
 USER node
 EXPOSE 3333
