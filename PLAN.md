@@ -506,6 +506,9 @@ Notes from building it:
 - [x] The checklists are gone: the shelter checklist in severe mode, and the "Be ready" card during a watch or on an Enhanced+ day (Phase 5's watch mode). Severe mode itself, NWS's "What to do", the severe layout and the risk ladder stay.
 - [x] The national mosaic as a still picture under the hourly forecast (`components/RadarSnapshot.tsx`), at the Radar screen's opening zoom, with its time under it. Tapping it opens Radar. This brings the map code to the Now screen on calm days too; it loads after everything else, and a failure leaves a link in its place.
 
+### Phase 14: The hourly chart (2026-12-18) (done)
+- [x] The scrolling hourly strip on the Now screen is now a chart of the next 24 hours (12 in the severe layout): a bead an hour, colored and placed by temperature, under a rail with the sky's icons, with chance of rain or snow at the foot and night shaded. Chosen from three drafts (a curve, beads, a landscape) with the sky added to the beads. It replaces Phase 9's 48-hour strip; later hours are still in the 10-day rows. See DESIGN.md, "Now screen".
+
 ### Order
 8 → 9 → 10 → 11, since each builds on the one before. Phase 12 doesn't depend on any of them.
 

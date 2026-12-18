@@ -4,7 +4,7 @@ The app is read in a hurry, sometimes half-awake at 2 AM with a storm coming. Ev
 
 ## Rules
 
-1. **Hue means hazard.** The interface is dusk blue-gray and warm white. Every color on screen is a weather convention: SPC risk categories, NWS hazard colors, the EPA's air quality colors. If something is colorful, the weather made it so. Don't add brand or decorative color. One exception: the 10-day bars use the weather-map temperature ramp (violet and blue for cold, through green and yellow, to red for hot), `src/lib/tempColor.ts`. Temperature colors are a weather convention too, and only those bars use them. Sky colors (below), chosen in Settings, bend this to "color means weather": the page is the sky at home, and it goes gray while any alert is in effect so hazard colors still stand alone.
+1. **Hue means hazard.** The interface is dusk blue-gray and warm white. Every color on screen is a weather convention: SPC risk categories, NWS hazard colors, the EPA's air quality colors. If something is colorful, the weather made it so. Don't add brand or decorative color. One exception: the hourly beads and the 10-day bars use the weather-map temperature ramp (violet and blue for cold, through green and yellow, to red for hot), `src/lib/tempColor.ts`. Temperature colors are a weather convention too, and only those two use them. Sky colors (below), chosen in Settings, bend this to "color means weather": the page is the sky at home, and it goes gray while any alert is in effect so hazard colors still stand alone.
 2. **State first when it matters.** The alert line is always the first thing under the place name. When nothing is in effect it's one quiet line ("No alerts for home") and the weather leads with a big temperature. A warning fills the band with its NWS color. During a watch or warning for severe storms, the whole Now screen turns to the severe layout (below).
 3. **Old data says so; current data stays quiet.** No section names its source or its last update while the data is current. Once it's older than it should be, an amber stamp says how old, then turns bold (`Freshness`). No stamp means nothing is stale.
 4. **Calm stays calm.** No motion except in response to a tap.
@@ -61,8 +61,10 @@ Sun over home: a white house with the sun coming up behind the roof, on sky blue
 
 ## Now screen, calm days (`screens/NowScreen.tsx`)
 
-- Top to bottom on phones: the alert line, right now (temperature, sky, today's high and low, feels-like, a one-line summary), the next hour when rain or snow is due within 2 hours, 48 hours, the radar picture, 10 days, severe storms, details, forecasts compared, the forecaster's notes. On wide screens the forecast is the left column and severe storms, details, the comparison and notes the right.
+- Top to bottom on phones: the alert line, right now (temperature, sky, today's high and low, feels-like, a one-line summary), the next hour when rain or snow is due within 2 hours, the next 24 hours, the radar picture, 10 days, severe storms, details, forecasts compared, the forecaster's notes. On wide screens the forecast is the left column and severe storms, details, the comparison and notes the right.
 - The forecast is NWS's where it has one (a forecaster checked it), filled in from Open-Meteo for UV, sunrise and sunset and days 8–10 (`data/forecast/everyday.ts`).
+- The hourly chart (`components/HourlyChart.tsx`, `lib/hourly.ts`) is 24 beads on strings, one an hour, all in view without scrolling. A bead's height and color are its temperature, and the high and low are labeled. The strings hang from a rail that shows the sky: it breaks where the weather changes, with an icon over each stretch and its name where that fits. Where short stretches crowd, rain and snow keep their icons first. Chance of rain or snow stands at the foot as gray bars (10% and up) with the highest labeled, and that space closes up on a dry day. Night is shaded, sunset to sunrise.
+- Dragging, tapping or the arrow keys pick an hour: its bead, string and stretch of rail light up, and the line above the chart gives the temperature, sky, chance, and sunrise or sunset. Scrolling the page over the chart doesn't change the hour. Hours past the next 24 are under each of the 10 days.
 - The radar picture (`components/RadarSnapshot.tsx`, `RadarCard.tsx`) is a still of the newest national mosaic with warnings and watches, at the zoom the Radar screen opens with (`RADAR_ZOOM`), and the time it was taken under it. Tapping it opens Radar. The map code loads after the rest of the screen, and if it can't run, a link takes its place. Map credits are on the Radar screen and in Settings, since they'd cover a third of a map that small.
 - Weather icons are one-color line icons (Lucide, `components/WxIcon.tsx`) in the text color. A day's icon only shows rain or snow when the source gives it at least a 20% chance. Rain and snow on the same day show as a wintry mix.
 - The 10-day bars: the whole bar is the coldest low to the warmest high of the 10 days, and the bright part is that day's low to high, colored by temperature. A white dot on today's bar is the temperature now.
@@ -128,6 +130,7 @@ Its companion on the Outlook screen is the week at a glance (`DayStrip`): each o
 
 ## Tried and rejected
 
+- The hourly strip: 48 columns of icon, temperature and percent that scrolled sideways. It took reading every column to see the shape of the day.
 - Near-black workstation background with one accent color: too generic.
 - A decorative radar-color stripe: breaks rule 1.
 - Giant temperature as the first thing on screen, above the alert state. The alert line now always comes first, small when nothing is in effect, and the temperature leads only after it.

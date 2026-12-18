@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { CompareCard } from '../components/CompareCard';
 import { Details } from '../components/Details';
-import { DailyList, HourlyStrip } from '../components/Forecasts';
+import { DailyList } from '../components/Forecasts';
+import { HourlyChart } from '../components/HourlyChart';
 import { HomePicker } from '../components/HomePicker';
 import { NearbyWarnings } from '../components/NearbyWarnings';
 import { NextHour } from '../components/NextHour';
@@ -181,7 +182,7 @@ export function NowScreen() {
               compact
             />
             {next && <NextHour next={next} now={now} timeZone={tz} />}
-            <HourlyStrip
+            <HourlyChart
               e={wx.data}
               updated={wx.nwsHourlyUpdated}
               error={wx.error}
@@ -236,7 +237,7 @@ export function NowScreen() {
             />
             {level >= 2 && ladder}
             {next && <NextHour next={next} now={now} timeZone={tz} />}
-            <HourlyStrip e={wx.data} updated={wx.nwsHourlyUpdated} error={wx.error} settings={settings} now={now} />
+            <HourlyChart e={wx.data} updated={wx.nwsHourlyUpdated} error={wx.error} settings={settings} now={now} />
             <RadarSnapshot home={home} place={place} now={now} timeZone={tz} />
             <DailyList
               e={wx.data}

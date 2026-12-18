@@ -446,7 +446,115 @@
   border-radius: 3px;
 }
 
-/* ── hourly ──────────────────────────────────────────────────────────── */
+/* ── hourly chart ────────────────────────────────────────────────────── */
+
+.hours__read {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  margin-bottom: 10px;
+  line-height: 1.35;
+}
+.hours__temp {
+  min-width: 2.1ch;
+  font-family: var(--font-figure);
+  font-size: var(--t-48);
+  font-weight: 700;
+  line-height: 1;
+}
+.hours__what,
+.hours__more {
+  display: grid;
+}
+.hours__more {
+  margin-left: auto;
+  text-align: right;
+}
+.hours__sky {
+  color: var(--haze);
+  font-size: var(--t-14);
+}
+.hours__plot svg {
+  display: block;
+  /* sideways reads the hours, up and down still scrolls the page */
+  touch-action: pan-y;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.hours__night {
+  fill: #000;
+  opacity: 0.16;
+}
+:root[data-tone='light'] .hours__night {
+  opacity: 0.07;
+}
+.hours__rail {
+  stroke: var(--haze);
+  stroke-opacity: 0.5;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.hours__rail--on {
+  stroke: var(--lamplight);
+  stroke-opacity: 1;
+}
+.hours__stretch {
+  color: var(--haze);
+}
+.hours__stretch text {
+  fill: currentColor;
+  font-size: var(--t-14);
+}
+.hours__stretch--on {
+  color: var(--lamplight);
+}
+.hours__string {
+  stroke: var(--fence);
+}
+.hours__string--on {
+  stroke: var(--lamplight);
+  stroke-width: 1.5;
+}
+/* the same colors on a light sky need an edge to stand out */
+:root[data-tone='light'] .hours__bead {
+  stroke: rgb(0 0 0 / 0.3);
+}
+:root .hours__bead.hours__bead--on {
+  stroke: var(--lamplight);
+  stroke-width: 2.5;
+}
+.hours__rain {
+  fill: var(--haze);
+  opacity: 0.65;
+}
+.hours__rain--on {
+  fill: var(--lamplight);
+  opacity: 1;
+}
+.hours__value,
+.hours__chance,
+.hours__tick {
+  fill: var(--haze);
+  font-size: var(--t-14);
+}
+.hours__value,
+.hours__chance {
+  text-anchor: middle;
+  fill: var(--lamplight);
+  font-weight: 700;
+}
+.hours__value {
+  font-family: var(--font-figure);
+  font-size: var(--t-18);
+}
+.hours .fresh {
+  margin-top: 6px;
+}
+
+/* ── a day's hours, opened from the 10 days ──────────────────────────── */
 
 .hourly__list {
   display: grid;
@@ -476,12 +584,6 @@
   border-radius: 8px;
   background: var(--porch);
 }
-.hourly__hour--sun {
-  color: var(--haze);
-}
-.hourly__sunword {
-  font-size: var(--t-14);
-}
 .hourly__time {
   color: var(--haze);
   font-size: var(--t-14);
@@ -501,10 +603,6 @@
   font-size: var(--t-14);
   font-weight: 700;
 }
-.hourly .fresh {
-  margin-top: 6px;
-}
-
 /* ── 10 days ─────────────────────────────────────────────────────────── */
 
 .daily__list {

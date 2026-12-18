@@ -1,41 +1,26 @@
-import { Sunrise, Sunset } from 'lucide-react';
 import { useState, type CSSProperties } from 'react';
 import { conditionLabel } from '../data/forecast/conditions';
 import { localParts } from '../data/forecast/days';
-import { hoursFrom, hoursOfDay, type Everyday, type EverydayDay } from '../data/forecast/everyday';
+import { hoursOfDay, type Everyday, type EverydayDay } from '../data/forecast/everyday';
 import type { HourWx } from '../data/forecast/types';
-import { clockTime, convertWindText, cToUnit, hourLabel, rainAmount, snowAmount, temp } from '../lib/format';
+import { chanceText, clockTime, convertWindText, cToUnit, hourLabel, rainAmount, snowAmount, temp } from '../lib/format';
 import type { Settings } from '../lib/settings';
 import { tempColor } from '../lib/tempColor';
 import { Freshness } from './Freshness';
 import { WxIcon } from './WxIcon';
 
-function Loading({ error, what }: { error: Error | null; what: string }) {
+export function Loading({ error, what }: { error: Error | null; what: string }) {
   return <p className={error ? 'problem' : 'fresh'}>{error ? `${error.message}. Trying again shortly.` : `Loading ${what}`}</p>;
 }
 
-const chanceText = (c: number | null) => (c != null && c >= 10 ? `${Math.round(c / 5) * 5}%` : null);
-
 // ── hours ─────────────────────────────────────────────────────────────────
 
-type Cell = { kind: 'hour'; h: HourWx } | { kind: 'sunrise' | 'sunset'; at: Date };
-
-function HourCells({ cells, settings, now, timeZone }: { cells: Cell[]; settings: Settings; now: Date; timeZone: string }) {
+/** A day's hours in a row that scrolls, under its 10-day line. */
+function HourCells({ hours, settings, now, timeZone }: { hours: HourWx[]; settings: Settings; now: Date; timeZone: string }) {
   const current = now.getTime() - 3_600_000;
   return (
     <ol className="hourly__list">
-      {cells.map((c, i) => {
-        if (c.kind !== 'hour') {
-          const Icon = c.kind === 'sunrise' ? Sunrise : Sunset;
-          return (
-            <li key={`${c.kind}${c.at.getTime()}`} className="hourly__hour hourly__hour--sun">
-              <span className="hourly__time">{clockTime(c.at, timeZone).replace(/ [AP]M$/, '')}</span>
-              <Icon size={24} strokeWidth={1.75} aria-hidden="true" />
-              <span className="hourly__sunword">{c.kind === 'sunrise' ? 'Sunrise' : 'Sunset'}</span>
-            </li>
-          );
-        }
-        const { h } = c;
+      {hours.map((h, i) => {
         const isNow = i === 0 && h.time.getTime() > current && h.time.getTime() <= now.getTime();
         const midnight = localParts(h.time, timeZone).hour === 0;
         const chance = chanceText(h.precipChance);
@@ -54,52 +39,6 @@ function HourCells({ cells, settings, now, timeZone }: { cells: Cell[]; settings
         );
       })}
     </ol>
-  );
-}
-
-/** Hours with sunrise and sunset slotted in where they fall. */
-function withSun(hours: HourWx[], days: EverydayDay[], now: Date): Cell[] {
-  if (!hours.length) return [];
-  const events = days
-    .flatMap((d) => [
-      d.sunrise && { kind: 'sunrise' as const, at: d.sunrise },
-      d.sunset && { kind: 'sunset' as const, at: d.sunset },
-    ])
-    .filter((e): e is { kind: 'sunrise' | 'sunset'; at: Date } => !!e && e.at > now);
-  const cells: Cell[] = [];
-  for (const h of hours) {
-    cells.push({ kind: 'hour', h });
-    const t = h.time.getTime();
-    for (const e of events) if (e.at.getTime() >= t && e.at.getTime() < t + 3_600_000) cells.push(e);
-  }
-  return cells;
-}
-
-interface HourlyProps {
-  e: Everyday | null;
-  updated: Date | undefined;
-  error: Error | null;
-  settings: Settings;
-  now: Date;
-  /** how many hours, counting the one under way */
-  count?: number;
-  title?: string;
-}
-
-export function HourlyStrip({ e, updated, error, settings, now, count = 48, title = 'Hourly' }: HourlyProps) {
-  const hours = e ? hoursFrom(e.hours, now, count) : [];
-  return (
-    <section className="hourly" aria-labelledby="hourly-h">
-      <h2 id="hourly-h" className="section-title">{title}</h2>
-      {!e || !hours.length ? (
-        <Loading error={error} what="the hourly forecast" />
-      ) : (
-        <>
-          <HourCells cells={withSun(hours, e.days, now)} settings={settings} now={now} timeZone={e.timeZone} />
-          {updated && <Freshness at={updated} now={now} label="Updated" staleAfter={6 * 60} oldAfter={18 * 60} />}
-        </>
-      )}
-    </section>
   );
 }
 
@@ -145,7 +84,7 @@ function DayDetail({ d, e, settings, now }: { d: EverydayDay; e: Everyday; setti
         </p>
       )}
       {facts.length > 0 && <p className="daily__facts">{facts.join(' · ')}</p>}
-      {hours.length > 0 && <HourCells cells={hours.map((h) => ({ kind: 'hour', h }))} settings={settings} now={now} timeZone={e.timeZone} />}
+      {hours.length > 0 && <HourCells hours={hours} settings={settings} now={now} timeZone={e.timeZone} />}
     </div>
   );
 }

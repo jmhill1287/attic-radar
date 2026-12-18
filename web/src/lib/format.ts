@@ -14,6 +14,9 @@ export function temp(value: number | null | undefined) {
   return value == null ? '–' : `${Math.round(value)}°`;
 }
 
+/** A chance of precipitation to the nearest 5%; null under 10%, which isn't worth a mention. */
+export const chanceText = (c: number | null) => (c != null && c >= 10 ? `${Math.round(c / 5) * 5}%` : null);
+
 const WIND_FROM_KMH: Record<WindUnit, number> = { mph: 0.621371, kmh: 1, kt: 0.539957 };
 const WIND_FROM_MPH: Record<WindUnit, number> = { mph: 1, kmh: 1.609344, kt: 0.868976 };
 export const WIND_LABEL: Record<WindUnit, string> = { mph: 'mph', kmh: 'km/h', kt: 'kt' };

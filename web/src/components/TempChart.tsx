@@ -2,13 +2,14 @@
 // for hazards, DESIGN.md rule 1), the counted sources' range is shaded, and their middle
 // value is the bold line. A crosshair names each source's value at the hour under the
 // pointer, so no line needs a color to be told apart.
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useMemo, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { HourConsensus } from '../data/forecast/consensus';
 import type { Line } from '../data/forecast/compare';
 import { SOURCES } from '../data/forecast/sources';
 import type { SourceId } from '../data/forecast/types';
 import { cToUnit, hourLabel, temp, weekday } from '../lib/format';
 import type { TempUnit } from '../lib/settings';
+import { useWidth } from '../lib/useWidth';
 
 const HOUR = 3_600_000;
 const PLOT_H = 220;
@@ -16,19 +17,6 @@ const AXIS_H = 28;
 const LEFT = 36;
 const RIGHT = 12;
 const TOP = 10;
-
-function useWidth() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return { ref, width };
-}
 
 interface Props {
   lines: Line[];
