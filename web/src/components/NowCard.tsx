@@ -1,9 +1,10 @@
-import { conditionLabel, fromNwsIcon } from '../data/forecast/conditions';
+import { conditionLabel } from '../data/forecast/conditions';
 import type { EverydayDay } from '../data/forecast/everyday';
 import type { CurrentWx } from '../data/forecast/types';
 import type { Observation } from '../data/nws';
 import { clockTime, cToUnit, temp } from '../lib/format';
 import type { Settings } from '../lib/settings';
+import { skyNow } from '../lib/sky';
 import { Freshness } from './Freshness';
 import { WxIcon } from './WxIcon';
 
@@ -38,8 +39,7 @@ export function NowCard({ obs, obsError, current, currentFetched, today, summary
     );
   }
 
-  const isDay = measured && obs!.icon ? !obs!.icon.includes('/night/') : (current?.isDay ?? true);
-  const condition = (measured ? fromNwsIcon(obs!.icon) : null) ?? current?.condition ?? null;
+  const { condition, isDay } = skyNow(obs, current);
   const sky = (measured && obs!.description) || (condition ? conditionLabel(condition, isDay) : null);
   const feels = measured ? (obs!.feelsLikeC ?? obs!.tempC) : current?.feelsLikeC;
 

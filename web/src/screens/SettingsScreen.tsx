@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { HomePicker } from '../components/HomePicker';
 import { SourceSettings } from '../components/SourceSettings';
 import { endPractice, startPractice, usePractice } from '../data/practice';
-import { updateSettings, usePlace, useSettings, type TempUnit, type WindUnit } from '../lib/settings';
+import { updateSettings, usePlace, useSettings, type Palette, type TempUnit, type WindUnit } from '../lib/settings';
 import './settings.css';
 
 function Choice<T extends string>({
@@ -95,6 +95,24 @@ export function SettingsScreen() {
           ]}
           onChange={(wind) => updateSettings({ wind })}
         />
+      </section>
+
+      <section className="settings__section" aria-labelledby="colors-h">
+        <h2 id="colors-h" className="section-title">Colors</h2>
+        <Choice<Palette>
+          legend="Screen colors"
+          value={settings.palette}
+          options={[
+            ['dusk', 'Dusk'],
+            ['sky', 'Sky'],
+          ]}
+          onChange={(palette) => updateSettings({ palette })}
+        />
+        <p className="fresh">
+          Dusk keeps the same evening blue-gray all the time. Sky follows the sky at home: blue when it’s clear, gray
+          when it’s cloudy, darker in rain or snow, deep blue at night. While any alert is in effect for home, Sky turns
+          plain gray so the alert’s color stands out. Maps stay dark in both. Saved on this device.
+        </p>
       </section>
 
       {home && (

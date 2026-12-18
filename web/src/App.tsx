@@ -7,6 +7,7 @@ import { usePoint } from './data/queries';
 import { useRoute } from './lib/hooks';
 import { useHomeSevere } from './lib/severe';
 import { usePlace } from './lib/settings';
+import { useSkyTheme } from './lib/sky';
 import { NowScreen } from './screens/NowScreen';
 import { RadioScreen } from './screens/RadioScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
@@ -23,6 +24,8 @@ export function App() {
   const { home, place, away } = usePlace();
   // always home's alerts, even while looking elsewhere; the Now screen shares this query
   const { views, shelter } = useHomeSevere();
+  // Sky colors (Settings): the page follows the sky at home, gray while any alert is in effect
+  useSkyTheme(views.length);
   const lead = views[0];
   const badge = lead ? { count: views.length, color: lead.color, ink: lead.ink } : undefined;
   const point = usePoint(away ? place : null);

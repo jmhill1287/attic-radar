@@ -42,7 +42,7 @@
 .tempchart__key--band {
   height: 12px;
   border-radius: 3px;
-  background: rgba(244, 242, 238, 0.14);
+  background: color-mix(in srgb, var(--lamplight) 14%, transparent);
 }
 .tempchart__key--line {
   height: 1.5px;
@@ -69,7 +69,7 @@
   font-size: 13px;
 }
 .tempchart__band {
-  fill: rgba(244, 242, 238, 0.14);
+  fill: color-mix(in srgb, var(--lamplight) 14%, transparent);
 }
 .tempchart__line {
   fill: none;

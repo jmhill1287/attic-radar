@@ -11,6 +11,7 @@ export interface Home {
 
 export type TempUnit = 'F' | 'C';
 export type WindUnit = 'mph' | 'kmh' | 'kt';
+export type Palette = 'dusk' | 'sky';
 
 export interface Settings {
   /** home picked on this device; the server's home (HOME_LAT / HOME_LON) takes its place when set */
@@ -27,6 +28,8 @@ export interface Settings {
   radarAhead: Ahead;
   /** the forecast loop's colors: radar colors, rain and snow colors, or by season */
   radarColors: ColorChoice;
+  /** the screen's colors: Dusk always, or Sky, which follows the sky at home (lib/sky.ts) */
+  palette: Palette;
 }
 
 const KEY = 'home-weather.settings.v1';
@@ -41,6 +44,7 @@ const DEFAULTS: Settings = {
   forecastOff: [],
   radarAhead: 6,
   radarColors: 'auto',
+  palette: 'dusk',
 };
 const MAX_RECENT = 5;
 
@@ -76,6 +80,7 @@ function loadSettings(): Settings {
     forecastOff: Array.isArray(saved.forecastOff) ? saved.forecastOff : [],
     radarAhead: saved.radarAhead === 12 ? 12 : 6,
     radarColors: saved.radarColors === 'REFD' || saved.radarColors === 'REFP' ? saved.radarColors : 'auto',
+    palette: saved.palette === 'sky' ? 'sky' : 'dusk',
   };
 }
 

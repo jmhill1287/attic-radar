@@ -6,7 +6,10 @@
   sky rather than a storm. Every color you see comes from a weather convention (SPC
   risk categories, NWS hazard colors), so color on screen always carries information.
 */
-:root {
+/* Dusk. Maps keep it in every mode: the basemap is drawn dark (map/WxMap.tsx). */
+:root,
+.wxmap,
+.radar {
   --dusk: #2a3042; /* page */
   --porch: #363d52; /* raised surfaces */
   --fence: #4c546b; /* lines, empty meter segments */
@@ -14,7 +17,79 @@
   --haze: #b7bbc8; /* secondary text */
   --stale: #e8b04a; /* data getting old */
   --stale-bad: #f2766b; /* data too old to trust */
+  color-scheme: dark;
+}
+/* the page's text color arrives already resolved, so the maps set their own */
+.wxmap,
+.radar {
+  color: var(--lamplight);
+}
 
+/*
+  Sky (Settings › Colors): lib/sky.ts sets data-sky on <html> from the sky at home, and
+  data-tone for the light ones. The token names stay Dusk's; Sky gives them the sky's
+  colors. Any alert for home turns the page plain gray, so its NWS color stands alone.
+*/
+:root[data-sky='clear'] {
+  --dusk: #bfdcf3;
+  --porch: #e1eef9;
+  --fence: #9cc0de;
+  --lamplight: #0f2741;
+  --haze: #3d5a78;
+}
+:root[data-sky='cloudy'] {
+  --dusk: #c9d5e1;
+  --porch: #e3eaf1;
+  --fence: #a9b9c9;
+  --lamplight: #14263a;
+  --haze: #43566b;
+}
+:root[data-sky='wet'] {
+  --dusk: #aebbc8;
+  --porch: #c5d0db;
+  --fence: #8e9eae;
+  --lamplight: #14212e;
+  --haze: #3a4857;
+}
+:root[data-sky='night'] {
+  --dusk: #1d2b47;
+  --porch: #293857;
+  --fence: #3d4f73;
+  --lamplight: #eef2fa;
+  --haze: #a9b6cf;
+}
+:root[data-sky='alert'] {
+  --dusk: #e4e6e9;
+  --porch: #f5f6f7;
+  --fence: #c6cacf;
+  --lamplight: #1c2128;
+  --haze: #555d67;
+}
+:root[data-sky='alert-night'] {
+  --dusk: #26282c;
+  --porch: #313338;
+  --fence: #46494f;
+  --lamplight: #f2f2f2;
+  --haze: #b4b7bc;
+}
+/* light skies: darker amber and red so aging data stays readable */
+:root[data-tone='light'] {
+  --stale: #5f3d00;
+  --stale-bad: #8c1c15;
+  color-scheme: light;
+}
+/* An iPhone home-screen app draws a white clock and battery over the page: give them a
+   dark strip on a light sky. Nothing shows where there's no notch or status bar inset. */
+:root[data-tone='light'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 8;
+  height: env(safe-area-inset-top);
+  background: var(--lamplight);
+}
+
+:root {
   --font-text: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible', system-ui, sans-serif;
   --font-figure: 'Big Shoulders Variable', 'Arial Narrow', sans-serif;
 
@@ -33,8 +108,6 @@
   --gutter: 16px;
   --section-gap: 40px;
   --tabbar-h: 64px;
-
-  color-scheme: dark;
 }
 
 *,

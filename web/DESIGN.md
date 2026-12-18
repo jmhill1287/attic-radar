@@ -4,7 +4,7 @@ The app is read in a hurry, sometimes half-awake at 2 AM with a storm coming. Ev
 
 ## Rules
 
-1. **Hue means hazard.** The interface is dusk blue-gray and warm white. Every color on screen is a weather convention: SPC risk categories, NWS hazard colors, the EPA's air quality colors. If something is colorful, the weather made it so. Don't add brand or decorative color. One exception: the 10-day bars use the weather-map temperature ramp (violet and blue for cold, through green and yellow, to red for hot), `src/lib/tempColor.ts`. Temperature colors are a weather convention too, and only those bars use them.
+1. **Hue means hazard.** The interface is dusk blue-gray and warm white. Every color on screen is a weather convention: SPC risk categories, NWS hazard colors, the EPA's air quality colors. If something is colorful, the weather made it so. Don't add brand or decorative color. One exception: the 10-day bars use the weather-map temperature ramp (violet and blue for cold, through green and yellow, to red for hot), `src/lib/tempColor.ts`. Temperature colors are a weather convention too, and only those bars use them. Sky colors (below), chosen in Settings, bend this to "color means weather": the page is the sky at home, and it goes gray while any alert is in effect so hazard colors still stand alone.
 2. **State first when it matters.** The alert line is always the first thing under the place name. When nothing is in effect it's one quiet line ("No alerts for home · checked just now") and the weather leads with a big temperature. A warning fills the band with its NWS color. During a watch or warning for severe storms, the whole Now screen turns to the severe layout (below).
 3. **Every reading has an age.** Each section shows when its data was made or checked, turning amber and then red as it gets old (`Freshness`).
 4. **Calm stays calm.** No motion except in response to a tap.
@@ -25,6 +25,24 @@ The palette is an evening sky, not a storm: dark enough for 2 AM, light and warm
 | Stale / stale-bad | `#E8B04A` / `#F2766B` | aging data only |
 
 Cards, bands and maps have 16 px corners; buttons and small controls 8 px.
+
+### Sky colors (Settings › Colors, `src/lib/sky.ts`)
+
+Dusk is the default. Each device can pick Sky instead, which paints the same tokens in the color of the sky at home. The sky comes from the station's latest report (else Open-Meteo), the same one the Now card shows, so the page and the card's sun or moon always agree. It's always home's sky, even while looking at another place (rule 6).
+
+| Sky | When | Page | Raised | Lines | Text | Secondary |
+|---|---|---|---|---|---|---|
+| Clear | clear, partly cloudy or windy, by day | `#BFDCF3` | `#E1EEF9` | `#9CC0DE` | `#0F2741` | `#3D5A78` |
+| Cloudy | mostly cloudy, overcast, fog, haze, smoke, unknown | `#C9D5E1` | `#E3EAF1` | `#A9B9C9` | `#14263A` | `#43566B` |
+| Rain or snow | drizzle, rain, snow, mix, storms | `#AEBBC8` | `#C5D0DB` | `#8E9EAE` | `#14212E` | `#3A4857` |
+| Night | after dark, any weather | `#1D2B47` | `#293857` | `#3D4F73` | `#EEF2FA` | `#A9B6CF` |
+| Any alert | any alert in effect for home, by day | `#E4E6E9` | `#F5F6F7` | `#C6CACF` | `#1C2128` | `#555D67` |
+| Any alert, night | the same, after dark | `#26282C` | `#313338` | `#46494F` | `#F2F2F2` | `#B4B7BC` |
+
+- The light skies darken the aging-data colors to `#5F3D00` / `#8C1C15` so they still read.
+- Maps (`.wxmap`) and the Radar screen keep Dusk in every sky, since the basemap is drawn dark.
+- On an iPhone home-screen app, a light sky puts a strip in the text color behind the status bar, so its white clock and battery stay readable.
+- The sky changes without animation (rule 4). The app reopens on the last sky it showed (`index.html`) instead of flashing Dusk first, and the phone's bar color follows the page.
 
 Weather colors live with their data: SPC categories in `src/data/spc.ts`, NWS hazard colors in `src/data/alertColors.ts`.
 
@@ -112,5 +130,5 @@ Its companion on the Outlook screen is the week at a glance (`DayStrip`): each o
 - A decorative radar-color stripe: breaks rule 1.
 - Giant temperature as the first thing on screen, above the alert state. The alert line now always comes first, small when nothing is in effect, and the temperature leads only after it.
 - Overcast, the first palette (page `#161D25`, colors named after parts of a storm): right at 2 AM during a warning, but every ordinary day looked like one too. Replaced by Dusk.
-- Two lighter palettes, compared with Dusk before choosing it: Daylight (light from sunrise to sunset) and Sky (the page tinted by the sky outside, gray during alerts). Sky would have bent rule 1 to "color means weather".
+- Daylight (light from sunrise to sunset), compared with Dusk and Sky before choosing Dusk as the default. Sky became the Settings option instead.
 - The first icon, a house under two arcs: the arcs read as Wi-Fi, so it passed for a smart-home app. Its home-screen sizes also had a white frame from the icon generator's default padding.
