@@ -16,7 +16,6 @@
   --lamplight: #f4f2ee; /* primary text */
   --haze: #b7bbc8; /* secondary text */
   --stale: #e8b04a; /* data getting old */
-  --stale-bad: #f2766b; /* data too old to trust */
   color-scheme: dark;
 }
 /* the page's text color arrives already resolved, so the maps set their own */
@@ -72,10 +71,9 @@
   --lamplight: #f2f2f2;
   --haze: #b4b7bc;
 }
-/* light skies: darker amber and red so aging data stays readable */
+/* light skies: darker amber so old data stays readable */
 :root[data-tone='light'] {
   --stale: #5f3d00;
-  --stale-bad: #8c1c15;
   color-scheme: light;
 }
 /* An iPhone home-screen app draws a white clock and battery over the page: give them a
@@ -236,9 +234,10 @@ button {
 .fresh--stale {
   color: var(--stale);
 }
+/* never red: red text on a weather app is alarming, and red belongs to warnings */
 .fresh--old {
-  color: var(--stale-bad);
-  font-weight: 600;
+  color: var(--stale);
+  font-weight: 700;
 }
 
 .problem {

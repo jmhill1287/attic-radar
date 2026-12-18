@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { CompareCard } from '../components/CompareCard';
 import { Details } from '../components/Details';
 import { DailyList, HourlyStrip } from '../components/Forecasts';
@@ -8,6 +8,7 @@ import { NextHour } from '../components/NextHour';
 import { NowCard } from '../components/NowCard';
 import { OfficeText } from '../components/OfficeText';
 import { PlacesPanel } from '../components/Places';
+import { RadarSnapshot } from '../components/RadarSnapshot';
 import { ReadyCard } from '../components/ReadyCard';
 import { RiskLadder, SevereLine, todayLevel } from '../components/RiskLadder';
 import { Segmented } from '../components/Segmented';
@@ -31,16 +32,12 @@ import { useHomeSevere } from '../lib/severe';
 import { usePlace, useSettings } from '../lib/settings';
 import './now.css';
 
-// carries MapLibre, so it loads only when the severe layout shows
-const RadarCard = lazy(() => import('../components/RadarCard'));
-
 function Welcome() {
   return (
     <div className="welcome">
       <h1 className="welcome__title">Where’s home?</h1>
       <p className="welcome__lede">
-        Everything here is for one place: conditions, alerts, and the severe storm risk at your house. It’s saved on
-        this device only. To set it for every device, add HOME_LAT and HOME_LON to the home server’s .env file.
+        Conditions, alerts and storm risk for your house. Saved on this device only.
       </p>
       <HomePicker />
     </div>
@@ -50,7 +47,7 @@ function Welcome() {
 export function NowScreen() {
   const settings = useSettings();
   const now = useNow();
-  const { place, where, ready, away } = usePlace();
+  const { home, place, where, ready, away } = usePlace();
   const severe = useHomeSevere();
   const [choosing, setChoosing] = useState(false);
   const [moreWeather, setMoreWeather] = useState(false);
@@ -147,7 +144,7 @@ export function NowScreen() {
       {severeLayout && severe.shelter && (
         <a className="now__open-severe" href="#/severe" style={{ borderColor: severe.shelter.color }}>
           <span className="now__open-severe-title">Open severe mode</span>
-          <span className="now__open-severe-sub">Your shelter checklist and when the storm reaches home, with the screen kept on</span>
+          <span className="now__open-severe-sub">Shelter checklist and storm arrival</span>
         </a>
       )}
 
@@ -164,9 +161,7 @@ export function NowScreen() {
         /* On phones: radar, risk, warnings nearby, the forecasters' notes, then the weather. */
         <div className="now__cols">
           <div className="now__col now__col--main">
-            <Suspense fallback={<p className="fresh">Loading the radar</p>}>
-              <RadarCard home={place} now={now} timeZone={tz} />
-            </Suspense>
+            <RadarSnapshot home={home} place={place} now={now} timeZone={tz} />
             {ladder}
             <NearbyWarnings
               home={place}
@@ -186,7 +181,6 @@ export function NowScreen() {
               summary={summary}
               settings={settings}
               now={now}
-              timeZone={tz}
               compact
             />
             {next && <NextHour next={next} now={now} timeZone={tz} />}
@@ -230,7 +224,7 @@ export function NowScreen() {
           </div>
         </div>
       ) : (
-        /* On phones the two columns stack: now, next hour, hours, days, severe, details, notes. */
+        /* On phones the two columns stack: now, next hour, hours, radar, days, severe, details, notes. */
         <div className="now__cols">
           <div className="now__col now__col--main">
             <NowCard
@@ -242,11 +236,11 @@ export function NowScreen() {
               summary={summary}
               settings={settings}
               now={now}
-              timeZone={tz}
             />
             {level >= 2 && ladder}
             {next && <NextHour next={next} now={now} timeZone={tz} />}
             <HourlyStrip e={wx.data} updated={wx.nwsHourlyUpdated} error={wx.error} settings={settings} now={now} />
+            <RadarSnapshot home={home} place={place} now={now} timeZone={tz} />
             <DailyList
               e={wx.data}
               updated={wx.nwsDailyUpdated}

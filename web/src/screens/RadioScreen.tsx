@@ -61,7 +61,8 @@ function StationRow({ c, stream, miles }: { c: Coverage | { transmitter: Coverag
         Transmits from {t.site}, {t.siteState}, {Math.round(miles)} miles away.
         {c.part != null && ` Reaches ${describePart(c.part)}.`}
       </p>
-      <p className="station__office">Programmed by NWS {t.office}</p>
+      {/* only useful for choosing among faraway stations: the same office airs the same warnings */}
+      {c.part == null && <p className="station__office">NWS {t.office}</p>}
       {down && <p className="problem">NWS lists this transmitter as {t.status.toLowerCase()}.</p>}
       {stream ? (
         <ListenButton stream={stream} call={t.call} detail={detail} />
@@ -163,8 +164,8 @@ export function RadioScreen() {
                 Nearest online streams
               </h2>
               <p className="radio__lede">
-                None of the stations above stream online right now. These are the closest that do. A station
-                programmed by the same NWS office airs the same warnings.
+                None of the stations above stream online right now. Stations from the same NWS office air the same
+                warnings.
               </p>
               <ul className="radio__stations">
                 {nearby.map(({ s, t, miles }) => (
@@ -178,12 +179,11 @@ export function RadioScreen() {
 
       <section className="radio__note">
         <p>
-          Online streams are run by volunteers through{' '}
+          Online streams from{' '}
           <a href="https://wxradio.org/" rel="noreferrer">
             wxradio.org
-          </a>
-          . They can run a minute or more behind the broadcast and can drop out during storms. Your battery weather
-          radio is the one to rely on.
+          </a>{' '}
+          can lag or drop out. Rely on your battery radio.
         </p>
         <Freshness
           at={streams.dataUpdatedAt ? new Date(streams.dataUpdatedAt) : undefined}

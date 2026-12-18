@@ -29,9 +29,6 @@ export function ReadyCard({ reason, now, timeZone }: Props) {
         Be ready
       </h2>
       <p className="ready__why">{why}</p>
-      <p className="ready__note">
-        If a warning comes, there may be only minutes. Doing these now makes taking shelter quick.
-      </p>
       {open ? (
         <Checklist id={id} steps={READY_STEPS} label="Get-ready checklist" />
       ) : (

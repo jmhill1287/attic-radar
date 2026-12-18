@@ -63,7 +63,7 @@ export function OfficeText({ text, error, now, timeZone }: Props) {
       <Freshness
         at={text.issued}
         now={now}
-        label={`${text.office} issued at ${clockTime(text.issued, timeZone)},`}
+        label={`Issued at ${clockTime(text.issued, timeZone)},`}
         staleAfter={12 * 60}
         oldAfter={30 * 60}
       />

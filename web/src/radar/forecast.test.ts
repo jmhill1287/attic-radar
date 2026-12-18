@@ -32,7 +32,7 @@ describe('forecast frames', () => {
 });
 
 describe('run age', () => {
-  it('stays calm for the usual 2 to 3½ hours, then amber after 4 and red after 6', () => {
+  it('stays calm for the usual 2 to 3½ hours, then amber after 4 and bold after 6', () => {
     expect(runAge(RUN, at(3, 30))).toBe('fresh');
     expect(runAge(RUN, at(4, 1))).toBe('stale');
     expect(runAge(RUN, at(6, 1))).toBe('old');

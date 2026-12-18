@@ -5,11 +5,13 @@ The app is read in a hurry, sometimes half-awake at 2 AM with a storm coming. Ev
 ## Rules
 
 1. **Hue means hazard.** The interface is dusk blue-gray and warm white. Every color on screen is a weather convention: SPC risk categories, NWS hazard colors, the EPA's air quality colors. If something is colorful, the weather made it so. Don't add brand or decorative color. One exception: the 10-day bars use the weather-map temperature ramp (violet and blue for cold, through green and yellow, to red for hot), `src/lib/tempColor.ts`. Temperature colors are a weather convention too, and only those bars use them. Sky colors (below), chosen in Settings, bend this to "color means weather": the page is the sky at home, and it goes gray while any alert is in effect so hazard colors still stand alone.
-2. **State first when it matters.** The alert line is always the first thing under the place name. When nothing is in effect it's one quiet line ("No alerts for home · checked just now") and the weather leads with a big temperature. A warning fills the band with its NWS color. During a watch or warning for severe storms, the whole Now screen turns to the severe layout (below).
-3. **Every reading has an age.** Each section shows when its data was made or checked, turning amber and then red as it gets old (`Freshness`).
+2. **State first when it matters.** The alert line is always the first thing under the place name. When nothing is in effect it's one quiet line ("No alerts for home") and the weather leads with a big temperature. A warning fills the band with its NWS color. During a watch or warning for severe storms, the whole Now screen turns to the severe layout (below).
+3. **Old data says so; current data stays quiet.** No section names its source or its last update while the data is current. Once it's older than it should be, an amber stamp says how old, then turns bold (`Freshness`). No stamp means nothing is stale.
 4. **Calm stays calm.** No motion except in response to a tap.
 5. **Use NWS words.** Alert text is shown as issued; the app only highlights it ("What to do" first).
 6. **Home is never out of sight.** Looking at another place puts a bar on every screen naming it, with "Back to home"; a warning at home shows in that bar in its NWS color. On maps, the filled dot is always home and a ring marks the other place.
+7. **Explain once, elsewhere.** The app is for the people who live here, and they've read it. Screens show the weather, not how the app works: no captions on how to read a chart, where data comes from, or where a setting lives. Sources are listed in Settings, how forecasts are counted is behind "About these forecasts", and setup is in the README. Say something only when it's out of the ordinary (a source is down, a forecast isn't radar).
+8. **Copy is never red.** Red text on a weather app is upsetting. Trouble and old data are amber. Red appears only as the weather's own color: an alert's band or swatch, a risk level, a map.
 
 ## Tokens (`src/styles/base.css`)
 
@@ -22,7 +24,7 @@ The palette is an evening sky, not a storm: dark enough for 2 AM, light and warm
 | Fence line | `#4C546B` | lines, empty meter steps (`--fence`) |
 | Lamplight | `#F4F2EE` | text |
 | Haze | `#B7BBC8` | secondary text |
-| Stale / stale-bad | `#E8B04A` / `#F2766B` | aging data only |
+| Stale | `#E8B04A` | old data and things that aren't working; bold when very old |
 
 Cards, bands and maps have 16 px corners; buttons and small controls 8 px.
 
@@ -39,7 +41,7 @@ Dusk is the default. Each device can pick Sky instead, which paints the same tok
 | Any alert | any alert in effect for home, by day | `#E4E6E9` | `#F5F6F7` | `#C6CACF` | `#1C2128` | `#555D67` |
 | Any alert, night | the same, after dark | `#26282C` | `#313338` | `#46494F` | `#F2F2F2` | `#B4B7BC` |
 
-- The light skies darken the aging-data colors to `#5F3D00` / `#8C1C15` so they still read.
+- The light skies darken the stale color to `#5F3D00` so it still reads.
 - Maps (`.wxmap`) and the Radar screen keep Dusk in every sky, since the basemap is drawn dark.
 - On an iPhone home-screen app, a light sky puts a strip in the text color behind the status bar, so its white clock and battery stay readable.
 - The sky changes without animation (rule 4). The app reopens on the last sky it showed (`index.html`) instead of flashing Dusk first, and the phone's bar color follows the page.
@@ -59,10 +61,11 @@ Sun over home: a white house with the sun coming up behind the roof, on sky blue
 
 ## Now screen, calm days (`screens/NowScreen.tsx`)
 
-- Top to bottom on phones: the alert line, right now (temperature, sky, today's high and low, feels-like, a one-line summary), the next hour when rain or snow is due within 2 hours, 48 hours, 10 days, severe storms, details, forecasts compared, the forecaster's notes. On wide screens the forecast is the left column and severe storms, details, the comparison and notes the right.
-- The forecast is NWS's where it has one (a forecaster checked it), filled in from Open-Meteo for UV, sunrise and sunset and days 8–10 (`data/forecast/everyday.ts`). Each section's stamp names its source.
+- Top to bottom on phones: the alert line, right now (temperature, sky, today's high and low, feels-like, a one-line summary), the next hour when rain or snow is due within 2 hours, 48 hours, the radar picture, 10 days, severe storms, details, forecasts compared, the forecaster's notes. On wide screens the forecast is the left column and severe storms, details, the comparison and notes the right.
+- The forecast is NWS's where it has one (a forecaster checked it), filled in from Open-Meteo for UV, sunrise and sunset and days 8–10 (`data/forecast/everyday.ts`).
+- The radar picture (`components/RadarSnapshot.tsx`, `RadarCard.tsx`) is a still of the newest national mosaic with warnings and watches, at the zoom the Radar screen opens with (`RADAR_ZOOM`), and the time it was taken under it. Tapping it opens Radar. The map code loads after the rest of the screen, and if it can't run, a link takes its place. Map credits are on the Radar screen and in Settings, since they'd cover a third of a map that small.
 - Weather icons are one-color line icons (Lucide, `components/WxIcon.tsx`) in the text color. A day's icon only shows rain or snow when the source gives it at least a 20% chance. Rain and snow on the same day show as a wintry mix.
-- The 10-day bars: the whole bar is the coldest low to the warmest high of the 10 days, and the bright part is that day's low to high, colored by temperature. A white dot on today's bar is the temperature now. One caption under the heading says so.
+- The 10-day bars: the whole bar is the coldest low to the warmest high of the 10 days, and the bright part is that day's low to high, colored by temperature. A white dot on today's bar is the temperature now.
 - Severe storms: one line on quiet days, linked to the Outlook. The risk ladder appears from Marginal, and moves up under right now from Slight.
 - The next-hour chart is minute by minute from Pirate Weather (home only), or 15-minute steps for 2 hours from Open-Meteo. Bars are on a log scale with NWS's light / moderate / heavy rain rates marked.
 
@@ -80,7 +83,7 @@ Sun over home: a white house with the sun coming up behind the roof, on sky blue
 - **Heads-up:** an advisory, a watch or warning that isn't for severe storms (Wind Advisory, Winter Storm Warning, Flood Watch), or SPC Marginal+ today. The everyday layout, with the alert in its NWS color or the "Be ready" card on top.
 - **Severe:** a Tornado, Severe Thunderstorm, Flash Flood or Extreme Wind warning, or a Tornado or Severe Thunderstorm watch, for home. Practice warnings count. An Enhanced or High risk day with no watch is still a heads-up.
 - The severe layout, top to bottom on phones: the band (with time left and when the warned storm reaches home), the layout switch, "Open severe mode" when there's a warning to shelter from (or "Be ready" during a watch), a radar card, the risk ladder, warnings within 50 miles, the forecasters' notes, then right now and the next 12 hours, with 10 days and details folded. On wide screens radar, risk and nearby warnings are the left column.
-- The radar card is a still picture of the newest mosaic with warnings and watches; tapping it opens Radar. Its credits sit under it, since they'd cover a third of a map that small. It loads MapLibre only when the severe layout shows.
+- The radar picture is the same one as on calm days, moved to the top.
 - The switch ("Severe weather" / "Everyday weather") shows only during a severe event. The choice lasts until the event ends; a new watch or warning brings the severe layout back.
 - When the last watch or warning ends, the screen goes back to everyday weather by itself and says so ("Tornado Watch ended at 9:00 PM."), for 3 hours or until OK.
 - The severe layout is only for home. Another place always gets the everyday layout; home's warning stays in the bar above it (rule 6).
@@ -98,7 +101,7 @@ Sun over home: a white house with the sun coming up behind the roof, on sky blue
 - Radar palettes are weather conventions, so they're allowed a full spectrum: the NWS reflectivity ramp, and velocity with inbound green and outbound red. Everything around them stays dusk blue-gray.
 - The loop timeline places each scan by its real time, so gaps in the radar's schedule are visible.
 - **Forecast radar** (`radar/ForecastLayer.tsx`, `radar/forecast.ts`): the HRRR model's simulated radar follows the radar on the same timeline. Radar gets the first 30% of the track, then a "Now" mark, then the forecast on a dashed track with hollow notches, so a forecast frame can't pass for a scan. Radar | Forecast next to Play picks which part the loop plays; scrubbing across Now flips it.
-  - Whenever a forecast frame shows, a dashed-edge label stays on the map: "Forecast from the HRRR model, run 10:00 AM. Shows where storms could be, not radar." The top-right chip gives the run's age instead of the scan's. It turns amber after 4 hours and red after 6; IEM's newest run is normally 2 to 3½ hours old, so amber means a run was missed.
+  - Whenever a forecast frame shows, a dashed-edge label stays on the map: "Forecast, not radar". The top-right chip gives the run's age instead of the scan's. It turns amber after 4 hours and bold after 6; IEM's newest run is normally 2 to 3½ hours old, so amber means a run was missed.
   - The forecast is always the model's national composite, whichever product the radar shows, so the product row, tilts, range rings and storm tracks step aside while it shows.
   - Next 6 hours in 15-minute steps, or next 12 in hourly steps. Colors: radar colors, or rain and snow (IEM's green rain, blue snow, red freezing rain, purple sleet, with a legend). Rain and snow is the default from November through March. Both choices are remembered on the device.
   - Only the frame on screen, the one before it and the next two (four while playing, plus the first two for when the loop starts over) are on the map; playback waits up to 4 seconds for the next frame's tiles.
@@ -115,7 +118,7 @@ Sun over home: a white house with the sun coming up behind the roof, on sky blue
 ## Weather radio (`screens/RadioScreen.tsx`)
 
 - The frequency is the biggest thing on each station, since it's what a battery radio is tuned to. The SAME code sits right under the list for the same reason.
-- Every page says the online streams are volunteer-run and can lag, and that the battery radio is the one to rely on.
+- One line at the foot says the online streams can lag or drop out, and to rely on the battery radio.
 - Audio never starts by itself. While it plays, a bar above the tabs names the station and has Stop, on every screen.
 
 ## Signature element

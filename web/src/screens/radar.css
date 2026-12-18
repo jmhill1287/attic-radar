@@ -99,8 +99,8 @@
   color: var(--stale);
 }
 .radar__age--old {
-  border-color: var(--stale-bad);
-  color: var(--stale-bad);
+  border-color: var(--stale);
+  color: var(--stale);
   font-weight: 700;
 }
 
@@ -360,10 +360,6 @@
   color: var(--haze);
   font-size: 12px;
 }
-.radar__note {
-  color: var(--haze);
-  font-size: var(--t-14);
-}
 
 /* ── forecast radar ─────────────────────────────────────────────────────── */
 /* stays on the map whenever a forecast frame shows */
@@ -381,12 +377,6 @@
   font-size: var(--t-14);
   line-height: 1.35;
   pointer-events: none;
-}
-.radar__run {
-  border: 0;
-  padding: 0;
-  background: none;
-  font-size: inherit;
 }
 .radar__ago--forecast {
   color: var(--lamplight);

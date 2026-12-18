@@ -10,9 +10,6 @@ interface ServerStatus {
   sources: { id: string; name: string; configured: boolean; callsThisMonth: number; monthlyCeiling: number; error: string | null }[];
 }
 
-/** what each provider gives free a month; the server stops a little under it */
-const FREE_CALLS: Record<string, number> = { pirate: 10_000, google: 10_000 };
-
 const n = (x: number) => x.toLocaleString('en-US');
 
 export function SourceSettings() {
@@ -33,25 +30,21 @@ export function SourceSettings() {
         Forecast sources
       </h2>
       <p className="settings__text">
-        Turn a forecast off to hide it from Forecasts compared and leave it out of the middle value. The Now screen’s own
-        forecast always comes from NWS, filled in from Open-Meteo.
+        Turn one off to leave it out of Forecasts compared.
       </p>
       <ul className="settings__fsources">
         {ids.map((id) => {
           const info = SOURCES[id];
           const server = status.data?.sources.find((s) => s.id === id);
           const keyed = id === 'pirate' || id === 'google';
-          let note: string | null = null;
-          if (info.vote === 'no') note = 'Shown, not counted: it repeats the others.';
-          if (info.vote === 'short') note = 'Counts for its first 18 hours only.';
           let serverNote: string | null = null;
           if (keyed) {
-            if (status.error) serverNote = 'Couldn’t reach the home server to check its key.';
-            else if (server && !server.configured) serverNote = 'Not set up on the home server. Add its key to the server’s .env file.';
+            if (status.error) serverNote = 'Couldn’t reach the home server.';
+            else if (server && !server.configured) serverNote = 'Needs a key in the home server’s .env file.';
             else if (server)
-              serverNote = `Set up on the home server, for home only. ${n(server.callsThisMonth)} calls this month, counted since the server last started. It stops at ${n(
-                server.monthlyCeiling,
-              )}, under the free ${n(FREE_CALLS[id])}.${server.error ? ` Last problem: ${server.error}` : ''}`;
+              serverNote = `${n(server.callsThisMonth)} ${server.callsThisMonth === 1 ? 'call' : 'calls'} counted this month, of ${n(server.monthlyCeiling)} allowed.${
+                server.error ? ` Last problem: ${server.error}` : ''
+              }`;
           }
           return (
             <li key={id} className="settings__fsource">
@@ -59,9 +52,7 @@ export function SourceSettings() {
                 <input type="checkbox" checked={!forecastOff.includes(id)} onChange={(e) => toggle(id, e.target.checked)} />
                 <span className="settings__fsource-name">{info.label}</span>
               </label>
-              <p className="fresh">
-                {info.about}.{note && ` ${note}`}
-              </p>
+              <p className="fresh">{info.about}</p>
               {serverNote && <p className="fresh">{serverNote}</p>}
             </li>
           );

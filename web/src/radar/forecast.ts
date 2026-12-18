@@ -29,7 +29,7 @@ export function forecastFrames(run: Date, now: Date, ahead: Ahead): ForecastFram
 
 /**
  * How old the run is. IEM's newest run is normally 2 to 3½ hours old, so amber means a
- * run was missed (over 4 hours) and red means several were (over 6).
+ * run was missed (over 4 hours) and bold means several were (over 6).
  */
 export function runAge(run: Date, now: Date): 'fresh' | 'stale' | 'old' {
   const hours = (now.getTime() - run.getTime()) / HOUR;

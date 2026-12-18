@@ -67,11 +67,16 @@ export function CompareCard({ cmp, settings, now, timeZone }: Props) {
             </tbody>
           </table>
           <p className="compare__agree">{agreement(days, settings.temp)}</p>
-          <p className="fresh">
-            The big number is the middle of {n} forecast{n === 1 ? '' : 's'}; the small one is their range.
-            {cmp.waiting.length > 0 && ` ${cmp.waiting.length} still loading.`}
-            {cmp.failed.length > 0 && ` ${cmp.failed.map((f) => SOURCES[f.source].label).join(', ')} didn’t answer.`}
-          </p>
+          {(cmp.waiting.length > 0 || cmp.failed.length > 0) && (
+            <p className="fresh">
+              {[
+                cmp.waiting.length > 0 && `${cmp.waiting.length} still loading.`,
+                cmp.failed.length > 0 && `${cmp.failed.map((f) => SOURCES[f.source].label).join(', ')} didn’t answer.`,
+              ]
+                .filter(Boolean)
+                .join(' ')}
+            </p>
+          )}
         </>
       )}
       <a className="button compare__open" href="#/forecasts">

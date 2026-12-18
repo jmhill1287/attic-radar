@@ -10,7 +10,7 @@ export interface Arrival {
   headline: string;
   /** "About 3 miles to the north, in about 12 min" */
   sub: string;
-  /** "Moving northeast at 45 mph. An estimate from …" */
+  /** "Moving northeast at 45 mph. Estimated from …" */
   how: string;
 }
 
@@ -38,7 +38,7 @@ export function useArrival(view: AlertView | null | undefined, home: Home | null
     sub = `About ${miles} mile${miles === 1 ? '' : 's'} to the ${approach.side}, ${when}`;
   }
   const speed = Math.round(kmhToUnit(motion.kmh, settings.wind));
-  const how = `Moving ${compassWord(motion.bearing)} at ${speed} ${WIND_LABEL[settings.wind]}. An estimate from where NWS placed the storm at ${clockTime(motion.time, timeZone)}, if it keeps the same speed and direction.`;
+  const how = `Moving ${compassWord(motion.bearing)} at ${speed} ${WIND_LABEL[settings.wind]}. Estimated from where NWS placed it at ${clockTime(motion.time, timeZone)}.`;
   return { headline, sub, how };
 }
 

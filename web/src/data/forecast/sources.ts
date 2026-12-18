@@ -20,15 +20,15 @@ export interface SourceInfo {
 
 export const SOURCES: Record<SourceId, SourceInfo> = {
   nws: { label: 'NWS', about: 'National Weather Service forecasters', vote: 'all' },
-  google: { label: 'Google', about: 'Google Weather', vote: 'all' },
-  pirate: { label: 'Pirate Weather', about: 'Pirate Weather’s blend of models', vote: 'all' },
-  ecmwf: { label: 'ECMWF', about: 'European model (IFS), via Open-Meteo', vote: 'all' },
-  gfs: { label: 'GFS', about: 'US global model, via Open-Meteo', vote: 'all' },
-  icon: { label: 'ICON', about: 'German model, via Open-Meteo', vote: 'all' },
-  gem: { label: 'GEM', about: 'Canadian model, via Open-Meteo', vote: 'all' },
-  hrrr: { label: 'HRRR', about: 'US short-range model, via Open-Meteo', vote: 'short' },
-  nbm: { label: 'NBM', about: 'National Blend of Models (where NWS starts), via Open-Meteo', vote: 'no' },
-  openmeteo: { label: 'Open-Meteo', about: 'Open-Meteo’s blend of the models above', vote: 'no' },
+  google: { label: 'Google', about: 'Google’s own forecast', vote: 'all' },
+  pirate: { label: 'Pirate Weather', about: 'A blend of models', vote: 'all' },
+  ecmwf: { label: 'ECMWF', about: 'European model', vote: 'all' },
+  gfs: { label: 'GFS', about: 'US global model', vote: 'all' },
+  icon: { label: 'ICON', about: 'German model', vote: 'all' },
+  gem: { label: 'GEM', about: 'Canadian model', vote: 'all' },
+  hrrr: { label: 'HRRR', about: 'US short-range model', vote: 'short' },
+  nbm: { label: 'NBM', about: 'National Blend of Models, where NWS starts', vote: 'no' },
+  openmeteo: { label: 'Open-Meteo', about: 'A blend of the models above', vote: 'no' },
 };
 
 /** How far ahead a "short" source counts. */

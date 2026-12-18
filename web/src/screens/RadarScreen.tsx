@@ -9,7 +9,7 @@ import { useHomeSevere } from '../lib/severe';
 import { updateSettings, usePlace, useSettings } from '../lib/settings';
 import { GeoLayer, type FeatureCollection } from '../map/GeoLayer';
 import { WarningLayer, WatchLayer } from '../map/layers';
-import { WxMap } from '../map/WxMap';
+import { RADAR_ZOOM, WxMap } from '../map/WxMap';
 import { colorAt, CORRELATION, cssGradient, DIFFERENTIAL, PHASE, REFLECTIVITY, VELOCITY, type Palette } from '../radar/colormaps';
 import { forecastFrames, forecastKind, fromNow, PRECIP_TYPES, rampGradient, runAge } from '../radar/forecast';
 import { ForecastLayer } from '../radar/ForecastLayer';
@@ -382,7 +382,7 @@ export default function RadarScreen() {
 
   return (
     <div className="radar" style={{ '--panel-h': `${panelHeight}px` } as CSSProperties}>
-      <WxMap className="radar__map" home={home} place={place} homeZoom={7} label="Radar map">
+      <WxMap className="radar__map" home={home} place={place} homeZoom={RADAR_ZOOM} label="Radar map">
         <MosaicLayer valid={valid.data} frame={inFuture ? -1 : current} visible={!siteMode} />
         <RadarLayer
           scan={scan}
@@ -440,9 +440,7 @@ export default function RadarScreen() {
 
       {inFuture && run.data && (
         <p className="radar__forecast" role="status">
-          <strong>Forecast</strong> from the HRRR model,{' '}
-          <span className={`radar__run${runClass}`}>run {clockTime(run.data, tz)}</span>. Shows where storms could be, not
-          radar.
+          <strong>Forecast</strong>, not radar
         </p>
       )}
 
@@ -576,7 +574,7 @@ export default function RadarScreen() {
                 onChange={(v) => updateSettings({ radarColors: v })}
               />
             </div>
-            {kind === 'REFP' ? (
+            {kind === 'REFP' && (
               <div className="ptype" role="group" aria-labelledby="ptype-h">
                 <span id="ptype-h" className="colorbar__title ptype__title">
                   What’s falling, light to heavy
@@ -588,10 +586,6 @@ export default function RadarScreen() {
                   </span>
                 ))}
               </div>
-            ) : (
-              <p className="radar__note">
-                The model’s simulated radar, in radar colors. Frames are {ahead === 6 ? '15 minutes' : 'an hour'} apart.
-              </p>
             )}
           </>
         ) : siteMode ? (
@@ -615,11 +609,7 @@ export default function RadarScreen() {
               <span>{palette.ends[1]}</span>
             </span>
           </div>
-        ) : (
-          <p className="radar__note">
-            Composite of every NWS radar, updated every 5 minutes. Pick a product for full detail from {site}.
-          </p>
-        )}
+        ) : null}
 
         {problem && !inFuture && <p className="problem">{problem}. Trying again every minute.</p>}
         {forecastProblem && <p className="problem">{forecastProblem}. Trying again every 5 minutes.</p>}

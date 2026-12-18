@@ -45,13 +45,11 @@ function WarningText({ view }: { view: AlertView }) {
 
 function ScreenStatus({ on }: { on: boolean }) {
   const { supported, held } = useWakeLock(on);
+  // only worth saying when it isn't working
+  if (held) return null;
   return (
     <p className="fresh severe__awake">
-      {held
-        ? 'The screen stays on while this is open.'
-        : supported
-          ? 'Trying to keep the screen on.'
-          : 'This browser can’t keep the screen on, so it may lock as usual.'}
+      {supported ? 'Trying to keep the screen on.' : 'This browser can’t keep the screen on, so it may lock as usual.'}
     </p>
   );
 }
@@ -147,7 +145,6 @@ export function SevereScreen() {
                 What to do
               </h2>
               <p className="severe__instruction">{instruction}</p>
-              <p className="fresh">From {alert.sender}</p>
             </section>
           )}
           <WarningText view={shelter} />
@@ -190,7 +187,6 @@ export function SevereScreen() {
               staleAfter={2}
               oldAfter={5}
             />
-            <p className="fresh">Checking every 30 seconds. Keep your weather radio on too.</p>
             <a className="text-button severe__close" href="#/">
               Close
             </a>

@@ -309,7 +309,7 @@ Set up in Home Assistant (reviewed 2026-12-05, changed 2026-12-17 with your OK):
 
 - This app adds to official warnings; it does not replace them. Keep **Wireless Emergency Alerts** on. Your **battery NOAA Weather Radio** is the backup that works when the power and internet are both out; the app and Home Assistant cannot.
 - While everything is hosted at home, a home power outage takes down HA's critical alerts and the proxy. The installed PWA on cellular still covers radar, alerts, and outlooks (see §3).
-- Every panel shows data age. Stale data that looks current is the main way a personal weather app can mislead you.
+- Every panel says so when its data is old, and stays quiet while it's current. Stale data that looks current is the main way a personal weather app can mislead you.
 - Put the router, modem, and the home server (and the HA host) on a small UPS. Most home-internet outages during storms are power-related.
 - Use the NWS's own text for warnings. The app only highlights it; it never rewrites it.
 - Forecasts from other providers (§7) are for everyday weather only. Warnings, watches, and severe mode still come only from the NWS and SPC.
@@ -498,6 +498,12 @@ Notes from building it:
 - About 24 tiles a frame on a laptop screen. Keeping 3 to 8 frames on the map instead of 24 is about 70 to 190 tiles instead of 580.
 - The map credits on wide screens now stay right of the radar panel; with the forecast credit added they had run under it.
 - Colors for the `REFP` legend are from pyIEM's `radar_ptype`.
+
+### Phase 13: Less copy, and a radar picture on Now (2026-12-18) (done)
+- [x] Source names and "updated … ago" stamps are silent while data is current; an amber stamp appears once it's old. This replaces "every section keeps its freshness stamp and names its source" (Phase 9), including the 10-day bars' caption.
+- [x] Explanations cut from the Now, Radar, Alerts, Radio, severe mode and Settings screens. How forecasts are counted is behind "About these forecasts" on the compare screen; every source is credited in Settings.
+- [x] No red text: very old data is bold amber. Red stays for NWS and SPC colors (DESIGN.md rule 8).
+- [x] The national mosaic as a still picture under the hourly forecast (`components/RadarSnapshot.tsx`), at the Radar screen's opening zoom, with its time under it. Tapping it opens Radar. This brings the map code to the Now screen on calm days too; it loads after everything else, and a failure leaves a link in its place.
 
 ### Order
 8 → 9 → 10 → 11, since each builds on the one before. Phase 12 doesn't depend on any of them.

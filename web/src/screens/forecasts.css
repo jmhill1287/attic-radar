@@ -14,6 +14,10 @@
 .fc__note {
   margin-top: 10px;
 }
+.fc__how {
+  max-width: 68ch;
+  margin: 8px 0 16px;
+}
 
 /* ── the chart ──────────────────────────────────────────────────────── */
 

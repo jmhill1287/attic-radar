@@ -47,16 +47,14 @@ export function SettingsScreen() {
           <div className="settings__home">
             <p className="settings__home-name">{home.label}</p>
             <p className="fresh">
-              {home.lat.toFixed(4)}, {home.lon.toFixed(4)}. Set on the home server, so every device opens here. To
-              move it, change HOME_LAT and HOME_LON in the server’s .env file and restart the app.
+              {home.lat.toFixed(4)}, {home.lon.toFixed(4)}
             </p>
           </div>
         ) : settings.home && !changing ? (
           <div className="settings__home">
             <p className="settings__home-name">{settings.home.label}</p>
             <p className="fresh">
-              {settings.home.lat.toFixed(4)}, {settings.home.lon.toFixed(4)}. Saved on this device only. To set it for
-              every device, add HOME_LAT and HOME_LON to the home server’s .env file.
+              {settings.home.lat.toFixed(4)}, {settings.home.lon.toFixed(4)}
             </p>
             <button className="button" onClick={() => setChanging(true)}>
               Change home
@@ -109,9 +107,7 @@ export function SettingsScreen() {
           onChange={(palette) => updateSettings({ palette })}
         />
         <p className="fresh">
-          Dusk keeps the same evening blue-gray all the time. Sky follows the sky at home: blue when it’s clear, gray
-          when it’s cloudy, darker in rain or snow, deep blue at night. While any alert is in effect for home, Sky turns
-          plain gray so the alert’s color stands out. Maps stay dark in both. Saved on this device.
+          Sky follows the weather at home, and turns gray during an alert.
         </p>
       </section>
 
@@ -119,10 +115,7 @@ export function SettingsScreen() {
         <section className="settings__section" aria-labelledby="practice-h">
           <h2 id="practice-h" className="section-title">Practice</h2>
           <p className="settings__text">
-            Rehearse a tornado warning on a calm day. The app takes a real tornado emergency warning (Selma, Alabama,
-            January 2023), moves the storm a few miles from home, and opens severe mode, so you can walk through the
-            checklist and see how much time a warning gives you. It shows on this device only, is labeled “Practice”
-            everywhere, and ends after 45 minutes or when you end it. Home Assistant doesn’t see it.
+            Rehearse a tornado warning near home. Shows on this device only, for 45 minutes or until you end it.
           </p>
           {practice ? (
             <button className="button" onClick={endPractice}>
@@ -151,21 +144,26 @@ export function SettingsScreen() {
             Alerts, observations and forecasts: <a href="https://www.weather.gov/documentation/services-web-api">National Weather Service</a>
           </li>
           <li>
-            Severe storm risk: <a href="https://www.spc.noaa.gov/products/outlook/">Storm Prediction Center</a> convective outlooks
+            Severe storm risk: <a href="https://www.spc.noaa.gov/products/outlook/">Storm Prediction Center</a>
           </li>
           <li>
-            Everyday details, air quality, place search and the weather models in the comparison (ECMWF, NOAA, DWD,
-            Environment Canada): <a href="https://open-meteo.com">Open-Meteo</a>, CC BY 4.0
+            Radar: NWS, with the national mosaic from the <a href="https://mesonet.agron.iastate.edu">Iowa Environmental Mesonet</a>
           </li>
           <li>
-            Next-hour rain and a forecast to compare, when the home server has its key:{' '}
-            <a href="https://pirateweather.net">Pirate Weather</a>
+            Maps: <a href="https://openfreemap.org">OpenFreeMap</a>, © OpenMapTiles, data from{' '}
+            <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>
           </li>
-          <li>A forecast to compare, when the home server has its key: includes weather data from Google</li>
+          <li>
+            Weather models (ECMWF, NOAA, DWD, Environment Canada), UV, sun times, air quality and place search:{' '}
+            <a href="https://open-meteo.com">Open-Meteo</a>, CC BY 4.0
+          </li>
+          <li>
+            Next-hour rain: <a href="https://pirateweather.net">Pirate Weather</a>
+          </li>
+          <li>Forecasts compared also includes weather data from Google</li>
         </ul>
         <p className="settings__note">
-          This app adds to official warnings; it doesn’t replace them. Keep emergency alerts on and your weather radio
-          nearby.
+          This app doesn’t replace official warnings. Keep emergency alerts on.
         </p>
       </section>
     </div>

@@ -2,7 +2,7 @@ import { conditionLabel } from '../data/forecast/conditions';
 import type { EverydayDay } from '../data/forecast/everyday';
 import type { CurrentWx } from '../data/forecast/types';
 import type { Observation } from '../data/nws';
-import { clockTime, cToUnit, temp } from '../lib/format';
+import { cToUnit, temp } from '../lib/format';
 import type { Settings } from '../lib/settings';
 import { skyNow } from '../lib/sky';
 import { Freshness } from './Freshness';
@@ -19,13 +19,12 @@ interface Props {
   summary: string | null;
   settings: Settings;
   now: Date;
-  timeZone?: string;
   /** smaller, for the severe layout */
   compact?: boolean;
 }
 
 /** The top of a calm day: how warm it is, the sky, today's high and low, and what's next. */
-export function NowCard({ obs, obsError, current, currentFetched, today, summary, settings, now, timeZone, compact = false }: Props) {
+export function NowCard({ obs, obsError, current, currentFetched, today, summary, settings, now, compact = false }: Props) {
   const t = (c: number | null | undefined) => (c == null ? null : cToUnit(c, settings.temp));
   const measured = obs?.tempC != null;
   const tempC = measured ? obs!.tempC : current?.tempC;
@@ -68,15 +67,9 @@ export function NowCard({ obs, obsError, current, currentFetched, today, summary
       </div>
       {summary && <p className="nowcard__summary">{summary}</p>}
       {measured ? (
-        <Freshness
-          at={obs!.time}
-          now={now}
-          label={`${obs!.stationId} observed at ${clockTime(obs!.time, timeZone)},`}
-          staleAfter={90}
-          oldAfter={180}
-        />
+        <Freshness at={obs!.time} now={now} label="Observed" staleAfter={90} oldAfter={180} />
       ) : (
-        <Freshness at={currentFetched} now={now} label="No station nearby has reported. Open-Meteo estimate, updated" staleAfter={30} oldAfter={90} />
+        <Freshness at={currentFetched} now={now} label="Updated" staleAfter={30} oldAfter={90} />
       )}
     </section>
   );

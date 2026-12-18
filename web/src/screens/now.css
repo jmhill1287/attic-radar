@@ -53,10 +53,6 @@
   color: var(--haze);
   font-weight: 700;
 }
-.places__note {
-  color: var(--haze);
-  font-size: var(--t-14);
-}
 
 .now__cols,
 .now__col {
@@ -149,6 +145,11 @@
 .status__stamp {
   margin-top: 8px;
 }
+/* stamps are silent while the data is current */
+.status__stamp:empty,
+.details__source:empty {
+  display: none;
+}
 
 /* nothing in effect: one quiet line, still first on screen */
 .status--calm {
@@ -213,30 +214,29 @@
   color: var(--haze);
 }
 
+/* ── radar picture ──────────────────────────────────────────────────── */
+
 .radarcard__map {
-  cursor: pointer;
+  display: block;
+  height: 240px;
+  border-radius: 16px;
+}
+.radarcard__map--loading {
+  background: var(--porch);
 }
 .radarcard__map .wxmap {
-  height: 240px;
+  height: 100%;
 }
-/* a picture of the map: taps go to the card, not the map */
+/* a picture of the map: taps go to the link, not the map */
 .radarcard__map .wxmap__canvas {
   pointer-events: none;
 }
-/* credited in text under the map instead */
+/* credited on the Radar screen and in Settings */
 .radarcard__map .maplibregl-ctrl-attrib {
   display: none;
 }
-.radarcard__credits {
+.radarcard__map + p {
   margin-top: 8px;
-}
-.radarcard__foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  margin-top: 10px;
 }
 
 .now__more {
@@ -244,7 +244,7 @@
 }
 
 @media (min-width: 900px) {
-  .radarcard__map .wxmap {
+  .radarcard__map {
     height: 320px;
   }
 }
@@ -263,14 +263,9 @@
   line-height: 1;
 }
 .ready__why {
-  margin-top: 10px;
+  margin: 10px 0;
   font-size: var(--t-18);
   font-weight: 700;
-  max-width: 60ch;
-}
-.ready__note {
-  margin: 4px 0 10px;
-  color: var(--haze);
   max-width: 60ch;
 }
 .ready__done {
@@ -535,11 +530,6 @@
 
 /* ── 10 days ─────────────────────────────────────────────────────────── */
 
-.daily__caption {
-  margin: -8px 0 6px;
-  color: var(--haze);
-  font-size: var(--t-14);
-}
 .daily__list {
   margin-bottom: 12px;
 }

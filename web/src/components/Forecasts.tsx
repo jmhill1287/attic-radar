@@ -96,7 +96,7 @@ export function HourlyStrip({ e, updated, error, settings, now, count = 48, titl
       ) : (
         <>
           <HourCells cells={withSun(hours, e.days, now)} settings={settings} now={now} timeZone={e.timeZone} />
-          {updated && <Freshness at={updated} now={now} label="NWS hourly forecast updated" staleAfter={6 * 60} oldAfter={18 * 60} />}
+          {updated && <Freshness at={updated} now={now} label="Updated" staleAfter={6 * 60} oldAfter={18 * 60} />}
         </>
       )}
     </section>
@@ -141,8 +141,7 @@ function DayDetail({ d, e, settings, now }: { d: EverydayDay; e: Everyday; setti
       ) : (
         <p>
           {d.condition && `${conditionLabel(d.condition)}. `}High {t(d.hiC)}, low {t(d.loC)}
-          {d.precipChance != null && d.precipChance >= 10 ? `, ${Math.round(d.precipChance)}% chance of precipitation` : ''}. From
-          Open-Meteo; NWS’s forecast covers the first 7 days.
+          {d.precipChance != null && d.precipChance >= 10 ? `, ${Math.round(d.precipChance)}% chance of precipitation` : ''}.
         </p>
       )}
       {facts.length > 0 && <p className="daily__facts">{facts.join(' · ')}</p>}
@@ -182,14 +181,12 @@ export function DailyList({ e, updated, bestFetched, currentC, error, settings, 
   const span = Math.max(1, Math.max(...all) - min);
   const pct = (c: number) => ((c - min) / span) * 100;
   const fromOpenMeteo = days.filter((d) => d.source === 'openmeteo');
+  const allOpenMeteo = days[0].source === 'openmeteo';
 
   return (
     <section className="daily" aria-labelledby="daily-h">
       <h2 id="daily-h" className="section-title">{title}</h2>
-      <p id="daily-caption" className="daily__caption">
-        Bars show each day’s low to high, on the scale of the whole {days.length} days.
-      </p>
-      <ul className="daily__list" aria-describedby="daily-caption">
+      <ul className="daily__list">
         {days.map((d, i) => {
           const lo = d.loC ?? d.hiC!;
           const hi = d.hiC ?? d.loC!;
@@ -237,16 +234,13 @@ export function DailyList({ e, updated, bestFetched, currentC, error, settings, 
           );
         })}
       </ul>
-      {updated && <Freshness at={updated} now={now} label="NWS forecast updated" staleAfter={6 * 60} oldAfter={18 * 60} />}
+      {updated && <Freshness at={updated} now={now} label="Updated" staleAfter={6 * 60} oldAfter={18 * 60} />}
+      {allOpenMeteo && <p className="fresh">NWS forecast unavailable, showing Open-Meteo’s.</p>}
       {fromOpenMeteo.length > 0 && (
         <Freshness
           at={bestFetched}
           now={now}
-          label={
-            days[0].source === 'openmeteo'
-              ? 'NWS forecast unavailable. From Open-Meteo, updated'
-              : `The last ${fromOpenMeteo.length === 1 ? 'day is' : `${fromOpenMeteo.length} days are`} from Open-Meteo, updated`
-          }
+          label={allOpenMeteo ? 'Updated' : `Last ${fromOpenMeteo.length === 1 ? 'day' : `${fromOpenMeteo.length} days`} updated`}
           staleAfter={60}
           oldAfter={6 * 60}
         />

@@ -12,8 +12,6 @@ interface Props {
 const TOP_MMH = 12;
 const height = (mmH: number) => Math.min(1, Math.log1p(Math.max(0, mmH)) / Math.log1p(TOP_MMH));
 
-const SOURCE = { pirate: 'Pirate Weather', openmeteo: 'Open-Meteo' };
-
 /** Rain or snow due within 2 hours: when it starts or stops, and how hard, minute by minute. */
 export function NextHour({ next, now, timeZone }: Props) {
   const wet = next.points.filter((p) => (p.precipMmH ?? 0) >= 0.1);
@@ -50,7 +48,7 @@ export function NextHour({ next, now, timeZone }: Props) {
         <span>{twoHours ? '1 hr' : '30 min'}</span>
         <span>{twoHours ? '2 hr' : '60 min'}</span>
       </div>
-      <Freshness at={next.fetched} now={now} label={`${SOURCE[next.source]}, updated`} staleAfter={20} oldAfter={45} />
+      <Freshness at={next.fetched} now={now} label="Updated" staleAfter={20} oldAfter={45} />
     </section>
   );
 }

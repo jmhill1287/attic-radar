@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { CATEGORIES, type Category, type DayRisk, type HazardRisk } from '../data/spc';
-import { clockTime, untilTime, weekday } from '../lib/format';
+import { clockTime, weekday } from '../lib/format';
 import { Freshness } from './Freshness';
 
 // SPC's own one-line meanings for each category
@@ -112,7 +112,7 @@ export function RiskLadder({ days, error, now, timeZone, where }: Props) {
           <Freshness
             at={today.issued}
             now={now}
-            label={`SPC Day 1 outlook, valid until ${untilTime(today.expires, now, timeZone)}. Issued ${clockTime(today.issued, timeZone)},`}
+            label={`Outlook issued at ${clockTime(today.issued, timeZone)},`}
             staleAfter={8 * 60}
             oldAfter={24 * 60}
           />
@@ -163,7 +163,7 @@ export function SevereLine({ days, error, now, timeZone }: Omit<Props, 'where'>)
           <Freshness
             at={today.issued}
             now={now}
-            label={`SPC Day 1 outlook issued ${clockTime(today.issued, timeZone)},`}
+            label={`Outlook issued at ${clockTime(today.issued, timeZone)},`}
             staleAfter={8 * 60}
             oldAfter={24 * 60}
           />

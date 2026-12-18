@@ -59,7 +59,6 @@ export function PlacesPanel({ onDone }: { onDone: () => void }) {
           </ul>
         </div>
       )}
-      <p className="places__note">Home stays the same. The app goes back to home each time it opens.</p>
     </section>
   );
 }

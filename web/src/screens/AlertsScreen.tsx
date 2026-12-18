@@ -126,11 +126,6 @@ export default function AlertsScreen() {
           {stateAlerts.data && elsewhere.length === 0 && <p className="fresh">Nothing else in effect in {stateName}.</p>}
           {elsewhere.length > 0 && <ul className="alert-list">{elsewhere.map((v) => row(v, shortArea(v.alert.areaDesc)))}</ul>}
         </section>
-
-        <p className="fresh">
-          The map shows storm-based warnings nationwide and SPC watch outlines. Advisories issued by county or zone are listed
-          but not drawn.
-        </p>
       </div>
     </div>
   );

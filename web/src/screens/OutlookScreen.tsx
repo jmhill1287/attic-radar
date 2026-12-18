@@ -189,7 +189,7 @@ export default function OutlookScreen() {
                 {HAZARD_NAMES[o.hazard]} outlook, valid {untilTime(o.valid, now, tz)} to {untilTime(o.expires, now, tz)}
               </p>
               <Legend outlook={o} />
-              <Freshness at={o.issued} now={now} label={`Issued by SPC at ${clockTime(o.issued, tz)},`} staleAfter={day === 1 ? 8 * 60 : 26 * 60} oldAfter={48 * 60} />
+              <Freshness at={o.issued} now={now} label={`Issued at ${clockTime(o.issued, tz)},`} staleAfter={day === 1 ? 8 * 60 : 26 * 60} oldAfter={48 * 60} />
               <a className="text-button" href={outlookPage(day)} target="_blank" rel="noreferrer">
                 Read SPC’s discussion
               </a>

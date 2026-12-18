@@ -25,6 +25,9 @@ const CONUS: [[number, number], [number, number]] = [
   [-66.5, 49.5],
 ];
 
+/** Where the Radar screen opens, in zoom; the Now screen's radar picture matches it. */
+export const RADAR_ZOOM = 7;
+
 /** Hue means hazard: strip the basemap down to the app's dusk blue-grays. */
 function tuneBasemap(map: MlMap) {
   const set = (layer: string, prop: string, value: unknown) => {
@@ -103,7 +106,7 @@ interface Props {
   attribution?: 'bottom-right' | 'top-right';
   /** the map shares a scrolling page; on narrow screens a one-finger drag scrolls the page instead of the map */
   pageScroll?: boolean;
-  /** false for a picture of the map that can't be moved or tapped (the Now screen's radar card) */
+  /** false for a picture of the map that can't be moved or tapped (the Now screen's radar picture) */
   interactive?: boolean;
 }
 

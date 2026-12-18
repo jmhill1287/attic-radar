@@ -148,13 +148,13 @@ export function Details({ obs, trend, current, currentFetched, days, next24, air
           <Freshness
             at={obs.time}
             now={now}
-            label={`Wind, humidity, pressure and visibility: ${obs.stationId}, observed`}
+            label="Wind, humidity, pressure and visibility observed"
             staleAfter={90}
             oldAfter={180}
           />
         )}
-        <Freshness at={currentFetched} now={now} label="UV and sun times: Open-Meteo, updated" staleAfter={60} oldAfter={180} />
-        {air && <Freshness at={air.time} now={now} label="Air quality: Open-Meteo estimate from" staleAfter={3 * 60} oldAfter={6 * 60} />}
+        <Freshness at={currentFetched} now={now} label="UV and sun times updated" staleAfter={60} oldAfter={180} />
+        {air && <Freshness at={air.time} now={now} label="Air quality from" staleAfter={3 * 60} oldAfter={6 * 60} />}
       </div>
     </section>
   );

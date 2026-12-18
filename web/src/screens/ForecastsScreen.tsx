@@ -36,6 +36,7 @@ export default function ForecastsScreen() {
   const tz = point.data?.timeZone;
   const cmp = useComparison(place);
   const [picked, setPicked] = useState<string | null>(null);
+  const [about, setAbout] = useState(false);
   const unit = settings.temp;
 
   if (!tz) return <p className="fresh">Loading the forecasts for {where}</p>;
@@ -58,9 +59,7 @@ export default function ForecastsScreen() {
         </a>
         <h1 className="screen-title">Forecasts compared</h1>
         <p className="fc__lede">
-          {agreement(nextTwoDays(cmp.consensus, now, tz), unit)} The middle value counts each underlying model once: NWS,
-          Google, Pirate Weather, and the European, US, German and Canadian models. HRRR counts for its first 18 hours.
-          NBM and Open-Meteo’s blend are shown but not counted, since they repeat the others.
+          {agreement(nextTwoDays(cmp.consensus, now, tz), unit)}
         </p>
       </header>
 
@@ -148,53 +147,61 @@ export default function ForecastsScreen() {
             </table>
           </div>
         )}
-        <p className="fresh fc__note">
-          Highs are for 7 AM to 7 PM, lows for the night after, and rain from 7 AM to 7 AM, for every forecast. For
-          today, rain counts from now on.
-        </p>
+        {cmp.failed.length > 0 && (
+          <p className="problem fc__note">{cmp.failed.map((f) => SOURCES[f.source].label).join(', ')} didn’t answer.</p>
+        )}
       </section>
 
-      <section className="fc__section" aria-labelledby="fc-src-h">
-        <h2 id="fc-src-h" className="section-title">
-          The forecasts
-        </h2>
-        <ul className="fc__sources">
-          {allIds.map((id) => {
-            const f = cmp.shown.find((x) => x.source === id);
-            const failed = cmp.failed.find((x) => x.source === id);
-            const left = cmp.consensus.left.find((x) => x.source === id);
-            let status: ReactNode;
-            if (cmp.off.includes(id)) status = <p className="fresh">Turned off in Settings</p>;
-            else if (f)
-              status = f.issued ? (
-                <Freshness at={f.issued} now={now} label="Issued" staleAfter={6 * 60} oldAfter={12 * 60} />
-              ) : (
-                <Freshness at={f.fetched} now={now} label="Fetched" staleAfter={90} oldAfter={6 * 60} />
-              );
-            else if (failed) status = <p className="problem">Didn’t answer: {failed.error.message}</p>;
-            else if (cmp.waiting.includes(id)) status = <p className="fresh">Loading</p>;
-            else status = <p className="fresh">{id === 'pirate' || id === 'google' ? 'Home only, when the home server has its key' : 'Not available here'}</p>;
-            return (
-              <li key={id} className="fc__source">
-                <p className="fc__source-name">
-                  {SOURCES[id].label}
-                  {SOURCES[id].vote === 'no' && <span className="fc-table__note">not counted</span>}
-                  {left?.reason === 'too old' && <span className="fc-table__note">too old to count</span>}
-                </p>
-                <p className="fc__source-about">{SOURCES[id].about}</p>
-                {status}
-              </li>
-            );
-          })}
-        </ul>
-        <p className="fresh fc__note">
-          Turn forecasts on or off in <a href="#/settings">Settings</a>.
-        </p>
+      <section className="fc__section">
+        <button className="text-button" aria-expanded={about} onClick={() => setAbout(!about)}>
+          {about ? 'Hide the details' : 'About these forecasts'}
+        </button>
+        {about && (
+          <>
+            <p className="fc__how">
+              The middle value counts each underlying model once. HRRR counts for its first 18 hours, and NBM and Open-Meteo’s
+              blend aren’t counted, since they repeat the others. Highs are for 7 AM to 7 PM, lows for the night after, and
+              rain from 7 AM to 7 AM (for today, from now on).
+            </p>
+            <ul className="fc__sources">
+              {allIds.map((id) => {
+                const f = cmp.shown.find((x) => x.source === id);
+                const failed = cmp.failed.find((x) => x.source === id);
+                const left = cmp.consensus.left.find((x) => x.source === id);
+                let status: ReactNode;
+                if (cmp.off.includes(id)) status = <p className="fresh">Turned off in Settings</p>;
+                else if (f)
+                  status = f.issued ? (
+                    <Freshness at={f.issued} now={now} label="Issued" staleAfter={6 * 60} oldAfter={12 * 60} />
+                  ) : (
+                    <Freshness at={f.fetched} now={now} label="Fetched" staleAfter={90} oldAfter={6 * 60} />
+                  );
+                else if (failed) status = <p className="problem">Didn’t answer: {failed.error.message}</p>;
+                else if (cmp.waiting.includes(id)) status = <p className="fresh">Loading</p>;
+                else status = <p className="fresh">{id === 'pirate' || id === 'google' ? 'Home only, when the home server has its key' : 'Not available here'}</p>;
+                return (
+                  <li key={id} className="fc__source">
+                    <p className="fc__source-name">
+                      {SOURCES[id].label}
+                      {SOURCES[id].vote === 'no' && <span className="fc-table__note">not counted</span>}
+                      {left?.reason === 'too old' && <span className="fc-table__note">too old to count</span>}
+                    </p>
+                    <p className="fc__source-about">{SOURCES[id].about}</p>
+                    {status}
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="fresh fc__note">
+              Turn forecasts on or off in <a href="#/settings">Settings</a>.
+            </p>
+          </>
+        )}
       </section>
 
       <footer className="fc__credits fresh">
         <p>
-          Forecasts from the National Weather Service. Weather models from ECMWF, NOAA, DWD and Environment Canada, via{' '}
+          Forecasts from NWS. Models from ECMWF, NOAA, DWD and Environment Canada, via{' '}
           <a href="https://open-meteo.com">Open-Meteo</a> (CC BY 4.0).
           {shownIds.has('pirate') && (
             <>
